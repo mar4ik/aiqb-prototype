@@ -2376,7 +2376,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   const title = $('[data-portrait-title]'), sub = $('[data-portrait-sub]');
   const img = $('[data-portrait-img]'), loop = { src: img.getAttribute('src'), alt: img.alt };
-  const example = $('[data-portrait-example]'), exampleStyle = $('[data-portrait-example-style]'), exampleName = $('[data-portrait-example-name]');
+  const example = $('[data-portrait-example]'), exampleName = $('[data-portrait-example-name]');
   const logo = root.querySelector('.portrait__title .eyes');
   const error = $('[data-portrait-error]');
   const thumb = $('[data-portrait-thumb]');
@@ -2399,7 +2399,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     radios.forEach((r) => { r.checked = r.value === id; });
     generate.disabled = !id;
     generate.querySelector('.dock__circle').classList.toggle('dock__circle--accent', !!id);
-    example.hidden = !id; exampleStyle.hidden = !id;
+    example.hidden = !id;
     if (id) {
       exampleName.textContent = STYLES[id].name;
       frame(STYLES[id].example, `${STYLES[id].name} ոճի օրինակ`);
@@ -2430,7 +2430,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   function toUpload() {
     show('upload');
     title.textContent = COPY.upload.title; sub.textContent = COPY.upload.sub; sub.hidden = false;
-    example.hidden = false; exampleStyle.hidden = true; error.hidden = true;   // the loop is an example too
+    example.hidden = true; error.hidden = true;
     frame(loop.src, loop.alt);
   }
   function toStyle() {

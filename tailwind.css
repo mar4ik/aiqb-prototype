@@ -259,21 +259,19 @@
 .text-link:hover { text-decoration-color: currentColor; }
 .text-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-/* Dock: a Black bar of round actions, each with its label under it, sitting in the bottom middle of a picture frame
-   (promo.html: every step's actions live in it). __item is a <button>, an <a> or a <label> holding a visually hidden
-   file input or radio (__input); __circle 52px, Ink, or --primary Blue / --accent Orange; __thumb an image filling the
-   circle; a picked item (a checked radio) gets a Blue 3px ring 2px off. --wide: across the frame, 12px in from each side,
-   for five items (step 2: the photo, __divider, the three styles in __group, «Ստեղծել»); --status: a spinner (__spinner)
-   and a line of text, role="status" */
+/* Dock: a row of round actions on Black, each with its label under it, right under a picture, never on it (owner's call,
+   Nov 2026: on the picture they covered the face; promo.html: every step's actions live in it). __item is a <button>, an
+   <a> or a <label> holding a visually hidden file input or radio (__input); __circle 52px, Ink, or --primary Blue /
+   --accent Orange; __thumb an image filling the circle; a picked item (a checked radio) gets a Blue 3px ring 2px off.
+   --wide: the column's full width, for five items (step 2: the photo, __divider, the three styles in __group,
+   «Ստեղծել»); --status: a spinner (__spinner) and a line of text, role="status" */
 .dock {
-  position: absolute; z-index: 1; left: 50%; bottom: --spacing(3); translate: -50% 0;
-  display: flex; align-items: flex-start; justify-content: center; gap: --spacing(3.5);
-  padding: --spacing(2.5) --spacing(4);
-  border-radius: var(--radius-3xl);
-  background: var(--color-black); color: var(--color-white);
+  display: flex; align-items: flex-start; justify-content: center; gap: --spacing(6);
+  padding-top: --spacing(1.5);   /* room for the picked ring */
+  color: var(--color-white);
 }
-.dock--wide { left: --spacing(3); right: --spacing(3); translate: none; justify-content: space-between; gap: --spacing(1); padding-inline: --spacing(3); overflow-x: auto; scrollbar-width: none; }   /* five items need ~300px: on a 320 phone they don't fit, so the bar scrolls sideways inside itself (the page never does) */
-.dock--status { align-items: center; gap: --spacing(3); padding: --spacing(4) --spacing(5); @apply text-aqb-label; white-space: nowrap; }
+.dock--wide { width: 100%; justify-content: space-between; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; }   /* if a very narrow screen can't fit the five, the row scrolls sideways inside itself (the page never does) */
+.dock--status { align-items: center; gap: --spacing(3); padding-top: 0; @apply text-aqb-label; white-space: nowrap; }
 .dock__group { display: contents; }   /* the radiogroup: its items share the bar's spacing */
 .dock__item {
   position: relative; flex: none;
@@ -956,23 +954,22 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
   --title-line: calc(var(--text-aqb-subhead) * var(--leading-aqb-subhead));
   min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed));   /* a one-line headline and two lines of subline: the frame starts at the same height on every step (the result's two-line headline has no subline) */
 }
-/* The one exception to the type scale's phone step besides the survey's (decided Nov 2026): beside the eye logo, Headline
-   H2 (48) wraps every step's headline on phones and the head pushed the frame down, so phones take the Subhead size (32)
-   in ExtraBold Italic, Headline H2 from md */
+/* An exception to the type scale (owner's call, Nov 2026): beside the eye logo, Headline H2 (48) wrapped every step's
+   headline on phones and pushed the frame down, and on wide screens it read too loud over the one column, so the
+   headlines take the Subhead size (32) in ExtraBold Italic at every width */
 .portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
-@media (width >= theme(--breakpoint-md)) {
-  .portrait__head { --title-line: calc(var(--text-aqb-headline-h2) * var(--leading-aqb-headline)); }
-  .portrait__title { @apply text-aqb-headline-h2; }
-  .portrait__title .eyes { height: --spacing(9); }
-}
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
 .portrait__frame { position: relative; flex: 1 1 0; min-height: --spacing(60); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
 .portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the AIQezBan logo on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
 .portrait__mark img { display: block; width: auto; height: --spacing(3); }
 .portrait__example { position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3); }   /* .pill--black «Օրինակ · Pop art»: the picture is an example, not the visitor's result */
-.portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(30); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* over the dock: the server's message, the visitor stays on step 2 */
+.portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(3); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* at the picture's foot, just over the dock: the server's message, the visitor stays on step 2 */
+.portrait__actions {   /* under the frame: one step's .dock at a time, always as tall as a row of round buttons with labels, so the frame keeps its size on every step */
+  flex: none; display: flex; align-items: center; justify-content: center;
+  min-height: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
+}
 @media (prefers-reduced-motion: no-preference) {
   .portrait__img.is-wipe { animation: portrait-wipe .45s ease-out both; }   /* the result wipes up into the frame */
 }
@@ -985,13 +982,13 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .contest { flex: none; border-radius: var(--radius-3xl); background: var(--color-feed-teal); color: var(--color-black); }
 .contest__toggle {
   display: flex; align-items: center; justify-content: space-between; gap: --spacing(3);
-  width: 100%; min-height: --spacing(15); padding: --spacing(4) --spacing(5);
+  width: 100%; min-height: --spacing(15); padding: --spacing(3) --spacing(5);
   border-radius: inherit; color: inherit; text-align: left;
 }
 .contest__toggle:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
 .contest__head { display: flex; flex-direction: column; gap: --spacing(0.5); }
 .contest__kicker { @apply text-aqb-caption; font-weight: var(--font-weight-text); }   /* the kicker: Regular (CLAUDE.md → Typography) */
-.contest__title { @apply text-aqb-subhead; }   /* a card title: Subhead (owner's call, Nov 2026) */
+.contest__title { @apply text-aqb-body-s; font-weight: var(--font-weight-detail); }   /* Body S SemiBold: a slim bar that doesn't compete with the picture (owner's call, Nov 2026; was Subhead) */
 .contest__toggle .ic { transition: rotate .2s; }
 .contest__toggle[aria-expanded="true"] .ic { rotate: 180deg; }
 .contest__body { display: flex; flex-direction: column; gap: --spacing(3.5); padding: 0 --spacing(5) --spacing(5); }

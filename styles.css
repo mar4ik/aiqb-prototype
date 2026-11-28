@@ -710,41 +710,31 @@
   }
 
   .dock {
-    z-index: 1;
-    left: 50%;
-    bottom: calc(var(--spacing) * 3);
     justify-content: center;
     align-items: flex-start;
-    gap: calc(var(--spacing) * 3.5);
-    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
-    border-radius: var(--radius-3xl);
-    background: var(--color-black);
+    gap: calc(var(--spacing) * 6);
+    padding-top: calc(var(--spacing) * 1.5);
     color: var(--color-white);
     display: flex;
-    position: absolute;
-    translate: -50%;
   }
 
   .dock--wide {
-    left: calc(var(--spacing) * 3);
-    right: calc(var(--spacing) * 3);
     justify-content: space-between;
     gap: var(--spacing);
-    padding-inline: calc(var(--spacing) * 3);
     scrollbar-width: none;
+    width: 100%;
     overflow-x: auto;
-    translate: none;
   }
 
   .dock--status {
     align-items: center;
     gap: calc(var(--spacing) * 3);
-    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
     font-size: var(--text-aqb-label);
     line-height: var(--tw-leading, var(--text-aqb-label--line-height));
     letter-spacing: var(--tw-tracking, var(--text-aqb-label--letter-spacing));
     font-weight: var(--tw-font-weight, var(--text-aqb-label--font-weight));
     white-space: nowrap;
+    padding-top: 0;
   }
 
   .dock__group {
@@ -2347,23 +2337,6 @@
     flex: none;
   }
 
-  @media (min-width: 48rem) {
-    .portrait__head {
-      --title-line: calc(var(--text-aqb-headline-h2) * var(--leading-aqb-headline));
-    }
-
-    .portrait__title {
-      font-size: var(--text-aqb-headline-h2);
-      line-height: var(--tw-leading, var(--text-aqb-headline-h2--line-height));
-      letter-spacing: var(--tw-tracking, var(--text-aqb-headline-h2--letter-spacing));
-      font-weight: var(--tw-font-weight, var(--text-aqb-headline-h2--font-weight));
-    }
-
-    .portrait__title .eyes {
-      height: calc(var(--spacing) * 9);
-    }
-  }
-
   .portrait__sub {
     font-size: var(--text-aqb-body-s);
     line-height: var(--tw-leading, var(--text-aqb-body-s--line-height));
@@ -2414,7 +2387,7 @@
     z-index: 1;
     left: calc(var(--spacing) * 3);
     right: calc(var(--spacing) * 3);
-    bottom: calc(var(--spacing) * 30);
+    bottom: calc(var(--spacing) * 3);
     padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
     border-radius: var(--radius-xl);
     background: var(--color-black);
@@ -2424,6 +2397,14 @@
     font-weight: var(--tw-font-weight, var(--text-aqb-caption--font-weight));
     text-align: center;
     position: absolute;
+  }
+
+  .portrait__actions {
+    min-height: calc(calc(var(--spacing) * 1.5) + calc(var(--spacing) * 13) + calc(var(--spacing) * 1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    display: flex;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -2469,7 +2450,7 @@
     gap: calc(var(--spacing) * 3);
     width: 100%;
     min-height: calc(var(--spacing) * 15);
-    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
     border-radius: inherit;
     color: inherit;
     text-align: left;
@@ -2496,10 +2477,11 @@
   }
 
   .contest__title {
-    font-size: var(--text-aqb-subhead);
-    line-height: var(--tw-leading, var(--text-aqb-subhead--line-height));
-    letter-spacing: var(--tw-tracking, var(--text-aqb-subhead--letter-spacing));
-    font-weight: var(--tw-font-weight, var(--text-aqb-subhead--font-weight));
+    font-size: var(--text-aqb-body-s);
+    line-height: var(--tw-leading, var(--text-aqb-body-s--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-body-s--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-body-s--font-weight));
+    font-weight: var(--font-weight-detail);
   }
 
   .contest__toggle .ic {

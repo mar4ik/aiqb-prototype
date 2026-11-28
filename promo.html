@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=promo-5" />
+  <link rel="stylesheet" href="styles.css?v=promo-7" />
 </head>
 <body>
 
@@ -119,9 +119,13 @@
            step 2: the photo, then the picked style's example; step 3: the photo while it's made, then the result -->
       <img class="portrait__img" data-portrait-img src="assets/style-portrait/styles-loop.webp" width="540" height="960" alt="Մեկ կերպար երեք ոճով՝ Pop art, Mini-me, Anime" />
       <span class="pill pill--black portrait__mark"><img src="assets/style-portrait/logo_eng_bright.svg" alt="AIQezBan" width="436" height="62" /></span>
-      <span class="pill pill--black portrait__example" data-portrait-example>Օրինակ<span data-portrait-example-style hidden> · <span data-portrait-example-name></span></span></span>   <!-- step 1: «Օրինակ» alone (the loop shows all three styles); step 2: with the picked style's name -->
+      <span class="pill pill--black portrait__example" data-portrait-example hidden>Օրինակ · <span data-portrait-example-name></span></span>
       <p class="portrait__error" data-portrait-error role="alert" hidden></p>
 
+    </div>
+
+    <!-- Under the picture, never on it: one step's actions at a time (.dock) -->
+    <div class="portrait__actions">
       <!-- 1 · Upload: choosing a photo goes straight on to step 2 -->
       <div class="dock" data-dock="upload">
         <label class="dock__item">
@@ -211,6 +215,6 @@
 
   </main>
 
-  <script src="script.js?v=promo-2"></script>
+  <script src="script.js?v=promo-3"></script>
 </body>
 </html>
