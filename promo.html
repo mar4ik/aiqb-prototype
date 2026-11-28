@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=promo-9" />
+  <link rel="stylesheet" href="styles.css?v=promo-10" />
 </head>
 <body>
 
@@ -121,22 +121,21 @@
       <span class="pill pill--black portrait__mark"><img src="assets/style-portrait/logo_eng_bright.svg" alt="AIQezBan" width="436" height="62" /></span>
       <span class="pill pill--black portrait__example" data-portrait-example hidden>Օրինակ · <span data-portrait-example-name></span></span>
       <p class="portrait__error" data-portrait-error role="alert" hidden></p>
-
-    </div>
-
-    <!-- Under the picture, never on it: one step's actions at a time (.dock) -->
-    <div class="portrait__actions">
-      <!-- 1 · Upload: one «+». No capture attribute, so a phone opens its own menu with both the camera and the photos
-           (iPhone: Photo Library / Take Photo / Choose File), a computer its file dialog; a photo can also be dropped on the
-           frame (script.js · 16). Choosing one goes straight on to step 2 -->
-      <div class="dock" data-dock="upload">
+      <!-- 1 · Upload: one «+» on the picture, at its foot (the owner's call, Nov 2026: under it, the row cost the picture its
+           height; the next steps' actions stay under it, off the face). No capture attribute, so a phone opens its own
+           menu with both the camera and the photos (iPhone: Photo Library / Take Photo / Choose File), a computer its file
+           dialog; a photo can also be dropped on the frame (script.js · 16). Choosing one goes straight on to step 2 -->
+      <div class="dock dock--over" data-dock="upload">
         <label class="dock__item">
-          <input class="dock__input" type="file" accept="image/*" data-portrait-file />
+          <input class="dock__input" type="file" accept="image/*" aria-label="Ընտրել" data-portrait-file />
           <span class="dock__circle dock__circle--primary"><i class="ic ic--lg ic--plus" aria-hidden="true"></i></span>
-          Ընտրել
         </label>
       </div>
 
+    </div>
+
+    <!-- Under the picture, never on it: step 2's and 3's actions, one step at a time (.dock); none on step 1 -->
+    <div class="portrait__actions">
       <!-- 2 · Pick a style: the photo (back to step 1), the three styles, «Ստեղծել» (off until a style is picked) -->
       <div class="dock dock--wide" data-dock="style" hidden>
         <button type="button" class="dock__item" data-portrait-change>

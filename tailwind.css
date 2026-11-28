@@ -260,7 +260,8 @@
 .text-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 /* Dock: a row of round actions on Black, each with its label under it, right under a picture, never on it (owner's call,
-   Nov 2026: on the picture they covered the face; promo.html: every step's actions live in it). __item is a <button>, an
+   Nov 2026: on the picture they covered the face; promo.html: step 2's and 3's actions live in it). The one exception is
+   --over: a lone round action with no label, on the picture at its foot, clear of the face (promo.html step 1's «+»). __item is a <button>, an
    <a> or a <label> holding a visually hidden file input or radio (__input); __circle 52px, Ink, or --primary Blue /
    --accent Orange; __thumb an image filling the circle; a picked item (a checked radio) gets a Blue 3px ring 2px off.
    --wide: the column's full width, for five items (step 2: the photo, __divider, the three styles in __group,
@@ -271,6 +272,7 @@
   color: var(--color-white);
 }
 .dock--wide { width: 100%; justify-content: space-between; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; }   /* if a very narrow screen can't fit the five, the row scrolls sideways inside itself (the page never does) */
+.dock--over { position: absolute; z-index: 1; left: 50%; bottom: --spacing(4); translate: -50% 0; padding-top: 0; }   /* on the picture, centred at its foot */
 .dock--status { align-items: center; gap: --spacing(3); padding-top: 0; @apply text-aqb-label; white-space: nowrap; }
 .dock__group { display: contents; }   /* the radiogroup: its items share the bar's spacing */
 .dock__item {
@@ -940,7 +942,7 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
 /* «Ա՜յ քեզ բան» stylized portrait: one screen on Black, three steps in one page (data-step: upload · style · result,
    script.js · 16). The skeleton is the same on every step, so nothing jumps: the head (the eye logo and the headline,
    with room kept for a two-line subline), the frame (a picture filling the height that's left, the AIQezBan tag top left,
-   the .dock under it), the consent line, the contest tab at the screen's foot. Phones first; wider screens keep the one column, centred */
+   the .dock under it; step 1's «+» sits on it), the consent line, the contest tab at the screen's foot. Phones first; wider screens keep the one column, centred */
 .portrait {
   --portrait-muted: color-mix(in oklab, var(--color-white) 82%, var(--color-black));   /* the subline and the small print: Grey-ish on Black, 13:1 */
   min-height: 100svh; width: 100%; max-width: calc(--spacing(120) + 2 * var(--page-x)); margin-inline: auto;   /* a 480px column at most, plus the page's side margin */
@@ -967,10 +969,11 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .portrait__mark img { display: block; width: auto; height: --spacing(3); }
 .portrait__example { position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3); }   /* .pill--black «Օրինակ · Pop art»: the picture is an example, not the visitor's result */
 .portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(3); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* at the picture's foot, just over the dock: the server's message, the visitor stays on step 2 */
-.portrait__actions {   /* under the frame: one step's .dock at a time, always as tall as a row of round buttons with labels, so the frame keeps its size on every step */
+.portrait__actions {   /* under the frame: step 2's or 3's .dock, always as tall as a row of round buttons with labels, so the frame keeps its size from step 2 on */
   flex: none; display: flex; align-items: center; justify-content: center;
   min-height: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
 }
+.portrait[data-step="upload"] .portrait__actions { display: none; }   /* step 1's «+» is on the picture (.dock--over), so the picture takes the row's height; it gives it back on step 2 */
 @media (prefers-reduced-motion: no-preference) {
   .portrait__img.is-wipe { animation: portrait-wipe .45s ease-out both; }   /* the result wipes up into the frame */
 }
