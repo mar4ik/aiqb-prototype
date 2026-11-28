@@ -271,7 +271,10 @@
   padding-top: --spacing(1.5);   /* room for the picked ring */
   color: var(--color-white);
 }
-.dock--wide { width: 100%; justify-content: space-between; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; }   /* if a very narrow screen can't fit the five, the row scrolls sideways inside itself (the page never does) */
+.dock--wide { --dock-pick: --spacing(22); width: 100%; align-items: flex-end; justify-content: space-between; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; }   /* the labels on one line; a grown pick rises above them */
+@media (width < 22.5rem) { .dock--wide { --dock-pick: --spacing(13); gap: 0; } }   /* under 360px the five only just fit: the pick keeps its ring, no growth, and space-between alone spaces them */
+.dock--wide { min-height: calc(--spacing(1.5) + var(--dock-pick) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed)); }   /* as tall with the pick grown as without: nothing around it moves */
+.dock--wide .dock__divider { align-self: flex-end; height: --spacing(10); margin-block: 0 calc(--spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed) + --spacing(1.5)); }   /* beside the 52px circles, level with their middle */   /* if a very narrow screen can't fit the five, the row scrolls sideways inside itself (the page never does) */
 .dock--over { position: absolute; z-index: 1; left: 50%; bottom: --spacing(4); translate: -50% 0; padding-top: 0; }   /* on the picture, centred at its foot */
 .dock--status { align-items: center; gap: --spacing(3); padding-top: 0; @apply text-aqb-label; white-space: nowrap; }
 .dock__group { display: contents; }   /* the radiogroup: its items share the bar's spacing */
@@ -287,13 +290,14 @@
   border-radius: var(--radius-full); overflow: hidden;
   background: var(--color-ink-900);
   outline: 3px solid transparent; outline-offset: 2px;
-  transition: background-color var(--default-transition-duration), outline-color var(--default-transition-duration), transform var(--default-transition-duration);
+  transition: background-color var(--default-transition-duration), outline-color var(--default-transition-duration), transform var(--default-transition-duration), width .2s ease-out, height .2s ease-out;
 }
 .dock__item:hover:not(:disabled) .dock__circle { transform: translateY(-2px); }   /* as the floating buttons (.fab) */
 .dock__circle--primary { background: var(--color-primary); }
 .dock__circle--accent { background: var(--color-accent); }
 .dock__thumb { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .dock__item:has(:checked) .dock__circle { outline-color: var(--color-primary); }
+.dock__group .dock__item:has(:checked) .dock__circle { width: var(--dock-pick, --spacing(13)); height: var(--dock-pick, --spacing(13)); }   /* the picked style grows (88px in --wide): its picture is the preview of what the photo will become (owner's call, Nov 2026) */
 .dock__item:focus-visible, .dock__item:has(:focus-visible) { outline: 2px solid var(--color-white); outline-offset: 4px; border-radius: var(--radius-lg); }
 .dock__item:disabled { cursor: not-allowed; color: color-mix(in oklab, var(--color-white) 60%, transparent); }
 .dock__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }   /* visually hidden, still focusable */
@@ -945,12 +949,19 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
    the .dock under it; step 1's «+» sits on it), the consent line, the contest tab at the screen's foot. Phones first; wider screens keep the one column, centred */
 .portrait {
   --portrait-muted: color-mix(in oklab, var(--color-white) 82%, var(--color-black));   /* the subline and the small print: Grey-ish on Black, 13:1 */
-  min-height: 100svh; width: 100%; max-width: calc(--spacing(120) + 2 * var(--page-x)); margin-inline: auto;   /* a 480px column at most, plus the page's side margin */
+  min-height: 100svh; width: 100%; max-width: calc(var(--portrait-col) + 2 * var(--page-x)); margin-inline: auto;   /* the column (body:has(.portrait)), plus the page's side margin */
   padding: --spacing(4) var(--page-x) --spacing(6);
   display: flex; flex-direction: column; gap: --spacing(5);
   color: var(--color-white);
 }
-body:has(.portrait) { background: var(--color-black); }   /* no white edge when the page overscrolls */
+body:has(.portrait) {
+  background: var(--color-black);   /* no white edge when the page overscrolls */
+  /* The column: as wide as step 1's picture can be at 4:5 on this screen's height (the screen less the head, the consent
+     line, the contest tab and the gaps: 248px, measured), 480px at least, 720px at most (owner's call, Nov 2026: the
+     picture as large as the screen allows on desktop too). Phones are narrower than any of it: the full width */
+  --portrait-col: clamp(--spacing(120), (100svh - --spacing(62)) * 4 / 5, --spacing(180));
+  --sheet-w: var(--portrait-col);   /* the contest sheet (.modal--sheet) as wide as the column */
+}
 .portrait__head {
   flex: none; display: flex; flex-direction: column; gap: --spacing(2.5);
   --title-line: calc(var(--text-aqb-subhead) * var(--leading-aqb-subhead));
@@ -962,31 +973,23 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
-/* The stage: the space between the head and the consent line. The picture keeps the result's shape (4:5, api/stylize.js)
-   and takes the largest size that fits the stage's width and its height less the actions row (owner's call, Nov 2026:
-   stretched to the space, a short wide screen cropped the face in half); the actions sit right under it, the space left
-   over falls to the foot */
+/* The stage: the space between the head and the consent line. The picture fills its height less the actions row and the
+   column's width, but never gets wider than the result's shape (4:5, api/stylize.js): a tall phone screen trims a little
+   off the sides (hair, not the face), a short wide screen narrows the picture instead of cutting the face in half (owner's
+   calls, Nov 2026: stretched to any shape it cut faces on desktop; held at 4:5 it was too small on phones) */
 .portrait__stage {
-  --actions-h: calc(var(--actions-min) + --spacing(5));   /* the actions row and the gap over it, kept on step 1 too (no row there), so the picture is the same size on every step */
-  --actions-min: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));   /* a row of round buttons with labels */
+  --actions-h: calc(var(--actions-min) + --spacing(5));   /* the actions row and the gap over it */
+  --actions-min: calc(--spacing(1.5) + --spacing(22) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));   /* a row of round buttons with labels, as tall as the grown pick (.dock--wide), so nothing moves when a style is picked */
   flex: 1 1 0; min-height: --spacing(60);
   container-type: size;
   display: flex; flex-direction: column; align-items: center; gap: --spacing(5);
 }
-.portrait__frame { position: relative; flex: none; width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5); aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+.portrait[data-step="upload"] .portrait__stage { --actions-h: 0px; }   /* step 1: the «+» is on the picture, no row under it, so the picture takes the whole height */
+.portrait__frame { position: relative; flex: none; height: calc(100cqh - var(--actions-h)); width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
 .portrait__frame.is-drop { outline: 3px solid var(--color-primary); outline-offset: 3px; }   /* a photo dragged over the page on step 1: drop it (script.js · 16) */
 .portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the Armenian logo «AI քեզ բան» on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
 .portrait__mark img { display: block; width: auto; height: --spacing(4); }   /* 16px: the Armenian logo's descender (ք) takes a third of its box, so its letters need the extra height to read as large as the English one did at 12 */
-.portrait__peek {   /* step 2: the picked style's example, small in the top-right corner over the visitor's photo (owner's call, Nov 2026), a White edge to set it off */
-  position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3);
-  width: 28%; aspect-ratio: 4 / 5; object-fit: cover;
-  border: 2px solid var(--color-white); border-radius: var(--radius-xl);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .portrait__peek.is-pop { animation: portrait-peek .25s ease-out both; }   /* pops in at each pick */
-}
-@keyframes portrait-peek { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
 .portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(3); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* at the picture's foot, just over the dock: the server's message, the visitor stays on step 2 */
 .portrait__actions {   /* under the frame: step 2's or 3's .dock, the stage's full width, always as tall as a row of round buttons with labels, so the frame keeps its size from step 2 on */
   flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center;
@@ -2578,6 +2581,8 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .ic--telegram   { --i: url("assets/icons/telegram.svg"); }
 .ic--whatsapp   { --i: url("assets/icons/whatsapp.svg"); }
 .ic--instagram  { --i: url("assets/social/instagram.svg"); }   /* the join pages' footer */
+.ic--facebook   { --i: url("assets/social/facebook.svg"); }   /* share to Facebook (promo.html) */
+.ic--tiktok     { --i: url("assets/icons/tiktok.svg"); }   /* share to TikTok (promo.html) */
 .ic--arrow-up   { --i: url("assets/icons/arrow-up.svg"); }
 .ic--arrow-right { --i: url("assets/icons/arrow-right.svg"); }   /* a secondary action that leads on (Hero B's «Ստուգի՛ր AI գրագիտությունդ») */
 .ic--zap        { --i: url("assets/icons/zap.svg"); }       /* electricity (the about timeline, aigraget.html) */
@@ -3183,7 +3188,7 @@ html:has(.modal[open]) { overflow: hidden; }   /* the page stays put behind it *
    opens from (the contest on promo.html: Teal, black text). Nothing pinned; its head is the handle: a swipe down on it
    closes the sheet (script.js · 16 moves it with the finger through --sheet-drag) */
 .modal.modal--sheet {
-  width: min(--spacing(120), 100% - 2 * var(--page-x)); max-height: calc(100dvh - --spacing(6));
+  width: min(var(--sheet-w, --spacing(120)), 100% - 2 * var(--page-x)); max-height: calc(100dvh - --spacing(6));   /* --sheet-w: the page's column, 480px if the page sets none */
   margin: auto auto 0; border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
   background: var(--color-feed-teal); color: var(--color-black); box-shadow: none;
   opacity: 1; translate: 0 100%; transform: translateY(var(--sheet-drag, 0px));

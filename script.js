@@ -2376,18 +2376,17 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   const title = $('[data-portrait-title]'), sub = $('[data-portrait-sub]');
   const img = $('[data-portrait-img]');
-  const peek = $('[data-portrait-peek]');
   const logo = root.querySelector('.portrait__title .eyes');
   const error = $('[data-portrait-error]');
   const thumb = $('[data-portrait-thumb]');
   const generate = $('[data-portrait-generate]');
   const radios = [...root.querySelectorAll('input[name="portrait-style"]')];
   const docks = Object.fromEntries([...root.querySelectorAll('[data-dock]')].map((d) => [d.dataset.dock, d]));
-  const state = { photo: null, photoUrl: '', style: '', result: '', resultUrl: '', run: 0 };
+  const state = { photo: null, photoUrl: '', style: '', result: '', resultUrl: '', file: null, run: 0 };
 
   function show(dock) {
     Object.entries(docks).forEach(([k, d]) => { d.hidden = k !== dock; });
-    root.dataset.step = dock === 'busy' || dock === 'result' ? 'result' : dock;
+    root.dataset.step = ['busy', 'result', 'share'].includes(dock) ? 'result' : dock;
   }
   function frame(src, alt, { wipe = false } = {}) {
     img.classList.remove('is-wipe');
@@ -2400,11 +2399,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     generate.disabled = !id;
     generate.querySelector('.dock__circle').classList.toggle('dock__circle--accent', !!id);
     if (!id && state.photoUrl) frame(state.photoUrl, 'Քո նկարը');   // the frame keeps the visitor's photo while a style is picked (owner's call, Nov 2026: the style's example in its place made the result look like someone else's)
-    peek.hidden = !id;   // the picked style shows small in the frame's corner
-    if (id) {
-      peek.src = STYLES[id].example; peek.alt = `${STYLES[id].name} ոճի օրինակ`;
-      peek.classList.remove('is-pop'); void peek.offsetWidth; peek.classList.add('is-pop');
-    }
   }
 
   // While the picture is made, the eye logo looks around and blinks now and then (as the brand's eyes do elsewhere,
@@ -2521,13 +2515,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     show('busy');
     think(true);
     title.textContent = COPY.busy.title; sub.textContent = COPY.busy.sub(STYLES[style].name); sub.hidden = false;
-    error.hidden = true; peek.hidden = true;
+    error.hidden = true;
     frame(state.photoUrl, 'Քո նկարը');
     try {
       const data = await stylize(style);
       if (run !== state.run) return;
       think(false);
       state.result = data.image;   // the file to share and download (the logo baked in by the server)
+      state.file = null;
+      resultFile().then((file) => { if (run === state.run) state.file = file; });
       if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
       state.resultUrl = '';
       show('result');
@@ -2549,27 +2545,48 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
     return new File([blob], `ay-qez-ban.${ext}`, { type: blob.type || 'image/jpeg' });
   }
-  $('[data-portrait-share]').addEventListener('click', async () => {
-    const link = location.origin + location.pathname;
-    try {
-      const file = await resultFile();
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        return;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;   // the visitor closed the share sheet
-    }
-    try { await navigator.clipboard.writeText(link); }   // no file sharing (most desktops): the page's link instead
-    catch { window.prompt('', link); }
-  });
-  $('[data-portrait-download]').addEventListener('click', async () => {
-    const file = await resultFile();
+  // «Կիսվել» opens the share row. The picture's file is made as soon as the result is in (state.file), so each choice
+  // runs straight from the tap: a phone's share sheet and a new tab both need it to come from the tap itself
+  const SITES = { instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/upload', facebook: 'https://www.facebook.com/' };
+  const shareStatus = $('[data-share-status]');
+  const linkIcon = $('[data-share-link] .ic');
+  function save(file) {
     const url = URL.createObjectURL(file);
     const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $('[data-portrait-share]').addEventListener('click', () => {
+    show('share');
+    linkIcon.classList.replace('ic--check', 'ic--link'); shareStatus.textContent = '';
+    docks.share.querySelector('button')?.focus({ preventScroll: true });
   });
+  $('[data-share-close]').addEventListener('click', () => {
+    show('result');
+    $('[data-portrait-share]').focus({ preventScroll: true });
+  });
+  // Instagram, TikTok, Facebook: a web page can't post into those apps, so a phone gets its share sheet with the picture
+  // (the visitor picks the app there), a computer saves the picture and opens the site to post it from
+  root.querySelectorAll('[data-share-to]').forEach((btn) => btn.addEventListener('click', () => {
+    const file = state.file;
+    if (!file) return;
+    if (navigator.canShare?.({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(() => {});   // closed without sharing: nothing to do
+      return;
+    }
+    save(file);
+    window.open(SITES[btn.dataset.shareTo], '_blank', 'noopener');
+  }));
+  // The page's link to the clipboard; the icon turns to a check, a screen reader hears «Պատճենված է»
+  $('[data-share-link]').addEventListener('click', async () => {
+    const link = location.origin + location.pathname;
+    try {
+      await navigator.clipboard.writeText(link);
+      linkIcon.classList.replace('ic--link', 'ic--check');
+      shareStatus.textContent = 'Պատճենված է';
+    } catch { window.prompt('', link); }
+  });
+  $('[data-portrait-download]').addEventListener('click', async () => save(state.file || await resultFile()));
   $('[data-portrait-again]').addEventListener('click', toStyle);
 
   // The contest: the tab opens the sheet on a click (tap, Enter, Space) or as soon as a finger or the mouse moves 24px up on it

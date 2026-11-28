@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=promo-14" />
+  <link rel="stylesheet" href="styles.css?v=promo-18" />
 </head>
 <body>
 
@@ -114,8 +114,8 @@
       <p class="portrait__sub" data-portrait-sub>AI-ը քո նկարից կսարքի նոր կերպար՝ քո ընտրած ոճով։</p>
     </header>
 
-    <!-- The stage: the picture at the result's own shape (4:5, as api/stylize.js asks Gemini for), as large as the space
-         left allows, never cropped by the screen's shape; its actions right under it -->
+    <!-- The stage: the picture as large as the space left allows, never wider than the result's shape (4:5, api/stylize.js),
+         so it's never cut across the face; its actions right under it -->
     <div class="portrait__stage">
       <div class="portrait__frame">
         <!-- step 1: one person flipping Pop art → Mini-me → Anime, a white flash between (an animated WebP, so it plays on iOS and in
@@ -123,8 +123,6 @@
              step 2: the photo; step 3: the photo while it's made, then the result -->
         <img class="portrait__img" data-portrait-img src="assets/style-portrait/styles-loop.webp?v=2" width="720" height="900" alt="Մեկ կերպար երեք ոճով՝ Pop art, Mini-me, Anime" />
         <span class="pill pill--black portrait__mark"><img src="assets/style-portrait/logo_bright.svg" alt="AI քեզ բան" width="1100" height="201" /></span>
-        <!-- step 2: the picked style, small in the corner, so the visitor sees what their photo will become -->
-        <img class="portrait__peek" data-portrait-peek alt="" width="720" height="900" hidden />
         <p class="portrait__error" data-portrait-error role="alert" hidden></p>
         <!-- 1 · Upload: one «+» on the picture, at its foot (the owner's call, Nov 2026: under it, the row cost the picture its
              height; the next steps' actions stay under it, off the face). No capture attribute, so a phone opens its own
@@ -192,6 +190,34 @@
             Այլ ոճ
           </button>
         </div>
+
+        <!-- 3 · «Կիսվել» opens this row in the result's place: Instagram, TikTok, Facebook (a phone's share sheet with the
+             picture: a web page can't post into those apps itself; a computer saves the picture and opens the site),
+             the page's link to the clipboard, «Փակել» back -->
+        <div class="dock dock--wide" data-dock="share" hidden>
+          <button type="button" class="dock__item" data-share-to="instagram">
+            <span class="dock__circle"><i class="ic ic--lg ic--instagram" aria-hidden="true"></i></span>
+            Instagram
+          </button>
+          <button type="button" class="dock__item" data-share-to="tiktok">
+            <span class="dock__circle"><i class="ic ic--lg ic--tiktok" aria-hidden="true"></i></span>
+            TikTok
+          </button>
+          <button type="button" class="dock__item" data-share-to="facebook">
+            <span class="dock__circle"><i class="ic ic--lg ic--facebook" aria-hidden="true"></i></span>
+            Facebook
+          </button>
+          <button type="button" class="dock__item" data-share-link>
+            <span class="dock__circle"><i class="ic ic--lg ic--link" aria-hidden="true"></i></span>
+            Հղում
+          </button>
+          <span class="dock__divider" aria-hidden="true"></span>
+          <button type="button" class="dock__item" data-share-close>
+            <span class="dock__circle"><i class="ic ic--lg ic--x" aria-hidden="true"></i></span>
+            Փակել
+          </button>
+          <span class="sr-only" role="status" data-share-status></span>
+        </div>
       </div>
     </div>
 
@@ -228,6 +254,6 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=promo-7"></script>
+  <script src="script.js?v=promo-9"></script>
 </body>
 </html>
