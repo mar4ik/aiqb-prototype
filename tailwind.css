@@ -273,7 +273,7 @@
 }
 .dock--wide { --dock-pick: --spacing(22); width: 100%; align-items: flex-end; justify-content: space-between; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; }   /* the labels on one line; a grown pick rises above them */
 @media (width < 22.5rem) { .dock--wide { --dock-pick: --spacing(13); gap: 0; } }   /* under 360px the five only just fit: the pick keeps its ring, no growth, and space-between alone spaces them */
-.dock--wide { min-height: calc(--spacing(1.5) + var(--dock-pick) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed)); }   /* as tall with the pick grown as without: nothing around it moves */
+.dock--wide:has(.dock__group) { min-height: calc(--spacing(1.5) + var(--dock-pick) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed)); }   /* a row with a pick: as tall with the pick grown as without, nothing around it moves */
 .dock--wide .dock__divider { align-self: flex-end; height: --spacing(10); margin-block: 0 calc(--spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed) + --spacing(1.5)); }   /* beside the 52px circles, level with their middle */   /* if a very narrow screen can't fit the five, the row scrolls sideways inside itself (the page never does) */
 .dock--over { position: absolute; z-index: 1; left: 50%; bottom: --spacing(4); translate: -50% 0; padding-top: 0; }   /* on the picture, centred at its foot */
 .dock--status { align-items: center; gap: --spacing(3); padding-top: 0; @apply text-aqb-label; white-space: nowrap; }
@@ -965,7 +965,7 @@ body:has(.portrait) {
 .portrait__head {
   flex: none; display: flex; flex-direction: column; gap: --spacing(2.5);
   --title-line: calc(var(--text-aqb-subhead) * var(--leading-aqb-subhead));
-  min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed));   /* a one-line headline and two lines of subline: the frame starts at the same height on every step (the result's two-line headline has no subline) */
+  min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed));   /* a one-line headline and two lines of subline: the frame starts at the same height on steps 1 and 2 (step 3 has no subline and lets it go) */
 }
 /* An exception to the type scale (owner's call, Nov 2026): beside the eye logo, Headline H2 (48) wrapped every step's
    headline on phones and pushed the frame down, and on wide screens it read too loud over the one column, so the
@@ -985,6 +985,10 @@ body:has(.portrait) {
   display: flex; flex-direction: column; align-items: center; gap: --spacing(5);
 }
 .portrait[data-step="upload"] .portrait__stage { --actions-h: 0px; }   /* step 1: the «+» is on the picture, no row under it, so the picture takes the whole height */
+/* Step 3 (the result and its share row): no subline and only 52px circles, so the head and the row give their spare room
+   to the picture, which grows as the result wipes in (owner's call, Nov 2026: the picture as large as it can be on every step) */
+.portrait[data-step="result"] .portrait__head { min-height: 0; }
+.portrait[data-step="result"] .portrait__stage { --actions-min: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed)); }
 .portrait__frame { position: relative; flex: none; height: calc(100cqh - var(--actions-h)); width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
 .portrait__frame.is-drop { outline: 3px solid var(--color-primary); outline-offset: 3px; }   /* a photo dragged over the page on step 1: drop it (script.js · 16) */
 .portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
@@ -1015,9 +1019,8 @@ body:has(.portrait) {
 }
 .contest:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
 .contest__grip { flex: none; width: --spacing(10); height: --spacing(1); border-radius: var(--radius-full); background: color-mix(in oklab, var(--color-black) 35%, transparent); }   /* the drawer's handle: pull me up */
-.contest__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: --spacing(2); text-align: center; }
 .contest__kicker { @apply text-aqb-caption; font-weight: var(--font-weight-text); }   /* the kicker: Regular (CLAUDE.md → Typography) */
-.contest__title { @apply text-aqb-label; }   /* the tab is a button: Label (SemiBold) */
+.contest__title { @apply text-aqb-label italic; font-weight: var(--font-weight-headline); text-align: center; }   /* the tab's headline (the kicker «Մրցույթ» is only in the open sheet): ExtraBold Italic at the Label size, so the tab keeps its height (owner's call, Nov 2026) */
 .contest__steps { border-top: 2px solid var(--color-black); }
 .contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
 .contest__num { font-weight: var(--font-weight-headline); font-style: italic; }

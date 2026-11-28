@@ -735,7 +735,7 @@
     }
   }
 
-  .dock--wide {
+  .dock--wide:has(.dock__group) {
     min-height: calc(calc(var(--spacing) * 1.5) + var(--dock-pick) + calc(var(--spacing) * 1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
   }
 
@@ -2396,6 +2396,14 @@
     --actions-h: 0px;
   }
 
+  .portrait[data-step="result"] .portrait__head {
+    min-height: 0;
+  }
+
+  .portrait[data-step="result"] .portrait__stage {
+    --actions-min: calc(calc(var(--spacing) * 1.5) + calc(var(--spacing) * 13) + calc(var(--spacing) * 1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
+  }
+
   .portrait__frame {
     height: calc(100cqh - var(--actions-h));
     width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5);
@@ -2525,15 +2533,6 @@
     }
   }
 
-  .contest__line {
-    justify-content: center;
-    align-items: baseline;
-    column-gap: calc(var(--spacing) * 2);
-    text-align: center;
-    flex-wrap: wrap;
-    display: flex;
-  }
-
   .contest__kicker {
     font-size: var(--text-aqb-caption);
     line-height: var(--tw-leading, var(--text-aqb-caption--line-height));
@@ -2547,6 +2546,9 @@
     line-height: var(--tw-leading, var(--text-aqb-label--line-height));
     letter-spacing: var(--tw-tracking, var(--text-aqb-label--letter-spacing));
     font-weight: var(--tw-font-weight, var(--text-aqb-label--font-weight));
+    font-style: italic;
+    font-weight: var(--font-weight-headline);
+    text-align: center;
   }
 
   .contest__steps {

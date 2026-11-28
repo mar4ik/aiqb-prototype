@@ -2386,7 +2386,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   function show(dock) {
     Object.entries(docks).forEach(([k, d]) => { d.hidden = k !== dock; });
-    root.dataset.step = ['busy', 'result', 'share'].includes(dock) ? 'result' : dock;
+    root.dataset.step = { busy: 'style', share: 'result' }[dock] || dock;   // busy keeps step 2's layout; the picture grows once, when the result comes
   }
   function frame(src, alt, { wipe = false } = {}) {
     img.classList.remove('is-wipe');
