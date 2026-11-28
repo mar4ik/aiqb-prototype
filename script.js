@@ -2366,7 +2366,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     anime: { name: 'Anime', example: 'assets/style-portrait/ex-anime.jpg' },
   };
   const COPY = {
-    upload: { title: 'Դիր քո նկարը', sub: 'AI-ը քո նկարից կսարքի նոր կերպար՝ քո ընտրած ոճով։' },
     style: { title: 'Ընտրիր ոճը', sub: 'Քո նկարից AI-ը կսարքի կերպար այս ոճերից մեկով։' },
     busy: { title: 'Մի պահ…', sub: (name) => `AI-ը սարքում է քո ${name} կերպարը։` },
     done: { title: 'Ա՜յ քեզ բան, էս դո՞ւ ես' },   // non-breaking spaces: it breaks after the comma
@@ -2376,8 +2375,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const MAX_SIDE = 1536;
 
   const title = $('[data-portrait-title]'), sub = $('[data-portrait-sub]');
-  const img = $('[data-portrait-img]'), loop = { src: img.getAttribute('src'), alt: img.alt };
-  const example = $('[data-portrait-example]'), exampleName = $('[data-portrait-example-name]');
+  const img = $('[data-portrait-img]');
+  const peek = $('[data-portrait-peek]');
   const logo = root.querySelector('.portrait__title .eyes');
   const error = $('[data-portrait-error]');
   const thumb = $('[data-portrait-thumb]');
@@ -2400,11 +2399,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     radios.forEach((r) => { r.checked = r.value === id; });
     generate.disabled = !id;
     generate.querySelector('.dock__circle').classList.toggle('dock__circle--accent', !!id);
-    example.hidden = !id;
+    if (!id && state.photoUrl) frame(state.photoUrl, 'Քո նկարը');   // the frame keeps the visitor's photo while a style is picked (owner's call, Nov 2026: the style's example in its place made the result look like someone else's)
+    peek.hidden = !id;   // the picked style shows small in the frame's corner
     if (id) {
-      exampleName.textContent = STYLES[id].name;
-      frame(STYLES[id].example, `${STYLES[id].name} ոճի օրինակ`);
-    } else if (state.photoUrl) frame(state.photoUrl, 'Քո նկարը');
+      peek.src = STYLES[id].example; peek.alt = `${STYLES[id].name} ոճի օրինակ`;
+      peek.classList.remove('is-pop'); void peek.offsetWidth; peek.classList.add('is-pop');
+    }
   }
 
   // While the picture is made, the eye logo looks around and blinks now and then (as the brand's eyes do elsewhere,
@@ -2428,12 +2428,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     })();
   }
 
-  function toUpload() {
-    show('upload');
-    title.textContent = COPY.upload.title; sub.textContent = COPY.upload.sub; sub.hidden = false;
-    example.hidden = true; error.hidden = true;
-    frame(loop.src, loop.alt);
-  }
   function toStyle() {
     state.run++;
     think(false);   // a late answer from an earlier «Ստեղծել» is dropped
@@ -2463,7 +2457,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
     state.photo = photo; state.photoUrl = URL.createObjectURL(photo);
     thumb.src = state.photoUrl;
+    const picked = state.style;   // a new photo from «Փոխել» keeps the style already picked
     toStyle();
+    if (picked) setStyle(picked);
   }
   root.querySelectorAll('[data-portrait-file]').forEach((input) => {
     input.addEventListener('change', () => {
@@ -2499,7 +2495,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     dragDepth = 0; dropOn(false);
     if (root.dataset.step === 'upload') usePhoto([...e.dataTransfer.files].find((f) => f.type.startsWith('image/')));
   });
-  $('[data-portrait-change]').addEventListener('click', toUpload);
   radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) { error.hidden = true; setStyle(r.value); } }));
 
   async function stylize(style) {
@@ -2526,7 +2521,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     show('busy');
     think(true);
     title.textContent = COPY.busy.title; sub.textContent = COPY.busy.sub(STYLES[style].name); sub.hidden = false;
-    example.hidden = true; error.hidden = true;
+    error.hidden = true; peek.hidden = true;
     frame(state.photoUrl, 'Քո նկարը');
     try {
       const data = await stylize(style);

@@ -941,7 +941,7 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
    ============================================================ */
 /* «Ա՜յ քեզ բան» stylized portrait: one screen on Black, three steps in one page (data-step: upload · style · result,
    script.js · 16). The skeleton is the same on every step, so nothing jumps: the head (the eye logo and the headline,
-   with room kept for a two-line subline), the frame (a picture filling the height that's left, the AIQezBan tag top left,
+   with room kept for a two-line subline), the stage (the picture at 4:5, as large as the space left allows, the logo tag top left,
    the .dock under it; step 1's «+» sits on it), the consent line, the contest tab at the screen's foot. Phones first; wider screens keep the one column, centred */
 .portrait {
   --portrait-muted: color-mix(in oklab, var(--color-white) 82%, var(--color-black));   /* the subline and the small print: Grey-ish on Black, 13:1 */
@@ -962,18 +962,37 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
-.portrait__frame { position: relative; flex: 1 1 0; min-height: --spacing(60); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+/* The stage: the space between the head and the consent line. The picture keeps the result's shape (4:5, api/stylize.js)
+   and takes the largest size that fits the stage's width and its height less the actions row (owner's call, Nov 2026:
+   stretched to the space, a short wide screen cropped the face in half); the actions sit right under it, the space left
+   over falls to the foot */
+.portrait__stage {
+  --actions-h: calc(var(--actions-min) + --spacing(5));   /* the actions row and the gap over it, kept on step 1 too (no row there), so the picture is the same size on every step */
+  --actions-min: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));   /* a row of round buttons with labels */
+  flex: 1 1 0; min-height: --spacing(60);
+  container-type: size;
+  display: flex; flex-direction: column; align-items: center; gap: --spacing(5);
+}
+.portrait__frame { position: relative; flex: none; width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5); aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
 .portrait__frame.is-drop { outline: 3px solid var(--color-primary); outline-offset: 3px; }   /* a photo dragged over the page on step 1: drop it (script.js · 16) */
 .portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-.portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the AIQezBan logo on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
-.portrait__mark img { display: block; width: auto; height: --spacing(3); }
-.portrait__example { position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3); }   /* .pill--black «Օրինակ · Pop art»: the picture is an example, not the visitor's result */
-.portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(3); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* at the picture's foot, just over the dock: the server's message, the visitor stays on step 2 */
-.portrait__actions {   /* under the frame: step 2's or 3's .dock, always as tall as a row of round buttons with labels, so the frame keeps its size from step 2 on */
-  flex: none; display: flex; align-items: center; justify-content: center;
-  min-height: calc(--spacing(1.5) + --spacing(13) + --spacing(1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
+.portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the Armenian logo «AI քեզ բան» on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
+.portrait__mark img { display: block; width: auto; height: --spacing(4); }   /* 16px: the Armenian logo's descender (ք) takes a third of its box, so its letters need the extra height to read as large as the English one did at 12 */
+.portrait__peek {   /* step 2: the picked style's example, small in the top-right corner over the visitor's photo (owner's call, Nov 2026), a White edge to set it off */
+  position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3);
+  width: 28%; aspect-ratio: 4 / 5; object-fit: cover;
+  border: 2px solid var(--color-white); border-radius: var(--radius-xl);
 }
-.portrait[data-step="upload"] .portrait__actions { display: none; }   /* step 1's «+» is on the picture (.dock--over), so the picture takes the row's height; it gives it back on step 2 */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait__peek.is-pop { animation: portrait-peek .25s ease-out both; }   /* pops in at each pick */
+}
+@keyframes portrait-peek { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+.portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(3); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* at the picture's foot, just over the dock: the server's message, the visitor stays on step 2 */
+.portrait__actions {   /* under the frame: step 2's or 3's .dock, the stage's full width, always as tall as a row of round buttons with labels, so the frame keeps its size from step 2 on */
+  flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center;
+  min-height: var(--actions-min);
+}
+.portrait[data-step="upload"] .portrait__actions { display: none; }   /* step 1's «+» is on the picture (.dock--over): no row under it */
 @media (prefers-reduced-motion: no-preference) {
   .portrait__img.is-wipe { animation: portrait-wipe .45s ease-out both; }   /* the result wipes up into the frame */
 }

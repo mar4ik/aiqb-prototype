@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=promo-10" />
+  <link rel="stylesheet" href="styles.css?v=promo-14" />
 </head>
 <body>
 
@@ -114,76 +114,84 @@
       <p class="portrait__sub" data-portrait-sub>AI-ը քո նկարից կսարքի նոր կերպար՝ քո ընտրած ոճով։</p>
     </header>
 
-    <div class="portrait__frame">
-      <!-- step 1: one character flipping Pop art → Mini-me → Anime (an animated WebP, so it plays on iOS and in Low Power Mode);
-           step 2: the photo, then the picked style's example; step 3: the photo while it's made, then the result -->
-      <img class="portrait__img" data-portrait-img src="assets/style-portrait/styles-loop.webp" width="540" height="960" alt="Մեկ կերպար երեք ոճով՝ Pop art, Mini-me, Anime" />
-      <span class="pill pill--black portrait__mark"><img src="assets/style-portrait/logo_eng_bright.svg" alt="AIQezBan" width="436" height="62" /></span>
-      <span class="pill pill--black portrait__example" data-portrait-example hidden>Օրինակ · <span data-portrait-example-name></span></span>
-      <p class="portrait__error" data-portrait-error role="alert" hidden></p>
-      <!-- 1 · Upload: one «+» on the picture, at its foot (the owner's call, Nov 2026: under it, the row cost the picture its
-           height; the next steps' actions stay under it, off the face). No capture attribute, so a phone opens its own
-           menu with both the camera and the photos (iPhone: Photo Library / Take Photo / Choose File), a computer its file
-           dialog; a photo can also be dropped on the frame (script.js · 16). Choosing one goes straight on to step 2 -->
-      <div class="dock dock--over" data-dock="upload">
-        <label class="dock__item">
-          <input class="dock__input" type="file" accept="image/*" aria-label="Ընտրել" data-portrait-file />
-          <span class="dock__circle dock__circle--primary"><i class="ic ic--lg ic--plus" aria-hidden="true"></i></span>
-        </label>
-      </div>
-
-    </div>
-
-    <!-- Under the picture, never on it: step 2's and 3's actions, one step at a time (.dock); none on step 1 -->
-    <div class="portrait__actions">
-      <!-- 2 · Pick a style: the photo (back to step 1), the three styles, «Ստեղծել» (off until a style is picked) -->
-      <div class="dock dock--wide" data-dock="style" hidden>
-        <button type="button" class="dock__item" data-portrait-change>
-          <span class="dock__circle"><img class="dock__thumb" data-portrait-thumb alt="" /></span>
-          Փոխել
-        </button>
-        <span class="dock__divider" aria-hidden="true"></span>
-        <div class="dock__group" role="radiogroup" aria-label="Ոճեր">
+    <!-- The stage: the picture at the result's own shape (4:5, as api/stylize.js asks Gemini for), as large as the space
+         left allows, never cropped by the screen's shape; its actions right under it -->
+    <div class="portrait__stage">
+      <div class="portrait__frame">
+        <!-- step 1: one person flipping Pop art → Mini-me → Anime, a white flash between (an animated WebP, so it plays on iOS and in
+             Low Power Mode; 4:5, built from the three ex-*.jpg);
+             step 2: the photo; step 3: the photo while it's made, then the result -->
+        <img class="portrait__img" data-portrait-img src="assets/style-portrait/styles-loop.webp?v=2" width="720" height="900" alt="Մեկ կերպար երեք ոճով՝ Pop art, Mini-me, Anime" />
+        <span class="pill pill--black portrait__mark"><img src="assets/style-portrait/logo_bright.svg" alt="AI քեզ բան" width="1100" height="201" /></span>
+        <!-- step 2: the picked style, small in the corner, so the visitor sees what their photo will become -->
+        <img class="portrait__peek" data-portrait-peek alt="" width="720" height="900" hidden />
+        <p class="portrait__error" data-portrait-error role="alert" hidden></p>
+        <!-- 1 · Upload: one «+» on the picture, at its foot (the owner's call, Nov 2026: under it, the row cost the picture its
+             height; the next steps' actions stay under it, off the face). No capture attribute, so a phone opens its own
+             menu with both the camera and the photos (iPhone: Photo Library / Take Photo / Choose File), a computer its file
+             dialog; a photo can also be dropped on the frame (script.js · 16). Choosing one goes straight on to step 2 -->
+        <div class="dock dock--over" data-dock="upload">
           <label class="dock__item">
-            <input class="dock__input" type="radio" name="portrait-style" value="pop" />
-            <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-pop.jpg" alt="" /></span>
-            Pop art
-          </label>
-          <label class="dock__item">
-            <input class="dock__input" type="radio" name="portrait-style" value="mini" />
-            <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-mini.jpg" alt="" /></span>
-            Mini-me
-          </label>
-          <label class="dock__item">
-            <input class="dock__input" type="radio" name="portrait-style" value="anime" />
-            <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-anime.jpg" alt="" /></span>
-            Anime
+            <input class="dock__input" type="file" accept="image/*" aria-label="Ընտրել" data-portrait-file />
+            <span class="dock__circle"><i class="ic ic--lg ic--plus" aria-hidden="true"></i></span>
           </label>
         </div>
-        <button type="button" class="dock__item" data-portrait-generate disabled>
-          <span class="dock__circle"><i class="ic ic--lg ic--sparkles" aria-hidden="true"></i></span>
-          Ստեղծել
-        </button>
+
       </div>
 
-      <!-- 3 · Result: while it's made, then share / download / another style -->
-      <div class="dock dock--status" data-dock="busy" role="status" hidden>
-        <span class="dock__spinner" aria-hidden="true"></span>
-        Ստեղծում ենք…
-      </div>
-      <div class="dock" data-dock="result" hidden>
-        <button type="button" class="dock__item" data-portrait-share>
-          <span class="dock__circle dock__circle--accent"><i class="ic ic--lg ic--share" aria-hidden="true"></i></span>
-          Կիսվել
-        </button>
-        <button type="button" class="dock__item" data-portrait-download>
-          <span class="dock__circle"><i class="ic ic--lg ic--download" aria-hidden="true"></i></span>
-          Ներբեռնել
-        </button>
-        <button type="button" class="dock__item" data-portrait-again>
-          <span class="dock__circle"><i class="ic ic--lg ic--rotate" aria-hidden="true"></i></span>
-          Այլ ոճ
-        </button>
+      <!-- Under the picture, never on it: step 2's and 3's actions, one step at a time (.dock); none on step 1 -->
+      <div class="portrait__actions">
+        <!-- 2 · Pick a style: the photo («Փոխել» opens the phone's camera / photos menu again, right here: no going back to
+             step 1), the three styles, «Ստեղծել» (off until a style is picked) -->
+        <div class="dock dock--wide" data-dock="style" hidden>
+          <label class="dock__item">
+            <input class="dock__input" type="file" accept="image/*" data-portrait-file />
+            <span class="dock__circle"><img class="dock__thumb" data-portrait-thumb alt="" /></span>
+            Փոխել
+          </label>
+          <span class="dock__divider" aria-hidden="true"></span>
+          <div class="dock__group" role="radiogroup" aria-label="Ոճեր">
+            <label class="dock__item">
+              <input class="dock__input" type="radio" name="portrait-style" value="pop" />
+              <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-pop.jpg" alt="" /></span>
+              Pop art
+            </label>
+            <label class="dock__item">
+              <input class="dock__input" type="radio" name="portrait-style" value="mini" />
+              <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-mini.jpg" alt="" /></span>
+              Mini-me
+            </label>
+            <label class="dock__item">
+              <input class="dock__input" type="radio" name="portrait-style" value="anime" />
+              <span class="dock__circle"><img class="dock__thumb" src="assets/style-portrait/ex-anime.jpg" alt="" /></span>
+              Anime
+            </label>
+          </div>
+          <button type="button" class="dock__item" data-portrait-generate disabled>
+            <span class="dock__circle"><i class="ic ic--lg ic--sparkles" aria-hidden="true"></i></span>
+            Ստեղծել
+          </button>
+        </div>
+
+        <!-- 3 · Result: while it's made, then share / download / another style -->
+        <div class="dock dock--status" data-dock="busy" role="status" hidden>
+          <span class="dock__spinner" aria-hidden="true"></span>
+          Ստեղծում ենք…
+        </div>
+        <div class="dock" data-dock="result" hidden>
+          <button type="button" class="dock__item" data-portrait-share>
+            <span class="dock__circle dock__circle--accent"><i class="ic ic--lg ic--share" aria-hidden="true"></i></span>
+            Կիսվել
+          </button>
+          <button type="button" class="dock__item" data-portrait-download>
+            <span class="dock__circle"><i class="ic ic--lg ic--download" aria-hidden="true"></i></span>
+            Ներբեռնել
+          </button>
+          <button type="button" class="dock__item" data-portrait-again>
+            <span class="dock__circle"><i class="ic ic--lg ic--rotate" aria-hidden="true"></i></span>
+            Այլ ոճ
+          </button>
+        </div>
       </div>
     </div>
 
@@ -220,6 +228,6 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=promo-5"></script>
+  <script src="script.js?v=promo-7"></script>
 </body>
 </html>

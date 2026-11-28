@@ -2354,11 +2354,24 @@
     color: var(--portrait-muted);
   }
 
-  .portrait__frame {
+  .portrait__stage {
+    --actions-h: calc(var(--actions-min) + calc(var(--spacing) * 5));
+    --actions-min: calc(calc(var(--spacing) * 1.5) + calc(var(--spacing) * 13) + calc(var(--spacing) * 1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
     min-height: calc(var(--spacing) * 60);
+    align-items: center;
+    gap: calc(var(--spacing) * 5);
+    flex-direction: column;
+    flex: 1 1 0;
+    display: flex;
+    container-type: size;
+  }
+
+  .portrait__frame {
+    width: min(100cqw, (100cqh - var(--actions-h)) * 4 / 5);
+    aspect-ratio: 4 / 5;
     border-radius: var(--radius-3xl);
     background: var(--color-ink-900);
-    flex: 1 1 0;
+    flex: none;
     position: relative;
     overflow: hidden;
   }
@@ -2386,15 +2399,38 @@
 
   .portrait__mark img {
     width: auto;
-    height: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 4);
     display: block;
   }
 
-  .portrait__example {
+  .portrait__peek {
     z-index: 1;
     right: calc(var(--spacing) * 3);
     top: calc(var(--spacing) * 3);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: 2px solid var(--color-white);
+    border-radius: var(--radius-xl);
+    width: 28%;
     position: absolute;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait__peek.is-pop {
+      animation: .25s ease-out both portrait-peek;
+    }
+  }
+
+  @keyframes portrait-peek {
+    from {
+      opacity: 0;
+      scale: .8;
+    }
+
+    to {
+      opacity: 1;
+      scale: 1;
+    }
   }
 
   .portrait__error {
@@ -2414,9 +2450,10 @@
   }
 
   .portrait__actions {
-    min-height: calc(calc(var(--spacing) * 1.5) + calc(var(--spacing) * 13) + calc(var(--spacing) * 1.5) + var(--text-aqb-caption) * var(--leading-aqb-relaxed));
+    min-height: var(--actions-min);
     flex: none;
     justify-content: center;
+    align-self: stretch;
     align-items: center;
     display: flex;
   }

@@ -1,6 +1,6 @@
 // POST /api/stylize — the stylized portrait (promo.html, script.js · 16).
 //   multipart: photo (an image, ≤ 8 MB; the page sends a JPEG ≤ 1536px), style ("pop" | "mini" | "anime")
-//   → 200 { image, preview }: data URLs of JPEGs. image carries the AIQezBan tag (top left) and is the file to share and
+//   → 200 { image, preview }: data URLs of JPEGs. image carries the logo tag (top left) and is the file to share and
 //     download; preview is the same picture without it, for the page's frame, which shows its own tag (a cropped
 //     object-fit: cover frame would cut a baked-in one)
 //   → 4xx / 5xx { error }: an Armenian message the page shows over the dock
@@ -43,14 +43,14 @@ async function gemini(photo, mime, style) {
   return Buffer.from((part.inlineData || part.inline_data).data, 'base64');
 }
 
-// The AIQezBan logo (logo_eng_bright.svg, white) on a black rounded tag in the top-left corner, sized from the picture's
-// width as the page's tag is from the frame's (12px logo, 8 / 10px padding, 12px in, on a ~350px frame)
+// The Armenian logo «AI քեզ բան» (logo_bright.svg, white) on a black rounded tag in the top-left corner, sized from the picture's
+// width as the page's tag is from the frame's (16px logo, 8 / 10px padding, 12px in, on a ~350px frame)
 async function tag(picture) {
   const img = sharp(picture).rotate();
   const { width } = await img.metadata();
   const u = width / 350;
-  const logoH = Math.round(12 * u), padY = Math.round(8 * u), padX = Math.round(10 * u), inset = Math.round(12 * u);
-  const logo = await sharp(await readFile(new URL('logo_eng_bright.svg', ASSETS)), { density: 300 }).resize({ height: logoH }).png().toBuffer();
+  const logoH = Math.round(16 * u), padY = Math.round(8 * u), padX = Math.round(10 * u), inset = Math.round(12 * u);
+  const logo = await sharp(await readFile(new URL('logo_bright.svg', ASSETS)), { density: 300 }).resize({ height: logoH }).png().toBuffer();
   const { width: logoW } = await sharp(logo).metadata();
   const w = logoW + 2 * padX, h = logoH + 2 * padY;
   // Black (#000, BRAND.md → Neutral/Black): the tag the page draws with .pill--black, as a full pill
