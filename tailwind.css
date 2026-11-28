@@ -961,6 +961,7 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
 .portrait__frame { position: relative; flex: 1 1 0; min-height: --spacing(60); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+.portrait__frame.is-drop { outline: 3px solid var(--color-primary); outline-offset: 3px; }   /* a photo dragged over the page on step 1: drop it (script.js · 16) */
 .portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the AIQezBan logo on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
 .portrait__mark img { display: block; width: auto; height: --spacing(3); }
@@ -2568,8 +2569,6 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .ic--wallet     { --i: url("assets/icons/wallet.svg"); }    /* money (same) */
 .ic--target     { --i: url("assets/icons/target.svg"); }    /* competitive edge (same) */
 .ic--minus      { --i: url("assets/icons/minus.svg"); }     /* one less (the stepper, with --plus) */
-.ic--camera     { --i: url("assets/icons/camera.svg"); }    /* take a photo (the portrait page's «Նկարվել», promo.html) */
-.ic--image      { --i: url("assets/icons/image.svg"); }     /* pick a photo (its «Ընտրել») */
 .ic--share      { --i: url("assets/icons/share.svg"); }     /* share (its «Կիսվել») */
 .ic--download   { --i: url("assets/icons/download.svg"); }  /* download (its «Ներբեռնել») */
 .ic--rotate     { --i: url("assets/icons/rotate-cw.svg"); } /* do it again (its «Այլ ոճ») */

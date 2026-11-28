@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=promo-7" />
+  <link rel="stylesheet" href="styles.css?v=promo-8" />
 </head>
 <body>
 
@@ -126,16 +126,13 @@
 
     <!-- Under the picture, never on it: one step's actions at a time (.dock) -->
     <div class="portrait__actions">
-      <!-- 1 · Upload: choosing a photo goes straight on to step 2 -->
+      <!-- 1 · Upload: one «+». No capture attribute, so a phone opens its own menu with both the camera and the photos
+           (iPhone: Photo Library / Take Photo / Choose File), a computer its file dialog; a photo can also be dropped on the
+           frame (script.js · 16). Choosing one goes straight on to step 2 -->
       <div class="dock" data-dock="upload">
         <label class="dock__item">
-          <input class="dock__input" type="file" accept="image/*" capture="user" data-portrait-file />
-          <span class="dock__circle dock__circle--primary"><i class="ic ic--lg ic--camera" aria-hidden="true"></i></span>
-          Նկարվել
-        </label>
-        <label class="dock__item">
           <input class="dock__input" type="file" accept="image/*" data-portrait-file />
-          <span class="dock__circle"><i class="ic ic--lg ic--image" aria-hidden="true"></i></span>
+          <span class="dock__circle dock__circle--primary"><i class="ic ic--lg ic--plus" aria-hidden="true"></i></span>
           Ընտրել
         </label>
       </div>
@@ -215,6 +212,6 @@
 
   </main>
 
-  <script src="script.js?v=promo-3"></script>
+  <script src="script.js?v=promo-4"></script>
 </body>
 </html>

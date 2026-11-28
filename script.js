@@ -2456,17 +2456,47 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     } catch { return file; }
   }
 
+  async function usePhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const photo = await downscale(file);
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photo = photo; state.photoUrl = URL.createObjectURL(photo);
+    thumb.src = state.photoUrl;
+    toStyle();
+  }
   root.querySelectorAll('[data-portrait-file]').forEach((input) => {
-    input.addEventListener('change', async () => {
+    input.addEventListener('change', () => {
       const file = input.files?.[0];
       input.value = '';   // the same photo can be picked again
-      if (!file || !file.type.startsWith('image/')) return;
-      const photo = await downscale(file);
-      if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
-      state.photo = photo; state.photoUrl = URL.createObjectURL(photo);
-      thumb.src = state.photoUrl;
-      toStyle();
+      usePhoto(file);
     });
+  });
+
+  // Desktop: a photo dropped anywhere on the page on step 1 is taken as the upload; while one is dragged over, the frame
+  // gets a Blue ring (.is-drop). On the other steps a drop does nothing (and never opens the file in the tab)
+  const frameEl = $('.portrait__frame');
+  let dragDepth = 0;
+  const dragged = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  const dropOn = (on) => frameEl.classList.toggle('is-drop', on);
+  document.addEventListener('dragenter', (e) => {
+    if (!dragged(e)) return;
+    dragDepth++;
+    if (root.dataset.step === 'upload') dropOn(true);
+  });
+  document.addEventListener('dragleave', (e) => {
+    if (!dragged(e)) return;
+    if (--dragDepth <= 0) { dragDepth = 0; dropOn(false); }
+  });
+  document.addEventListener('dragover', (e) => {
+    if (!dragged(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = root.dataset.step === 'upload' ? 'copy' : 'none';
+  });
+  document.addEventListener('drop', (e) => {
+    if (!dragged(e)) return;
+    e.preventDefault();
+    dragDepth = 0; dropOn(false);
+    if (root.dataset.step === 'upload') usePhoto([...e.dataTransfer.files].find((f) => f.type.startsWith('image/')));
   });
   $('[data-portrait-change]').addEventListener('click', toUpload);
   radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) { error.hidden = true; setStyle(r.value); } }));

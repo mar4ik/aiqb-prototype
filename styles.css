@@ -2354,6 +2354,11 @@
     overflow: hidden;
   }
 
+  .portrait__frame.is-drop {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
   .portrait__img {
     object-fit: cover;
     object-position: center 25%;
@@ -6759,14 +6764,6 @@
 
   .ic--minus {
     --i: url("assets/icons/minus.svg");
-  }
-
-  .ic--camera {
-    --i: url("assets/icons/camera.svg");
-  }
-
-  .ic--image {
-    --i: url("assets/icons/image.svg");
   }
 
   .ic--share {
