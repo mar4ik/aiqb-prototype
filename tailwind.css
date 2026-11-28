@@ -259,6 +259,53 @@
 .text-link:hover { text-decoration-color: currentColor; }
 .text-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
+/* Dock: a Black bar of round actions, each with its label under it, sitting in the bottom middle of a picture frame
+   (promo.html: every step's actions live in it). __item is a <button>, an <a> or a <label> holding a visually hidden
+   file input or radio (__input); __circle 52px, Ink, or --primary Blue / --accent Orange; __thumb an image filling the
+   circle; a picked item (a checked radio) gets a Blue 3px ring 2px off. --wide: across the frame, 12px in from each side,
+   for five items (step 2: the photo, __divider, the three styles in __group, «Ստեղծել»); --status: a spinner (__spinner)
+   and a line of text, role="status" */
+.dock {
+  position: absolute; z-index: 1; left: 50%; bottom: --spacing(3); translate: -50% 0;
+  display: flex; align-items: flex-start; justify-content: center; gap: --spacing(3.5);
+  padding: --spacing(2.5) --spacing(4);
+  border-radius: var(--radius-3xl);
+  background: var(--color-black); color: var(--color-white);
+}
+.dock--wide { left: --spacing(3); right: --spacing(3); translate: none; justify-content: space-between; gap: --spacing(1); padding-inline: --spacing(3); overflow-x: auto; scrollbar-width: none; }   /* five items need ~300px: on a 320 phone they don't fit, so the bar scrolls sideways inside itself (the page never does) */
+.dock--status { align-items: center; gap: --spacing(3); padding: --spacing(4) --spacing(5); @apply text-aqb-label; white-space: nowrap; }
+.dock__group { display: contents; }   /* the radiogroup: its items share the bar's spacing */
+.dock__item {
+  position: relative; flex: none;
+  display: flex; flex-direction: column; align-items: center; gap: --spacing(1.5);
+  @apply text-aqb-caption; color: inherit; white-space: nowrap;
+  cursor: pointer;
+}
+.dock__circle {
+  display: flex; align-items: center; justify-content: center;
+  width: --spacing(13); height: --spacing(13);
+  border-radius: var(--radius-full); overflow: hidden;
+  background: var(--color-ink-900);
+  outline: 3px solid transparent; outline-offset: 2px;
+  transition: background-color var(--default-transition-duration), outline-color var(--default-transition-duration), transform var(--default-transition-duration);
+}
+.dock__item:hover:not(:disabled) .dock__circle { transform: translateY(-2px); }   /* as the floating buttons (.fab) */
+.dock__circle--primary { background: var(--color-primary); }
+.dock__circle--accent { background: var(--color-accent); }
+.dock__thumb { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.dock__item:has(:checked) .dock__circle { outline-color: var(--color-primary); }
+.dock__item:focus-visible, .dock__item:has(:focus-visible) { outline: 2px solid var(--color-white); outline-offset: 4px; border-radius: var(--radius-lg); }
+.dock__item:disabled { cursor: not-allowed; color: color-mix(in oklab, var(--color-white) 60%, transparent); }
+.dock__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }   /* visually hidden, still focusable */
+.dock__divider { flex: none; align-self: stretch; width: 1px; margin-block: --spacing(1.5) --spacing(5.5); background: color-mix(in oklab, var(--color-white) 30%, transparent); }
+.dock__spinner { flex: none; width: --spacing(5.5); height: --spacing(5.5); border-radius: var(--radius-full); border: 3px solid var(--color-ink-900); border-top-color: var(--color-white); }
+@media (prefers-reduced-motion: no-preference) {
+  .dock__spinner { animation: dock-spin .8s linear infinite; }
+  .dock.is-pop .dock__item { animation: dock-pop .25s ease-out .3s both; }   /* the result's actions pop in after the picture */
+}
+@keyframes dock-spin { to { rotate: 360deg; } }
+@keyframes dock-pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+
 /* ============================================================
    01 · ANNOUNCEMENT BAR (orange, floating at the bottom until the page is scrolled)
    ============================================================ */
@@ -888,6 +935,70 @@ html:not([data-hero="b"]) .story-hero { display: none; }
 .promo-hero { touch-action: pan-y; }   /* the whole first screen takes a sideways swipe for the carousel (script.js · 03d); up / down stays the page scroll */
 body:has(.promo-hero) { background: var(--color-black); }   /* no white edge when the page overscrolls */
 html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   /* a sideways swipe moves the slides, never the browser's back / forward (Chrome on Android) */
+
+/* ============================================================
+   STYLE PORTRAIT PAGE (promo.html, /promo)
+   ============================================================ */
+/* «Ա՜յ քեզ բան» stylized portrait: one screen on Black, three steps in one page (data-step: upload · style · result,
+   script.js · 16). The skeleton is the same on every step, so nothing jumps: the head (the eye logo and the headline,
+   with room kept for a two-line subline), the frame (a picture filling the height that's left, the AIQezBan tag top left,
+   the .dock at its bottom), the contest bar, the consent line. Phones first; wider screens keep the one column, centred */
+.portrait {
+  --portrait-muted: color-mix(in oklab, var(--color-white) 82%, var(--color-black));   /* the subline and the small print: Grey-ish on Black, 13:1 */
+  min-height: 100svh; width: 100%; max-width: calc(--spacing(120) + 2 * var(--page-x)); margin-inline: auto;   /* a 480px column at most, plus the page's side margin */
+  padding: --spacing(4) var(--page-x) --spacing(6);
+  display: flex; flex-direction: column; gap: --spacing(5);
+  color: var(--color-white);
+}
+body:has(.portrait) { background: var(--color-black); }   /* no white edge when the page overscrolls */
+.portrait__head {
+  flex: none; display: flex; flex-direction: column; gap: --spacing(2.5);
+  --title-line: calc(var(--text-aqb-subhead) * var(--leading-aqb-subhead));
+  min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed));   /* a one-line headline and two lines of subline: the frame starts at the same height on every step (the result's two-line headline has no subline) */
+}
+/* The one exception to the type scale's phone step besides the survey's (decided Nov 2026): beside the eye logo, Headline
+   H2 (48) wraps every step's headline on phones and the head pushed the frame down, so phones take the Subhead size (32)
+   in ExtraBold Italic, Headline H2 from md */
+.portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
+.portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
+@media (width >= theme(--breakpoint-md)) {
+  .portrait__head { --title-line: calc(var(--text-aqb-headline-h2) * var(--leading-aqb-headline)); }
+  .portrait__title { @apply text-aqb-headline-h2; }
+  .portrait__title .eyes { height: --spacing(9); }
+}
+.portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
+.portrait__frame { position: relative; flex: 1 1 0; min-height: --spacing(60); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+.portrait__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.portrait__mark { position: absolute; z-index: 1; left: --spacing(3); top: --spacing(3); }   /* .pill--black: the AIQezBan logo on a black tag (a display copy: the shared file carries its own, api/stylize.js) */
+.portrait__mark img { display: block; width: auto; height: --spacing(3); }
+.portrait__example { position: absolute; z-index: 1; right: --spacing(3); top: --spacing(3); }   /* .pill--black «Օրինակ · Pop art»: the picture is an example, not the visitor's result */
+.portrait__error { position: absolute; z-index: 1; left: --spacing(3); right: --spacing(3); bottom: --spacing(30); padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl); background: var(--color-black); @apply text-aqb-caption; text-align: center; }   /* over the dock: the server's message, the visitor stays on step 2 */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait__img.is-wipe { animation: portrait-wipe .45s ease-out both; }   /* the result wipes up into the frame */
+}
+@keyframes portrait-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.portrait__terms { margin-top: calc(--spacing(2) * -1); text-align: center; @apply text-aqb-caption; color: var(--portrait-muted); }
+.portrait__terms .text-link { color: var(--color-white); }
+
+/* The contest bar: a Teal accordion (black text, BRAND.md → Text on colour) on every step; open, it pushes the frame
+   shorter (it's in the column's flow, not over it) */
+.contest { flex: none; border-radius: var(--radius-3xl); background: var(--color-feed-teal); color: var(--color-black); }
+.contest__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: --spacing(3);
+  width: 100%; min-height: --spacing(15); padding: --spacing(4) --spacing(5);
+  border-radius: inherit; color: inherit; text-align: left;
+}
+.contest__toggle:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
+.contest__head { display: flex; flex-direction: column; gap: --spacing(0.5); }
+.contest__kicker { @apply text-aqb-caption; font-weight: var(--font-weight-text); }   /* the kicker: Regular (CLAUDE.md → Typography) */
+.contest__title { @apply text-aqb-subhead; }   /* a card title: Subhead (owner's call, Nov 2026) */
+.contest__toggle .ic { transition: rotate .2s; }
+.contest__toggle[aria-expanded="true"] .ic { rotate: 180deg; }
+.contest__body { display: flex; flex-direction: column; gap: --spacing(3.5); padding: 0 --spacing(5) --spacing(5); }
+.contest__steps { border-top: 2px solid var(--color-black); }
+.contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
+.contest__num { font-weight: var(--font-weight-headline); font-style: italic; }
+.contest__meta { @apply text-aqb-caption; }
 
 /* lint-brand: off — the posters below are drawn on the ad's 1080 × 1920 grid and scale with the slide, so their sizes
    are calc(… × --u), not the fixed type tokens (a poster's type fills its frame: BRAND.md → Play with type). Colours,
@@ -2460,6 +2571,11 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .ic--wallet     { --i: url("assets/icons/wallet.svg"); }    /* money (same) */
 .ic--target     { --i: url("assets/icons/target.svg"); }    /* competitive edge (same) */
 .ic--minus      { --i: url("assets/icons/minus.svg"); }     /* one less (the stepper, with --plus) */
+.ic--camera     { --i: url("assets/icons/camera.svg"); }    /* take a photo (the portrait page's «Նկարվել», promo.html) */
+.ic--image      { --i: url("assets/icons/image.svg"); }     /* pick a photo (its «Ընտրել») */
+.ic--share      { --i: url("assets/icons/share.svg"); }     /* share (its «Կիսվել») */
+.ic--download   { --i: url("assets/icons/download.svg"); }  /* download (its «Ներբեռնել») */
+.ic--rotate     { --i: url("assets/icons/rotate-cw.svg"); } /* do it again (its «Այլ ոճ») */
 
 /* ============================================================
    06 · TEACHERS

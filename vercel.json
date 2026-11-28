@@ -40,6 +40,16 @@
     {
       "source": "/28-day",
       "destination": "/28-day.html"
+    },
+    {
+      "source": "/promo",
+      "destination": "/promo.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/stylize.js": {
+      "maxDuration": 60,
+      "includeFiles": "assets/style-portrait/**"
+    }
+  }
 }

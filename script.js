@@ -2347,3 +2347,210 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     }).observe(role.closest('.wordmark'));
   });
 })();
+
+/* ============================================================
+   16 · STYLE PORTRAIT (promo.html) — the visitor's selfie in a style, three steps in one page (main[data-step]):
+   upload → style → result. The photo is downscaled here (longest side 1536, JPEG) and kept as an object URL, so it
+   survives between the steps; only the photo and the style's id go to POST /api/stylize (api/stylize.js builds the
+   prompt). ?mock=1 never calls the server: the style's example comes back after 2.8 s (npm run serve has no functions).
+   The contest bar is an accordion (aria-expanded)
+   ============================================================ */
+(function stylePortrait() {
+  const root = document.querySelector('[data-portrait]');
+  if (!root) return;
+  const $ = (sel) => root.querySelector(sel);
+  const STYLES = {
+    pop: { name: 'Pop art', example: 'assets/style-portrait/ex-pop.jpg' },
+    mini: { name: 'Mini-me', example: 'assets/style-portrait/ex-mini.jpg' },
+    anime: { name: 'Anime', example: 'assets/style-portrait/ex-anime.jpg' },
+  };
+  const COPY = {
+    upload: { title: 'Դիր քո նկարը', sub: 'AI-ը քո նկարից կսարքի նոր կերպար՝ քո ընտրած ոճով։' },
+    style: { title: 'Ընտրիր ոճը', sub: 'Քո նկարից AI-ը կսարքի կերպար այս ոճերից մեկով։' },
+    busy: { title: 'Մի պահ…', sub: (name) => `AI-ը սարքում է քո ${name} կերպարը։` },
+    done: { title: 'Ա՜յ քեզ բան, էս դո՞ւ ես' },   // non-breaking spaces: it breaks after the comma
+  };
+  const FAILED = 'Չստացվեց։ Փորձիր նորից։';   // the client's own fallback when the server sends no message
+  const MOCK = new URLSearchParams(location.search).get('mock') === '1';
+  const MAX_SIDE = 1536;
+
+  const title = $('[data-portrait-title]'), sub = $('[data-portrait-sub]');
+  const img = $('[data-portrait-img]'), loop = { src: img.getAttribute('src'), alt: img.alt };
+  const example = $('[data-portrait-example]'), exampleStyle = $('[data-portrait-example-style]'), exampleName = $('[data-portrait-example-name]');
+  const logo = root.querySelector('.portrait__title .eyes');
+  const error = $('[data-portrait-error]');
+  const thumb = $('[data-portrait-thumb]');
+  const generate = $('[data-portrait-generate]');
+  const radios = [...root.querySelectorAll('input[name="portrait-style"]')];
+  const docks = Object.fromEntries([...root.querySelectorAll('[data-dock]')].map((d) => [d.dataset.dock, d]));
+  const state = { photo: null, photoUrl: '', style: '', result: '', resultUrl: '', run: 0 };
+
+  function show(dock) {
+    Object.entries(docks).forEach(([k, d]) => { d.hidden = k !== dock; });
+    root.dataset.step = dock === 'busy' || dock === 'result' ? 'result' : dock;
+  }
+  function frame(src, alt, { wipe = false } = {}) {
+    img.classList.remove('is-wipe');
+    img.src = src; img.alt = alt;
+    if (wipe) { void img.offsetWidth; img.classList.add('is-wipe'); }   // restart the wipe
+  }
+  function setStyle(id) {
+    state.style = id;
+    radios.forEach((r) => { r.checked = r.value === id; });
+    generate.disabled = !id;
+    generate.querySelector('.dock__circle').classList.toggle('dock__circle--accent', !!id);
+    example.hidden = !id; exampleStyle.hidden = !id;
+    if (id) {
+      exampleName.textContent = STYLES[id].name;
+      frame(STYLES[id].example, `${STYLES[id].name} ոճի օրինակ`);
+    } else if (state.photoUrl) frame(state.photoUrl, 'Քո նկարը');
+  }
+
+  // While the picture is made, the eye logo looks around and blinks now and then (as the brand's eyes do elsewhere,
+  // 05 peekEyes); back at rest, looking at you, once it's done. Not with reduced motion
+  const LOOKS = ['left', 'right', 'up-left', 'up-right', 'down-left', 'down-right', 'you'];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let thinkTimer = 0;
+  function think(on) {
+    clearTimeout(thinkTimer);
+    logo.classList.remove('is-blink');
+    logo.dataset.look = 'you';
+    if (!on || still.matches) return;
+    (function tick() {
+      thinkTimer = setTimeout(() => {
+        if (Math.random() < 0.3) {
+          logo.classList.add('is-blink');
+          setTimeout(() => logo.classList.remove('is-blink'), 140);
+        } else logo.dataset.look = LOOKS[Math.floor(Math.random() * LOOKS.length)];
+        tick();
+      }, 450 + Math.random() * 650);
+    })();
+  }
+
+  function toUpload() {
+    show('upload');
+    title.textContent = COPY.upload.title; sub.textContent = COPY.upload.sub; sub.hidden = false;
+    example.hidden = false; exampleStyle.hidden = true; error.hidden = true;   // the loop is an example too
+    frame(loop.src, loop.alt);
+  }
+  function toStyle() {
+    state.run++;
+    think(false);   // a late answer from an earlier «Ստեղծել» is dropped
+    show('style');
+    title.textContent = COPY.style.title; sub.textContent = COPY.style.sub; sub.hidden = false;
+    error.hidden = true;
+    setStyle('');
+  }
+
+  // The photo, downscaled to MAX_SIDE on its longest side as a JPEG (EXIF rotation applied); the original if that fails
+  async function downscale(file) {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * k); canvas.height = Math.round(bitmap.height * k);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+      return blob || file;
+    } catch { return file; }
+  }
+
+  root.querySelectorAll('[data-portrait-file]').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      input.value = '';   // the same photo can be picked again
+      if (!file || !file.type.startsWith('image/')) return;
+      const photo = await downscale(file);
+      if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+      state.photo = photo; state.photoUrl = URL.createObjectURL(photo);
+      thumb.src = state.photoUrl;
+      toStyle();
+    });
+  });
+  $('[data-portrait-change]').addEventListener('click', toUpload);
+  radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) { error.hidden = true; setStyle(r.value); } }));
+
+  async function stylize(style) {
+    if (MOCK) {
+      await new Promise((resolve) => setTimeout(resolve, 2800));
+      return { image: STYLES[style].example };
+    }
+    const body = new FormData();
+    body.append('photo', state.photo, 'photo.jpg');
+    body.append('style', style);
+    let res, data = {};
+    try {
+      res = await fetch('/api/stylize', { method: 'POST', body });
+      data = await res.json();
+    } catch { throw new Error(FAILED); }
+    if (!res.ok || !data.image) throw new Error(data.error || FAILED);
+    return data;
+  }
+
+  generate.addEventListener('click', async () => {
+    const style = state.style;
+    if (!style || !state.photo) return;
+    const run = ++state.run;
+    show('busy');
+    think(true);
+    title.textContent = COPY.busy.title; sub.textContent = COPY.busy.sub(STYLES[style].name); sub.hidden = false;
+    example.hidden = true; error.hidden = true;
+    frame(state.photoUrl, 'Քո նկարը');
+    try {
+      const data = await stylize(style);
+      if (run !== state.run) return;
+      think(false);
+      state.result = data.image;   // the file to share and download (the logo baked in by the server)
+      if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+      state.resultUrl = '';
+      show('result');
+      title.textContent = COPY.done.title; sub.hidden = true;   // the head keeps its height (tailwind.css · .portrait__head)
+      frame(data.preview || data.image, `Քո կերպարը՝ ${STYLES[style].name} ոճով`, { wipe: true });
+      docks.result.classList.remove('is-pop'); void docks.result.offsetWidth; docks.result.classList.add('is-pop');
+      docks.result.querySelector('button')?.focus({ preventScroll: true });
+    } catch (err) {
+      if (run !== state.run) return;
+      toStyle();
+      setStyle(style);
+      error.textContent = err.message || FAILED;
+      error.hidden = false;
+    }
+  });
+
+  async function resultFile() {
+    const blob = await (await fetch(state.result)).blob();
+    const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], `ay-qez-ban.${ext}`, { type: blob.type || 'image/jpeg' });
+  }
+  $('[data-portrait-share]').addEventListener('click', async () => {
+    const link = location.origin + location.pathname;
+    try {
+      const file = await resultFile();
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;   // the visitor closed the share sheet
+    }
+    try { await navigator.clipboard.writeText(link); }   // no file sharing (most desktops): the page's link instead
+    catch { window.prompt('', link); }
+  });
+  $('[data-portrait-download]').addEventListener('click', async () => {
+    const file = await resultFile();
+    const url = URL.createObjectURL(file);
+    const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('[data-portrait-again]').addEventListener('click', toStyle);
+
+  // The contest bar: open / closed, from a click, Enter or Space (a <button>)
+  const toggle = root.querySelector('[data-contest-toggle]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
+  });
+})();
