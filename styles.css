@@ -2443,33 +2443,44 @@
   }
 
   .contest {
-    border-radius: var(--radius-3xl);
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    margin-bottom: calc(calc(var(--spacing) * 6) * -1);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5) calc(calc(var(--spacing) * 3.5) + env(safe-area-inset-bottom));
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     background: var(--color-feed-teal);
     color: var(--color-black);
+    touch-action: none;
+    flex-direction: column;
     flex: none;
-  }
-
-  .contest__toggle {
-    justify-content: space-between;
-    align-items: center;
-    gap: calc(var(--spacing) * 3);
-    width: 100%;
-    min-height: calc(var(--spacing) * 15);
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
-    border-radius: inherit;
-    color: inherit;
-    text-align: left;
     display: flex;
   }
 
-  .contest__toggle:focus-visible {
+  .contest:focus-visible {
     outline: 2px solid var(--color-white);
     outline-offset: 2px;
   }
 
-  .contest__head {
-    gap: calc(var(--spacing) * .5);
-    flex-direction: column;
+  .contest__grip {
+    width: calc(var(--spacing) * 10);
+    height: var(--spacing);
+    border-radius: var(--radius-full);
+    background: #00000059;
+    flex: none;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .contest__grip {
+      background: color-mix(in oklab, var(--color-black) 35%, transparent);
+    }
+  }
+
+  .contest__line {
+    justify-content: center;
+    align-items: baseline;
+    column-gap: calc(var(--spacing) * 2);
+    text-align: center;
+    flex-wrap: wrap;
     display: flex;
   }
 
@@ -2482,26 +2493,10 @@
   }
 
   .contest__title {
-    font-size: var(--text-aqb-body-s);
-    line-height: var(--tw-leading, var(--text-aqb-body-s--line-height));
-    letter-spacing: var(--tw-tracking, var(--text-aqb-body-s--letter-spacing));
-    font-weight: var(--tw-font-weight, var(--text-aqb-body-s--font-weight));
-    font-weight: var(--font-weight-detail);
-  }
-
-  .contest__toggle .ic {
-    transition: rotate .2s;
-  }
-
-  .contest__toggle[aria-expanded="true"] .ic {
-    rotate: 180deg;
-  }
-
-  .contest__body {
-    gap: calc(var(--spacing) * 3.5);
-    padding: 0 calc(var(--spacing) * 5) calc(var(--spacing) * 5);
-    flex-direction: column;
-    display: flex;
+    font-size: var(--text-aqb-label);
+    line-height: var(--tw-leading, var(--text-aqb-label--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-label--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-label--font-weight));
   }
 
   .contest__steps {
@@ -8254,6 +8249,73 @@
     .modal--split .modal__summary .calc__row--total dd {
       text-align: right;
     }
+  }
+
+  .modal.modal--sheet {
+    width: min(calc(var(--spacing) * 120), 100% - 2 * var(--page-x));
+    max-height: calc(100dvh - calc(var(--spacing) * 6));
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    background: var(--color-feed-teal);
+    color: var(--color-black);
+    box-shadow: none;
+    opacity: 1;
+    translate: 0 100%;
+    transform: translateY(var(--sheet-drag, 0px));
+    transition: translate .3s var(--ease-smooth), transform .3s var(--ease-smooth), overlay .3s allow-discrete, display .3s allow-discrete;
+    margin: auto auto 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal.modal--sheet {
+      transition: none;
+    }
+  }
+
+  .modal.modal--sheet[open] {
+    translate: 0;
+  }
+
+  @starting-style {
+    .modal.modal--sheet[open] {
+      translate: 0 100%;
+    }
+  }
+
+  .modal.modal--sheet.is-dragging {
+    transition: none;
+  }
+
+  .modal--sheet .modal__panel {
+    --modal-pad: calc(var(--spacing) * 5);
+    gap: calc(var(--spacing) * 4);
+    padding-top: calc(var(--spacing) * 2);
+    padding-bottom: calc(var(--modal-pad) + env(safe-area-inset-bottom));
+  }
+
+  .modal--sheet .modal__head {
+    align-items: flex-start;
+    gap: var(--spacing);
+    touch-action: none;
+    background: none;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    position: static;
+  }
+
+  .modal--sheet .modal__head .contest__grip {
+    margin-bottom: calc(var(--spacing) * 3);
+    align-self: center;
+  }
+
+  .modal--sheet .modal__head .dismiss {
+    top: calc(var(--spacing) * 3);
+    right: calc(var(--spacing) * 3);
+  }
+
+  .modal--sheet .modal__title {
+    padding-right: calc(var(--spacing) * 8);
+    color: inherit;
   }
 
   .modal__foot {

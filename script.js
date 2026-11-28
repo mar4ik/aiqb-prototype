@@ -2353,7 +2353,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
    upload → style → result. The photo is downscaled here (longest side 1536, JPEG) and kept as an object URL, so it
    survives between the steps; only the photo and the style's id go to POST /api/stylize (api/stylize.js builds the
    prompt). ?mock=1 never calls the server: the style's example comes back after 2.8 s (npm run serve has no functions).
-   The contest bar is an accordion (aria-expanded)
+   The contest is a tab at the screen's foot that opens a sheet (dialog.modal--sheet): a tap, Enter / Space or a swipe
+   up opens it; ✕, Escape, the dimmed page or a swipe down on its head closes it
    ============================================================ */
 (function stylePortrait() {
   const root = document.querySelector('[data-portrait]');
@@ -2576,11 +2577,44 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   });
   $('[data-portrait-again]').addEventListener('click', toStyle);
 
-  // The contest bar: open / closed, from a click, Enter or Space (a <button>)
-  const toggle = root.querySelector('[data-contest-toggle]');
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
-  });
+  // The contest: the tab opens the sheet on a click (tap, Enter, Space) or as soon as a finger or the mouse moves 24px up on it
+  const sheet = document.getElementById('contest-sheet');
+  const tab = $('[data-contest-tab]');
+  if (sheet && tab) {
+    const open = () => { if (!sheet.open) sheet.showModal(); };
+    let y0 = null;
+    tab.addEventListener('click', open);
+    tab.addEventListener('pointerdown', (e) => { y0 = e.clientY; tab.setPointerCapture(e.pointerId); });   // a fast flick leaves the tab: keep its moves
+    tab.addEventListener('pointermove', (e) => { if (y0 !== null && y0 - e.clientY > 24) { y0 = null; open(); } });
+    ['pointerup', 'pointercancel'].forEach((type) => tab.addEventListener(type, () => { y0 = null; }));
+
+    // Closing: ✕, Escape (the dialog's own), a click on the dimmed page, or a swipe down on the head: the sheet follows
+    // the finger and closes past 80px, or slides back
+    sheet.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => sheet.close()));
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+    sheet.addEventListener('close', () => sheet.style.removeProperty('--sheet-drag'));
+    const head = sheet.querySelector('[data-sheet-drag]');
+    let start = null;
+    let dy = 0;
+    head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a')) return;
+      start = e.clientY; dy = 0;
+      head.setPointerCapture(e.pointerId);
+      sheet.classList.add('is-dragging');
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (start === null) return;
+      dy = Math.max(0, e.clientY - start);
+      sheet.style.setProperty('--sheet-drag', `${dy}px`);
+    });
+    const release = () => {
+      if (start === null) return;
+      start = null;
+      sheet.classList.remove('is-dragging');
+      if (dy > 80) sheet.close();
+      else sheet.style.removeProperty('--sheet-drag');
+    };
+    head.addEventListener('pointerup', release);
+    head.addEventListener('pointercancel', release);
+  }
 })();

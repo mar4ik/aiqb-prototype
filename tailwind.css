@@ -940,7 +940,7 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
 /* «Ա՜յ քեզ բան» stylized portrait: one screen on Black, three steps in one page (data-step: upload · style · result,
    script.js · 16). The skeleton is the same on every step, so nothing jumps: the head (the eye logo and the headline,
    with room kept for a two-line subline), the frame (a picture filling the height that's left, the AIQezBan tag top left,
-   the .dock at its bottom), the contest bar, the consent line. Phones first; wider screens keep the one column, centred */
+   the .dock under it), the consent line, the contest tab at the screen's foot. Phones first; wider screens keep the one column, centred */
 .portrait {
   --portrait-muted: color-mix(in oklab, var(--color-white) 82%, var(--color-black));   /* the subline and the small print: Grey-ish on Black, 13:1 */
   min-height: 100svh; width: 100%; max-width: calc(--spacing(120) + 2 * var(--page-x)); margin-inline: auto;   /* a 480px column at most, plus the page's side margin */
@@ -978,21 +978,21 @@ body:has(.portrait) { background: var(--color-black); }   /* no white edge when 
 .portrait__terms { margin-top: calc(--spacing(2) * -1); text-align: center; @apply text-aqb-caption; color: var(--portrait-muted); }
 .portrait__terms .text-link { color: var(--color-white); }
 
-/* The contest bar: a Teal accordion (black text, BRAND.md → Text on colour) on every step; open, it pushes the frame
-   shorter (it's in the column's flow, not over it) */
-.contest { flex: none; border-radius: var(--radius-3xl); background: var(--color-feed-teal); color: var(--color-black); }
-.contest__toggle {
-  display: flex; align-items: center; justify-content: space-between; gap: --spacing(3);
-  width: 100%; min-height: --spacing(15); padding: --spacing(3) --spacing(5);
-  border-radius: inherit; color: inherit; text-align: left;
+/* The contest: a slim Teal tab (black text, BRAND.md → Text on colour) at the foot of the screen on every step, flush
+   with the bottom edge like a drawer's handle; a tap or a swipe up opens its sheet (.modal--sheet, script.js · 16) */
+.contest {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: --spacing(2);
+  margin-bottom: calc(--spacing(6) * -1);   /* past the column's bottom padding, onto the screen's edge */
+  padding: --spacing(2) --spacing(5) calc(--spacing(3.5) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  background: var(--color-feed-teal); color: var(--color-black);
+  touch-action: none;   /* a swipe up on the tab is ours, not the page's scroll */
 }
-.contest__toggle:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
-.contest__head { display: flex; flex-direction: column; gap: --spacing(0.5); }
+.contest:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; }
+.contest__grip { flex: none; width: --spacing(10); height: --spacing(1); border-radius: var(--radius-full); background: color-mix(in oklab, var(--color-black) 35%, transparent); }   /* the drawer's handle: pull me up */
+.contest__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: --spacing(2); text-align: center; }
 .contest__kicker { @apply text-aqb-caption; font-weight: var(--font-weight-text); }   /* the kicker: Regular (CLAUDE.md → Typography) */
-.contest__title { @apply text-aqb-body-s; font-weight: var(--font-weight-detail); }   /* Body S SemiBold: a slim bar that doesn't compete with the picture (owner's call, Nov 2026; was Subhead) */
-.contest__toggle .ic { transition: rotate .2s; }
-.contest__toggle[aria-expanded="true"] .ic { rotate: 180deg; }
-.contest__body { display: flex; flex-direction: column; gap: --spacing(3.5); padding: 0 --spacing(5) --spacing(5); }
+.contest__title { @apply text-aqb-label; }   /* the tab is a button: Label (SemiBold) */
 .contest__steps { border-top: 2px solid var(--color-black); }
 .contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
 .contest__num { font-weight: var(--font-weight-headline); font-style: italic; }
@@ -3157,6 +3157,25 @@ html:has(.modal[open]) { overflow: hidden; }   /* the page stays put behind it *
   .modal--split .modal__summary .calc__row--total { flex-direction: row; align-items: center; justify-content: space-between; gap: --spacing(4); padding: --spacing(3) 0; }
   .modal--split .modal__summary .calc__row--total dd { text-align: right; }
 }
+/* --sheet: a drawer up from the screen's foot at every width, as wide as the page's column, in the colour of the tab it
+   opens from (the contest on promo.html: Teal, black text). Nothing pinned; its head is the handle: a swipe down on it
+   closes the sheet (script.js · 16 moves it with the finger through --sheet-drag) */
+.modal.modal--sheet {
+  width: min(--spacing(120), 100% - 2 * var(--page-x)); max-height: calc(100dvh - --spacing(6));
+  margin: auto auto 0; border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  background: var(--color-feed-teal); color: var(--color-black); box-shadow: none;
+  opacity: 1; translate: 0 100%; transform: translateY(var(--sheet-drag, 0px));
+  transition: translate .3s var(--ease-smooth), transform .3s var(--ease-smooth), overlay .3s allow-discrete, display .3s allow-discrete;   /* a let-go short of closing slides back */
+}
+@media (prefers-reduced-motion: reduce) { .modal.modal--sheet { transition: none; } }
+.modal.modal--sheet[open] { translate: 0 0; }
+@starting-style { .modal.modal--sheet[open] { translate: 0 100%; } }
+.modal.modal--sheet.is-dragging { transition: none; }
+.modal--sheet .modal__panel { --modal-pad: --spacing(5); gap: --spacing(4); padding-top: --spacing(2); padding-bottom: calc(var(--modal-pad) + env(safe-area-inset-bottom)); }
+.modal--sheet .modal__head { position: static; flex-direction: column; align-items: flex-start; gap: --spacing(1); margin: 0; padding: 0; background: none; touch-action: none; }
+.modal--sheet .modal__head .contest__grip { align-self: center; margin-bottom: --spacing(3); }
+.modal--sheet .modal__head .dismiss { top: --spacing(3); right: --spacing(3); }
+.modal--sheet .modal__title { padding-right: --spacing(8); color: inherit; }   /* clear of the ✕ */
 /* The pinned foot shows a soft edge while more of the form scrolls under it (script.js → modalEdge sets .is-more) */
 .modal__foot { transition: box-shadow .2s; }
 .modal__foot.is-more { box-shadow: 0 -12px 16px -12px color-mix(in oklab, var(--color-ink-900) 18%, transparent); }
