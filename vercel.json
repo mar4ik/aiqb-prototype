@@ -46,6 +46,10 @@
       "destination": "/28-day-landing.html"
     },
     {
+      "source": "/28-day-faster",
+      "destination": "/28-day-faster.html"
+    },
+    {
       "source": "/promo",
       "destination": "/promo.html"
     }

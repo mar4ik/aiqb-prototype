@@ -961,7 +961,11 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
 .can28__card--violet { background: var(--color-limited-violet); }   /* black text, as on every Feed colour (BRAND.md → Text on colour) */
 .can28__foot { display: flex; flex-direction: column; gap: --spacing(4); }
 .can28__line { @apply text-aqb-body-m italic; font-weight: var(--font-weight-headline); text-wrap: pretty; }   /* the skill in the headline cut, as .section-sub */
+.can28__gain { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: --spacing(2); margin-bottom: --spacing(-3); @apply text-aqb-body-m italic; font-weight: var(--font-weight-headline); }   /* 28-day-faster.html: how much faster the skill gets, right over its line (the foot's 16px gap cut to 4) */
+.can28__times { @apply text-aqb-headline-h2; }   /* the number: the card's headline */
 .can28__tools { @apply text-aqb-label; padding-top: --spacing(3); border-top: 1px solid color-mix(in oklab, var(--color-black) 8%, transparent); }   /* its tools by name, under a faint hairline */
+.can28__source { display: block; margin-top: --spacing(1); @apply text-aqb-caption; }   /* 28-day-faster.html: where the card's number comes from, under its tools (the link opens the source in a new tab) */
+.can28__source .ic--external { width: --spacing(3.5); height: --spacing(3.5); margin-left: --spacing(0.5); vertical-align: -1px; }   /* as in the FAQ answers */
 .can28__cta { width: 100%; max-width: --spacing(110); margin: 0 auto; }
 /* The tools' discs: the home hero's white .drop__ball look. Hidden until script.js (03e fallCards) drops them in; if
    Matter.js doesn't load they just sit side by side at the stage's foot (.is-still) */
@@ -982,8 +986,10 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
   .fall { min-height: --spacing(16); }
   .can28__in, .can28__card { gap: --spacing(3); }
 }
+@media (width < theme(--breakpoint-md)) and (height < 47rem) { .can28--faster .fall { min-height: --spacing(16); } }   /* 28-day-faster.html: the number and its source take room from the discs, so phones up to 752px tall get the short-phone discs */
 @media (width < 22.5rem) {   /* 320px phones: the four-row title still leaves the cards and the button on screen */
   .fall { min-height: --spacing(16); }
+  .can28__gain { @apply text-aqb-body-s; font-weight: var(--font-weight-headline); column-gap: --spacing(1); }   /* one step down and closer, so «ավելի արագ» stays beside a number up to «10×» */
   .can28__in, .can28__card { gap: --spacing(3); }
 }
 @media (width >= theme(--breakpoint-md)) {

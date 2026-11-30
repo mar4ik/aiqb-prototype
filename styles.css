@@ -2421,6 +2421,27 @@
     text-wrap: pretty;
   }
 
+  .can28__gain {
+    align-items: baseline;
+    column-gap: calc(var(--spacing) * 2);
+    margin-bottom: calc(var(--spacing) * -3);
+    font-size: var(--text-aqb-body-m);
+    line-height: var(--tw-leading, var(--text-aqb-body-m--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-body-m--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-body-m--font-weight));
+    font-style: italic;
+    font-weight: var(--font-weight-headline);
+    flex-wrap: wrap;
+    display: flex;
+  }
+
+  .can28__times {
+    font-size: var(--text-aqb-headline-h2);
+    line-height: var(--tw-leading, var(--text-aqb-headline-h2--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-headline-h2--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-headline-h2--font-weight));
+  }
+
   .can28__tools {
     font-size: var(--text-aqb-label);
     line-height: var(--tw-leading, var(--text-aqb-label--line-height));
@@ -2434,6 +2455,22 @@
     .can28__tools {
       border-top: 1px solid color-mix(in oklab, var(--color-black) 8%, transparent);
     }
+  }
+
+  .can28__source {
+    margin-top: var(--spacing);
+    font-size: var(--text-aqb-caption);
+    line-height: var(--tw-leading, var(--text-aqb-caption--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-caption--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-caption--font-weight));
+    display: block;
+  }
+
+  .can28__source .ic--external {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+    margin-left: calc(var(--spacing) * .5);
+    vertical-align: -1px;
   }
 
   .can28__cta {
@@ -2532,9 +2569,24 @@
     }
   }
 
+  @media (not (min-width: 48rem)) and (not (min-height: 47rem)) {
+    .can28--faster .fall {
+      min-height: calc(var(--spacing) * 16);
+    }
+  }
+
   @media not all and (min-width: 22.5rem) {
     .fall {
       min-height: calc(var(--spacing) * 16);
+    }
+
+    .can28__gain {
+      font-size: var(--text-aqb-body-s);
+      line-height: var(--tw-leading, var(--text-aqb-body-s--line-height));
+      letter-spacing: var(--tw-tracking, var(--text-aqb-body-s--letter-spacing));
+      font-weight: var(--tw-font-weight, var(--text-aqb-body-s--font-weight));
+      font-weight: var(--font-weight-headline);
+      column-gap: var(--spacing);
     }
 
     .can28__in, .can28__card {
