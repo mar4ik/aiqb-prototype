@@ -1052,6 +1052,165 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
 })();
 
 /* ============================================================
+   03e · FALLING TOOLS IN THE CARDS (.fall, 28-day-landing.html) — each card's tools drop in as white discs once, the
+   first time the card is on screen, and pile up at the top of the card. Then they're a toy, as Hero B's balls (03 B):
+   a drag picks one up and throws it, a tap or a click kicks it up, the mouse coming over it makes it hop; touch screens
+   get a hop now and then until the first touch. If the card changes size (a rotated phone, a resized window) the discs
+   scale to the new room and stay inside it. Matter.js, as 03 B; the loop sleeps once everything is still or off screen.
+   Reduced motion: already landed. Without the library they sit side by side at the stage's foot (.is-still)
+   ============================================================ */
+(function fallCards() {
+  const stages = [...document.querySelectorAll('.fall')];
+  if (!stages.length) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let touched = false;
+  const lib = document.createElement('script');
+  lib.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';
+  lib.onload = () => stages.forEach((stage) => {
+    try { setup(stage); } catch (err) { stage.classList.remove('is-live'); stage.classList.add('is-still'); throw err; }
+  });
+  lib.onerror = () => stages.forEach((stage) => stage.classList.add('is-still'));
+  document.head.append(lib);
+
+  function setup(stage) {
+    const { Engine, Composite, Bodies, Body } = Matter;
+    const STEP = 1000 / 60;
+    const HOP = 0.9, KICK = 3.2;     // how high a hover hop and a tap kick go, in the disc's radii
+    const HOP_AGAIN = 600;           // ms before the same disc hops for the pointer again
+    const NUDGE = 3500;              // touch screens: ms between the hint hops
+    const FEEL = { restitution: 0.5, friction: 0.05, frictionAir: 0.012, density: 0.001 };
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const els = [...stage.querySelectorAll('.fall__ball')];
+    const card = stage.closest('.can28__card') || stage.parentElement;
+    const engine = Engine.create({ gravity: { x: 0, y: 1 } });
+    const fall = engine.gravity.y * engine.gravity.scale * STEP ** 2;   // what gravity adds to the speed each step (px)
+    let W = 0, H = 0, R = 0, items = [], walls = [], raf = 0, rest = 0, last = 0, held = null, onScreen = false, dropped = false;
+    const hopAt = els.map(() => 0);
+    stage.classList.add('is-live');
+    els.forEach((el) => { el.style.transform = 'translate(0, -999px)'; });
+
+    // big discs, side by side across the card, never taller than its room
+    const sizeR = () => Math.min(W / (els.length * 2 + 0.6), H * 0.45, 76);
+    // the floor is the stage's foot; the side walls reach far above it, so the discs fall in over the card's top edge
+    function fence() {
+      Composite.remove(engine.world, walls);
+      const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: 0.1, restitution: 0.4 });
+      walls = [wall(W / 2, H + 100, W + 400, 200), wall(-100, -2 * H, 200, 6 * H), wall(W + 100, -2 * H, 200, 6 * H)];
+      Composite.add(engine.world, walls);
+    }
+    function measure() { W = stage.clientWidth; H = stage.clientHeight; }
+    // the card changed size: new walls, the discs scaled to the new room and kept inside it
+    function refit() {
+      if (!items.length) return;
+      measure();
+      const r = sizeR(), k = r / R;
+      fence();
+      for (const it of items) {
+        if (Math.abs(k - 1) > 0.01) Body.scale(it.b, k, k);
+        it.r = r;
+        it.el.style.setProperty('--ball', `${2 * r}px`);
+        Body.setPosition(it.b, { x: clamp(it.b.position.x, r, W - r), y: Math.min(it.b.position.y, H - r) });
+      }
+      R = r;
+      render();
+      wake();
+    }
+    function drop() {
+      measure();
+      R = sizeR();
+      fence();
+      const top = stage.offsetTop - card.offsetTop;   // the room above the stage, up to the card's top edge
+      items = els.map((el, i) => {
+        el.style.setProperty('--ball', `${2 * R}px`);
+        const x = clamp(W * ((i + 0.5) / els.length) + (Math.random() - 0.5) * R * 0.6, R, W - R);
+        const b = Bodies.circle(x, -top - R * (1.2 + i * 1.6), R, FEEL);
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.08);
+        Composite.add(engine.world, b);
+        return { el, b, r: R };
+      });
+      if (reduced) for (let i = 0; i < 600; i++) Engine.update(engine, STEP);
+      render();
+      wake();
+      els.forEach(play);
+    }
+    function render() {
+      let moved = !!held;
+      for (const { el, b, r } of items) {
+        const t = `translate(${(b.position.x - r).toFixed(1)}px, ${(b.position.y - r).toFixed(1)}px) rotate(${b.angle.toFixed(3)}rad)`;
+        if (el.style.transform !== t) { moved = true; el.style.transform = t; }
+      }
+      return moved;
+    }
+    function keepIn() {   // a disc thrown out somehow drops back in from the top
+      for (const { b, r } of items) {
+        const { x, y } = b.position;
+        if (x > -r && x < W + r && y < H + r) continue;
+        Body.setPosition(b, { x: clamp(x, r, W - r), y: -r });
+        Body.setVelocity(b, { x: 0, y: 0 });
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      Engine.update(engine, last ? clamp(now - last, 1, 2 * STEP) : STEP);
+      last = now;
+      keepIn();
+      rest = render() ? 0 : rest + 1;
+      if (onScreen && rest < 30) raf = requestAnimationFrame(frame); else last = 0;
+    }
+    function wake() { rest = 0; if (!raf && onScreen) raf = requestAnimationFrame(frame); }
+    // straight up, high enough to clear k of its own radii, with a little sideways and spin
+    function jump(i, k) {
+      const { b, r } = items[i];
+      hopAt[i] = performance.now();
+      Body.setVelocity(b, { x: (Math.random() - 0.5) * 3, y: -Math.sqrt(2 * fall * Math.max(r, 40) * k) });
+      Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.25);
+      wake();
+    }
+    function play(el, i) {
+      let prev = null;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        touched = true;
+        el.setPointerCapture(e.pointerId);
+        held = { i, x: e.clientX, y: e.clientY, moved: false };
+        prev = { x: e.clientX, y: e.clientY, t: performance.now() };
+        el.classList.add('is-held');
+        wake();
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!held || held.i !== i) return;
+        if (Math.hypot(e.clientX - held.x, e.clientY - held.y) > 6) held.moved = true;
+        if (!held.moved) return;
+        const box = stage.getBoundingClientRect(), now = performance.now(), dt = Math.max(now - prev.t, 1), { b, r } = items[i];
+        Body.setPosition(b, { x: clamp(e.clientX - box.left, r, W - r), y: Math.min(e.clientY - box.top, H - r) });
+        Body.setVelocity(b, { x: ((e.clientX - prev.x) / dt) * STEP, y: ((e.clientY - prev.y) / dt) * STEP });   // let go, it keeps this speed: a throw
+        prev = { x: e.clientX, y: e.clientY, t: now };
+        wake();
+      });
+      const up = () => {
+        if (!held || held.i !== i) return;
+        if (!held.moved) jump(i, KICK);   // a tap or a click: a kick
+        held = null;
+        el.classList.remove('is-held');
+      };
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      if (mouse) el.addEventListener('pointerenter', () => { if (!held && performance.now() - hopAt[i] > HOP_AGAIN) jump(i, HOP); });
+    }
+    new ResizeObserver(refit).observe(stage);
+    new IntersectionObserver(([e]) => {
+      onScreen = e.intersectionRatio >= 0.6;
+      if (onScreen && !dropped) { dropped = true; drop(); }
+      else if (onScreen) wake();
+    }, { threshold: [0, 0.6] }).observe(card);
+    if (!mouse && !reduced) setInterval(() => {
+      if (!touched && dropped && onScreen && !held) jump(Math.floor(Math.random() * items.length), HOP);
+    }, NUDGE);
+  }
+})();
+
+/* ============================================================
    03d · CAROUSEL (.carousel, 28-day.html) — one slide at a time, ‹ › and the dots, a swipe on touch (the slides follow
    the finger and snap; ‹ › and the dots slide too), the arrow keys when it has focus; it loops round both ways. The
    slides sit side by side as a track (--slide-x on each); below lg the ones either side peek in past the frame's edge
@@ -1867,7 +2026,7 @@ function makeEyes({ tm = false } = {}) {
    .flight) only blinks: it keeps looking ahead, where it flies
    ============================================================ */
 (function peekEyes() {
-  const all = [...document.querySelectorAll('.why__answer > .eyes, .rivals__eyes > .eyes, .about__eyes > .eyes, .audience__eyes > .eyes, .format__eyes > .eyes, .needs__eyes > .eyes, .certificate__eyes > .eyes, .kept__eyes > .eyes, .contact__eyes > .eyes, .callback__eyes > .eyes, .promo-hero__eyes > .eyes, .poster28 > .eyes, .flight__ship .eyes')];
+  const all = [...document.querySelectorAll('.why__answer > .eyes, .rivals__eyes > .eyes, .about__eyes > .eyes, .audience__eyes > .eyes, .format__eyes > .eyes, .needs__eyes > .eyes, .certificate__eyes > .eyes, .kept__eyes > .eyes, .contact__eyes > .eyes, .callback__eyes > .eyes, .promo-hero__eyes > .eyes, .can28__eyes > .eyes, .poster28 > .eyes, .flight__ship .eyes')];
   if (!all.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const PUPIL_TRAVEL = { x: 9, y: 10.54 };   // the brand's pupil oval, in the eyes' 96 × 50 units (BRAND.md → Eyes)
   const LOOKS = ['left', 'right', 'up-left', 'up-right', 'you', 'you'];   // mostly at you

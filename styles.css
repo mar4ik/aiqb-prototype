@@ -2317,6 +2317,309 @@
     overscroll-behavior-x: none;
   }
 
+  .can28 {
+    min-height: 100svh;
+    padding: calc(var(--spacing) * 6) var(--page-x);
+    background: var(--color-black);
+    color: var(--color-white);
+    display: flex;
+  }
+
+  .can28__in {
+    width: 100%;
+    max-width: calc(var(--spacing) * 280);
+    gap: calc(var(--spacing) * 5);
+    flex-direction: column;
+    flex: 1;
+    margin: 0 auto;
+    display: flex;
+  }
+
+  .can28__title {
+    color: var(--color-white);
+    text-wrap: balance;
+  }
+
+  .can28__eyes {
+    vertical-align: .04em;
+    margin-right: .18em;
+    line-height: 0;
+    display: inline-block;
+  }
+
+  .can28__eyes .eyes {
+    width: auto;
+    height: .66em;
+  }
+
+  .can28__br {
+    display: none;
+  }
+
+  .can28__row {
+    gap: calc(var(--spacing) * 3);
+    margin: 0 calc(var(--page-x) * -1);
+    padding: 0 var(--page-x);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    flex: 1;
+    grid-auto-columns: 84%;
+    grid-auto-flow: column;
+    display: grid;
+    overflow-x: auto;
+  }
+
+  .can28__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .can28__card {
+    scroll-snap-align: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 5);
+    border-radius: var(--radius-2xl);
+    color: var(--color-black);
+    flex-direction: column;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .can28__card--teal {
+    background: var(--color-feed-teal);
+  }
+
+  .can28__card--yellow {
+    background: var(--color-feed-yellow);
+  }
+
+  .can28__card--sky {
+    background: var(--color-feed-sky);
+  }
+
+  .can28__card--pink {
+    background: var(--color-feed-pink);
+  }
+
+  .can28__card--violet {
+    background: var(--color-limited-violet);
+  }
+
+  .can28__foot {
+    gap: calc(var(--spacing) * 4);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .can28__line {
+    font-size: var(--text-aqb-body-m);
+    line-height: var(--tw-leading, var(--text-aqb-body-m--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-body-m--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-body-m--font-weight));
+    font-style: italic;
+    font-weight: var(--font-weight-headline);
+    text-wrap: pretty;
+  }
+
+  .can28__tools {
+    font-size: var(--text-aqb-label);
+    line-height: var(--tw-leading, var(--text-aqb-label--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-label--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-label--font-weight));
+    padding-top: calc(var(--spacing) * 3);
+    border-top: 1px solid #00000014;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .can28__tools {
+      border-top: 1px solid color-mix(in oklab, var(--color-black) 8%, transparent);
+    }
+  }
+
+  .can28__cta {
+    width: 100%;
+    max-width: calc(var(--spacing) * 110);
+    margin: 0 auto;
+  }
+
+  .fall {
+    min-height: calc(var(--spacing) * 32);
+    justify-content: center;
+    align-items: flex-end;
+    gap: calc(var(--spacing) * 3);
+    flex: 1;
+    display: flex;
+    position: relative;
+  }
+
+  .fall__ball {
+    --ball: calc(var(--spacing) * 24);
+    width: var(--ball);
+    height: var(--ball);
+    border-radius: var(--radius-full);
+    background: var(--color-white);
+    visibility: hidden;
+    place-items: center;
+    display: grid;
+  }
+
+  .fall__ball img {
+    border-radius: var(--radius-md);
+    pointer-events: none;
+    width: 62%;
+    height: 62%;
+  }
+
+  .fall.is-live .fall__ball {
+    visibility: visible;
+    will-change: transform;
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .fall__ball.is-held {
+    cursor: grabbing;
+  }
+
+  .fall.is-still .fall__ball {
+    visibility: visible;
+  }
+
+  .can28__brand {
+    background: var(--color-black);
+    place-items: center;
+    display: grid;
+    container-type: size;
+  }
+
+  .can28__logo {
+    aspect-ratio: 935 / 916;
+    --u: calc(100cqw / 935);
+    width: min(100cqw, 102.074cqh);
+    display: block;
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .can28__poster {
+    left: calc(-72 * var(--u));
+    top: calc(-474 * var(--u));
+    width: calc(1080 * var(--u));
+    height: calc(1920 * var(--u));
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .can28__poster > .eyes {
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    position: absolute;
+  }
+
+  @media (not (min-width: 48rem)) and (not (min-height: 41.25rem)) {
+    .fall {
+      min-height: calc(var(--spacing) * 16);
+    }
+
+    .can28__in, .can28__card {
+      gap: calc(var(--spacing) * 3);
+    }
+  }
+
+  @media not all and (min-width: 22.5rem) {
+    .fall {
+      min-height: calc(var(--spacing) * 16);
+    }
+
+    .can28__in, .can28__card {
+      gap: calc(var(--spacing) * 3);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .can28 {
+      padding-block: var(--section-y);
+    }
+
+    .can28__in {
+      gap: var(--title-gap);
+    }
+
+    .can28__title {
+      font-size: var(--text-aqb-headline-h1);
+      line-height: var(--tw-leading, var(--text-aqb-headline-h1--line-height));
+      letter-spacing: var(--tw-tracking, var(--text-aqb-headline-h1--letter-spacing));
+      font-weight: var(--tw-font-weight, var(--text-aqb-headline-h1--font-weight));
+    }
+
+    .can28__row {
+      grid-auto-columns: 44%;
+    }
+
+    .can28__card {
+      padding: calc(var(--spacing) * 6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .can28__in {
+      align-content: center;
+      column-gap: var(--card-gap);
+      grid-template-columns: minmax(0, 1fr) auto;
+      display: grid;
+    }
+
+    .can28__title {
+      grid-area: 1 / 1;
+    }
+
+    .can28__br {
+      display: inline;
+    }
+
+    .can28__cta {
+      width: calc(var(--spacing) * 60);
+      grid-area: 1 / 2;
+      align-self: end;
+      margin: 0;
+    }
+
+    .can28__row {
+      grid-area: 2 / 1 / auto / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      grid-auto-flow: row;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .can28__card {
+      scroll-snap-align: none;
+    }
+
+    .fall {
+      height: calc(var(--spacing) * 48);
+      flex: none;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .can28__cta {
+      width: calc(var(--spacing) * 80);
+    }
+  }
+
+  body:has(.can28) {
+    background: var(--color-black);
+  }
+
   .portrait {
     --portrait-muted: #d1d1d1;
   }

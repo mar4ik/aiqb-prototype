@@ -940,6 +940,71 @@ html:not([data-hero="b"]) .story-hero { display: none; }
 body:has(.promo-hero) { background: var(--color-black); }   /* no white edge when the page overscrolls */
 html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   /* a sideways swipe moves the slides, never the browser's back / forward (Chrome on Android) */
 
+/* 28-day landing (28-day-landing.html, /28-day-landing) — «Ի՞նչ կկարողանաս անել 28 օր անց»: one screen on Black. The
+   title with the eye logo at its start, five Feed-colour cards (a skill each in the headline cut, its tools by name at
+   the card's foot under a faint hairline, the tools themselves dropping in as white discs: script.js · 03e fallCards)
+   and the «AI քեզ բան» logo card, then the one button. Phones: the cards a sideways row that snaps, the button full width
+   under it; from 1024px two rows of three, the title on two lines with the button at its right */
+.can28 { min-height: 100svh; display: flex; padding: --spacing(6) var(--page-x); background: var(--color-black); color: var(--color-white); }
+.can28__in { flex: 1; width: 100%; max-width: --spacing(280); margin: 0 auto; display: flex; flex-direction: column; gap: --spacing(5); }
+.can28__title { color: var(--color-white); text-wrap: balance; }
+.can28__eyes { display: inline-block; margin-right: .18em; line-height: 0; vertical-align: .04em; }   /* the eye logo at the title's start, as tall as its capitals; it blinks and glances (script.js · peekEyes) */
+.can28__eyes .eyes { width: auto; height: .66em; }
+.can28__br { display: none; }   /* the title's break: desktop only */
+.can28__row { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: --spacing(3); margin: 0 calc(var(--page-x) * -1); padding: 0 var(--page-x); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }   /* phones: a row that swipes, the next card peeking in */
+.can28__row::-webkit-scrollbar { display: none; }
+.can28__card { scroll-snap-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: --spacing(4); padding: --spacing(5); border-radius: var(--radius-2xl); color: var(--color-black); overflow: hidden; }   /* the discs at the top (they come in over its top edge), the line and the names at the foot */
+.can28__card--teal { background: var(--color-feed-teal); }
+.can28__card--yellow { background: var(--color-feed-yellow); }
+.can28__card--sky { background: var(--color-feed-sky); }
+.can28__card--pink { background: var(--color-feed-pink); }
+.can28__card--violet { background: var(--color-limited-violet); }   /* black text, as on every Feed colour (BRAND.md → Text on colour) */
+.can28__foot { display: flex; flex-direction: column; gap: --spacing(4); }
+.can28__line { @apply text-aqb-body-m italic; font-weight: var(--font-weight-headline); text-wrap: pretty; }   /* the skill in the headline cut, as .section-sub */
+.can28__tools { @apply text-aqb-label; padding-top: --spacing(3); border-top: 1px solid color-mix(in oklab, var(--color-black) 8%, transparent); }   /* its tools by name, under a faint hairline */
+.can28__cta { width: 100%; max-width: --spacing(110); margin: 0 auto; }
+/* The tools' discs: the home hero's white .drop__ball look. Hidden until script.js (03e fallCards) drops them in; if
+   Matter.js doesn't load they just sit side by side at the stage's foot (.is-still) */
+.fall { position: relative; flex: 1; min-height: --spacing(32); display: flex; align-items: flex-end; justify-content: center; gap: --spacing(3); }
+.fall__ball { --ball: --spacing(24); display: grid; place-items: center; width: var(--ball); height: var(--ball); border-radius: var(--radius-full); background: var(--color-white); visibility: hidden; }   /* --ball set by script.js for the card's size */
+.fall__ball img { width: 62%; height: 62%; border-radius: var(--radius-md); pointer-events: none; }
+.fall.is-live .fall__ball { position: absolute; left: 0; top: 0; visibility: visible; will-change: transform; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }   /* a finger on a disc drags it; on the card it still swipes the row */
+.fall__ball.is-held { cursor: grabbing; }
+.fall.is-still .fall__ball { visibility: visible; }
+/* The logo card: the «Այ քեզ բան» slide's Blue bubble and eye logo (28-day.html, slide 3), reading «AI քեզ բան», on
+   Black. The card is a size container, so the logo fits inside the row's height and never sets it; the poster keeps the
+   slide's 1080 grid (.poster28, --u), cropped to the logo (72–1007 × 474–1390) */
+.can28__brand { display: grid; place-items: center; background: var(--color-black); container-type: size; }
+.can28__logo { position: relative; display: block; width: min(100cqw, 100cqh * 935 / 916); aspect-ratio: 935 / 916; container-type: inline-size; --u: calc(100cqw / 935); }
+.can28__poster { position: absolute; left: calc(-72 * var(--u)); top: calc(-474 * var(--u)); width: calc(1080 * var(--u)); height: calc(1920 * var(--u)); pointer-events: none; }
+.can28__poster > .eyes { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }   /* only the eyes move (script.js · peekEyes) */
+@media (width < theme(--breakpoint-md)) and (height < 41.25rem) {   /* short phones: smaller discs, so the cards and the button stay on screen */
+  .fall { min-height: --spacing(16); }
+  .can28__in, .can28__card { gap: --spacing(3); }
+}
+@media (width < 22.5rem) {   /* 320px phones: the four-row title still leaves the cards and the button on screen */
+  .fall { min-height: --spacing(16); }
+  .can28__in, .can28__card { gap: --spacing(3); }
+}
+@media (width >= theme(--breakpoint-md)) {
+  .can28 { padding-block: var(--section-y); }
+  .can28__in { gap: var(--title-gap); }
+  .can28__title { @apply text-aqb-headline-h1; }
+  .can28__row { grid-auto-columns: 44%; }
+  .can28__card { padding: --spacing(6); }
+}
+@media (width >= 64rem) {   /* 1024px, not the site's 1100 (lg): the cards fit two rows of three from here */
+  .can28__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: var(--card-gap); }
+  .can28__title { grid-column: 1; grid-row: 1; }
+  .can28__br { display: inline; }   /* the title on two lines */
+  .can28__cta { grid-column: 2; grid-row: 1; align-self: end; width: --spacing(60); margin: 0; }   /* the button on the title's row, at the right, level with its last line; 240px keeps the title on two lines */
+  .can28__row { grid-column: 1 / -1; grid-row: 2; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; margin: 0; padding: 0; overflow: visible; }   /* two rows of three, every card as tall */
+  .can28__card { scroll-snap-align: none; }
+  .fall { flex: none; height: --spacing(48); }
+}
+@media (width >= theme(--breakpoint-xl)) { .can28__cta { width: --spacing(80); } }
+body:has(.can28) { background: var(--color-black); }   /* no white edge when the page overscrolls */
+
 /* ============================================================
    STYLE PORTRAIT PAGE (promo.html, /promo)
    ============================================================ */

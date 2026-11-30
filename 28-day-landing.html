@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Սովորի՛ր AI 28 օրում — AI քեզ բան</title>
+  <meta name="description" content="28 օր անց՝ ավելի շատ հնարավորություններ, ավելի շատ ժամանակ։" />
+  <meta property="og:title" content="Սովորի՛ր AI 28 օրում — AI քեզ բան" />
+  <meta property="og:description" content="28 օր անց՝ ավելի շատ հնարավորություններ, ավելի շատ ժամանակ։" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aiqb-prototype.vercel.app/28-day-landing" />
+  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />   <!-- the link preview: the eye logo with its ™ on Black, 1200 × 630 -->
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI քեզ բան" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
+  <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css?v=landing28-1" />
+</head>
+<body>
+
+  <!-- The main nav and its «Ընտրել դասընթաց» are off on this page for now (Nov 2026): the <template> keeps them out of the
+       page; delete its two tags to bring them back -->
+  <template data-nav-off>
+  <!-- =========================================================
+       02 · MAIN NAV — the same as aigraget.html (a fixed pill that hugs its links)
+       ========================================================= -->
+  <header class="nav-wrap">
+    <nav class="nav">
+      <a href="index.html" class="nav__logo">
+        <img src="assets/logos/trademark.svg" alt="AI քեզ բան" />
+      </a>
+      <div class="nav__links" id="nav-menu">
+        <a href="#courses" class="nav__link">Ի՞նչ սովորել</a>
+        <!-- «Դասընթացներ» sub nav: the course and the AI tools (opens on hover / click, script.js), as on the home page -->
+        <div class="nav__item">
+          <button type="button" class="nav__link nav__trigger" aria-expanded="false" aria-controls="subnav-courses">
+            Դասընթացներ<i class="ic ic--chev-down" aria-hidden="true"></i>
+          </button>
+          <div class="subnav" id="subnav-courses">
+            <div class="subnav__panel">
+              <div class="subnav__cols">
+                <div class="subnav__group">
+                  <p class="subnav__label">AI գրագիտություն</p>
+                  <a href="/aigraget/team" class="subnav__link">AI գրագետ թիմ</a>
+                  <a href="aigraget.html" class="subnav__link subnav__link--stack">AI գրագետ<span class="subnav__sub">Start + Level-&#8288;Up</span></a>
+                  <a href="index.html#packages" class="subnav__link">Start</a>
+                </div>
+                <div class="subnav__group">
+                  <p class="subnav__label">PRO դասընթացներ</p>
+                  <a href="https://aiqezban.mam-edu.com/" class="subnav__link" target="_blank" rel="noopener">AI քեզ ուսուցիչ<i class="ic ic--external" aria-hidden="true"></i></a>
+                  <!-- TODO: real external link for «AI քեզ project manager» (same as the PRO card) -->
+                  <a href="https://example.com/ai-qez-product-manager" class="subnav__link" target="_blank" rel="noopener">AI քեզ project manager<i class="ic ic--external" aria-hidden="true"></i></a>
+                  <!-- no link yet: the name and the «Շուտով» label, in a neutral grey -->
+                  <span class="subnav__link subnav__link--soon" aria-disabled="true">AI քեզ բժիշկ<span class="pill subnav__soon">Շուտով</span></span>
+                </div>
+              </div>
+
+              <!-- The course promo, in the Bundle's look (replaces the wireframe's placeholder image) -->
+              <div class="subnav-promo">
+                <img class="subnav-promo__gift" src="assets/cards/hero_mac_03.webp" alt="" aria-hidden="true" />
+                <span class="subnav-promo__head">
+                  <strong class="subnav-promo__name">AI գրագետ</strong>
+                  <span class="subnav-promo__tagline">Մասնակցեք 3-ով՝ բացառիկ գնով</span>
+                </span>
+                <span class="subnav-promo__price">
+                  <span class="pkg__unit">1 անձը՝</span>
+                  <s class="pkg__old">֏ 45,700</s>
+                  <span class="pill pill--deal">−62%</span>
+                  <span class="subnav-promo__amount">֏ 17,366</span>
+                </span>
+                <button type="button" class="btn btn--primary btn--block btn--sm" data-open="friends-form">Գրանցվել ընկերներով</button>
+                <a href="aigraget.html" class="btn btn--outline btn--block btn--sm">Մանրամասն</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="nav__link nav__link--soon">Վեբինար</span>   <!-- the webinar gets a page of its own: no link until it exists -->
+        <a href="#teachers" class="nav__link">Մեր ուսուցիչները</a>
+      </div>
+      <!-- Mobile / tablet only: opens .nav__links as a dropdown panel (script.js) -->
+      <button type="button" class="nav__burger" aria-expanded="false" aria-controls="nav-menu" aria-label="Մենյու">
+        <span></span><span></span>
+      </button>
+    </nav>
+    <!-- «Ընտրել դասընթաց» beside the pill (script.js · 02 navCta: only once the page's own button is scrolled past, so the two never show together) -->
+    <div class="nav-cta-slot">
+      <a href="/aigraget#packages" class="btn btn--primary btn--base nav-cta">Ընտրել դասընթաց</a>
+    </div>
+  </header>
+  <div class="nav-scrim" aria-hidden="true"></div>
+  </template>
+
+  <main>
+
+    <!-- =========================================================
+         28-DAY LANDING · what you'll be able to do 28 days on: the title with the eye logo at its start, five Feed-colour
+         cards (a skill each, its tools dropping in as white discs you can drag, throw and kick: script.js · 03e fallCards)
+         and the «AI քեզ բան» logo card, then the one action. One screen on Black (tailwind.css · .can28)
+         ========================================================= -->
+    <section class="can28" aria-labelledby="can28-title">
+      <div class="can28__in">
+        <h1 class="section-title can28__title" id="can28-title"><span class="can28__eyes" aria-hidden="true"><svg class="eyes eyes--tm" viewBox="0 0 112.6 50" data-look="you" aria-hidden="true">
+          <ellipse class="eyes__white" cx="23.05" cy="24.98" rx="23.05" ry="24.98" />
+          <ellipse class="eyes__white" cx="72.94" cy="24.98" rx="23.05" ry="24.98" />
+          <circle class="eyes__pupil" cx="23.05" cy="24.98" r="10.93" />
+          <circle class="eyes__pupil" cx="72.94" cy="24.98" r="10.93" />
+          <path class="eyes__tm" transform="matrix(0.81531 0 0 0.81531 -49.837 -52.879)" d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" />
+        </svg></span>Ի՞նչ կկարո&shy;ղանաս<br class="can28__br"> անել 28&nbsp;օր անց</h1>
+
+        <ul class="can28__row">
+          <li class="can28__card can28__card--teal">
+            <div class="fall" role="list" aria-label="Gamma, Claude">
+              <span class="fall__ball" role="listitem" title="Gamma"><img src="assets/logos/gamma.svg" alt="Gamma" draggable="false" /></span>
+              <span class="fall__ball" role="listitem" title="Claude"><img src="assets/logos/claude.svg" alt="Claude" draggable="false" /></span>
+            </div>
+            <div class="can28__foot">
+              <p class="can28__line">Պատրաստել պրեզենտացիա՝ կառուցվածքից մինչև<br>սլայդներ</p>
+              <p class="can28__tools">Gamma · Claude</p>
+            </div>
+          </li>
+          <li class="can28__card can28__card--yellow">
+            <div class="fall" role="list" aria-label="Nano Banana, Veo">
+              <span class="fall__ball" role="listitem" title="Nano Banana"><img src="assets/logos/nano-banana.svg" alt="Nano Banana" draggable="false" /></span>
+              <span class="fall__ball" role="listitem" title="Veo"><img src="assets/logos/veo.svg" alt="Veo" draggable="false" /></span>
+            </div>
+            <div class="can28__foot">
+              <p class="can28__line">Ստեղծել նկարներ ու տեսանյութեր տեքստային հրահանգով</p>
+              <p class="can28__tools">Nano Banana · Veo</p>
+            </div>
+          </li>
+          <li class="can28__card can28__card--sky">
+            <div class="fall" role="list" aria-label="Lovable">
+              <span class="fall__ball" role="listitem" title="Lovable"><img src="assets/logos/lovable.svg" alt="Lovable" draggable="false" /></span>
+            </div>
+            <div class="can28__foot">
+              <p class="can28__line">Ստեղծել ու հրապարակել կայք՝ առանց կոդի</p>
+              <p class="can28__tools">Lovable</p>
+            </div>
+          </li>
+          <li class="can28__card can28__card--pink">
+            <div class="fall" role="list" aria-label="NotebookLM, Gemini">
+              <span class="fall__ball" role="listitem" title="NotebookLM"><img src="assets/logos/notebooklm.svg" alt="NotebookLM" draggable="false" /></span>
+              <span class="fall__ball" role="listitem" title="Gemini"><img src="assets/logos/gemini.svg" alt="Gemini" draggable="false" /></span>
+            </div>
+            <div class="can28__foot">
+              <p class="can28__line">Կատարել խորքային հետազոտություն՝ հարյուրավոր աղբյուրներով</p>
+              <p class="can28__tools">NotebookLM · Gemini</p>
+            </div>
+          </li>
+          <li class="can28__card can28__card--violet">
+            <div class="fall" role="list" aria-label="Make, Claude">
+              <span class="fall__ball" role="listitem" title="Make"><img src="assets/logos/make.svg" alt="Make" draggable="false" /></span>
+              <span class="fall__ball" role="listitem" title="Claude"><img src="assets/logos/claude.svg" alt="Claude" draggable="false" /></span>
+            </div>
+            <div class="can28__foot">
+              <p class="can28__line">Ավտոմատացնել կրկնվող գործերը և ստեղծել քո AI օգնականը</p>
+              <p class="can28__tools">Make · Claude</p>
+            </div>
+          </li>
+          <li class="can28__card can28__brand">
+            <span class="can28__logo" role="img" aria-label="AI քեզ բան">
+              <span class="poster28 can28__poster">
+                <svg class="poster28__bubble poster28__bubble--blue" viewBox="0 0 1080 1920" aria-hidden="true"><path transform="translate(0 474)" d="M72.0,20.0 Q72,0 92.0,0.0 L987.0,0.0 Q1007,0 1007.0,20.0 L1007.0,283.5 Q1007,303.54 987.0,303.5 L852.0,303.5 Q842,303.54 842.0,313.5 L842.0,583.5 Q842,603.54 822.0,603.5 L688.4,603.5 Q680.4000000000001,603.54 676.3,610.4 L592.5,750.1 Q590.4000000000001,753.54 589.6,749.6 L562.0,611.4 Q560.4000000000001,603.54 552.4,603.5 L222.0,603.5 Q202,603.54 202.0,583.5 L202.0,313.5 Q202,303.54 192.0,303.5 L92.0,303.5 Q72,303.54 72.0,283.5 Z" /></svg>
+                <p class="poster28__text" aria-hidden="true">
+                  <span class="poster28__h" style="--x:120; --y:503.2; --s:273">AI քեզ</span>
+                  <span class="poster28__h" style="--x:250; --y:783.3; --s:273">բան</span>
+                </p>
+                <svg class="eyes eyes--tm poster28__eyes" viewBox="0 0 112.6 50" data-look="you" style="--x:463; --y:1254; --w:300" aria-hidden="true">
+                  <ellipse class="eyes__white" cx="23.05" cy="24.98" rx="23.05" ry="24.98" />
+                  <ellipse class="eyes__white" cx="72.94" cy="24.98" rx="23.05" ry="24.98" />
+                  <circle class="eyes__pupil" cx="23.05" cy="24.98" r="10.93" />
+                  <circle class="eyes__pupil" cx="72.94" cy="24.98" r="10.93" />
+                  <path class="eyes__tm" transform="matrix(0.81531 0 0 0.81531 -49.837 -52.879)" d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" />
+                </svg>
+              </span>
+            </span>
+          </li>
+        </ul>
+
+        <div class="can28__cta"><a href="https://aiqezban.ai/aiqezgraget" class="btn btn--primary btn--xl btn--block">Ուզում եմ</a></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js?v=landing28-1"></script>
+</body>
+</html>
