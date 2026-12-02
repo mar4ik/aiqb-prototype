@@ -1134,8 +1134,7 @@ body:has(.portrait) {
 .ugc__voice { align-self: flex-end; }
 .ugc__panel--style { gap: --spacing(2.5); padding-inline: --spacing(3); }
 .ugc__styles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: --spacing(3); }
-.ugc__terms { text-align: end; @apply text-aqb-caption; color: color-mix(in oklab, var(--color-white) 82%, var(--color-black)); }
-.ugc__terms .text-link { color: var(--color-white); }
+.ugc:not([data-step="about"]) .ugc__terms { visibility: hidden; }   /* the terms line under the frame (.portrait__terms) is for «Ստեղծել»: shown on step 2, its room kept everywhere */
 
 .ugc__result { position: absolute; inset: 0 0 --spacing(22); z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }   /* the 4:5 comic, centred in the room above the arrows */
 .ugc__result-img { display: block; width: 100%; max-height: 100%; aspect-ratio: 4 / 5; object-fit: contain; opacity: 0; }
@@ -1171,7 +1170,6 @@ body:has(.portrait) {
 .ugc__confirm { display: flex; justify-content: flex-end; gap: --spacing(3); }
 .ugc__create { gap: --spacing(2.5); }   /* step 2's «Ստեղծել»: .btn--primary --md in the forward slot */
 .ugc__create[aria-disabled="true"], .ugc__create[aria-disabled="true"]:hover { background: color-mix(in oklab, var(--color-primary) 40%, var(--color-ink-900)); }   /* off: dimmed in its slot, a tap says why (as .ugc__btn) */
-.ugc__panel > .ugc__terms { margin-top: auto; }   /* the terms right above «Ստեղծել» */
 
 /* Step 1's story (owner's call, Dec 2026): the box stays shut and shakes, each line rises out from behind it one at a time,
    then the box sinks and the prize phone comes up; a 12 s loop. With reduced motion: the box and the three lines, still */

@@ -3085,23 +3085,8 @@
     display: grid;
   }
 
-  .ugc__terms {
-    text-align: end;
-    font-size: var(--text-aqb-caption);
-    line-height: var(--tw-leading, var(--text-aqb-caption--line-height));
-    letter-spacing: var(--tw-tracking, var(--text-aqb-caption--letter-spacing));
-    font-weight: var(--tw-font-weight, var(--text-aqb-caption--font-weight));
-    color: #d1d1d1;
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .ugc__terms {
-      color: color-mix(in oklab, var(--color-white) 82%, var(--color-black));
-    }
-  }
-
-  .ugc__terms .text-link {
-    color: var(--color-white);
+  .ugc:not([data-step="about"]) .ugc__terms {
+    visibility: hidden;
   }
 
   .ugc__result {
@@ -3268,10 +3253,6 @@
     .ugc__create[aria-disabled="true"], .ugc__create[aria-disabled="true"]:hover {
       background: color-mix(in oklab, var(--color-primary) 40%, var(--color-ink-900));
     }
-  }
-
-  .ugc__panel > .ugc__terms {
-    margin-top: auto;
   }
 
   .ugc-story {

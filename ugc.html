@@ -11,7 +11,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-1" />
+  <link rel="stylesheet" href="styles.css?v=ugc-2" />
 </head>
 <body>
 
@@ -115,7 +115,6 @@
           <!-- TODO: voice input (the browser's speech recognition doesn't know Armenian well yet: decide the service) -->
           <button type="button" class="btn btn--primary btn--sm ugc__voice"><i class="ic ic--mic" aria-hidden="true"></i>Ասել ձայնով</button>
         </div>
-        <p class="ugc__terms">Ստեղծելով՝ համաձայնում ես <a class="text-link" href="#">պայմաններին</a></p>   <!-- TODO: the terms link -->
       </div>
 
       <!-- Style: hidden for the MVP (one style, Retro Pop Art Comic: owner's call, Dec 2026). Kept for when there are more:
@@ -161,6 +160,10 @@
         </div>
       </div>
     </div>
+
+    <!-- Under the frame, over the tab: shown on step 2 (where «Ստեղծել» is); its room is kept on every step, so the frame's
+         foot and the arrows never move -->
+    <p class="portrait__terms ugc__terms" data-ugc-terms>Ստեղծելով՝ համաձայնում ես <a class="text-link" href="#">պայմաններին</a></p>   <!-- TODO: the terms link -->
 
     <!-- The contest, as on promo.html: a slim Teal tab at the screen's foot that opens its sheet -->
     <button type="button" class="contest" aria-haspopup="dialog" aria-controls="contest-sheet" data-contest-tab>
