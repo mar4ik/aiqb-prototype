@@ -131,12 +131,12 @@
         <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-next aria-disabled="true" aria-label="Ստեղծել"><i class="ic ic--lg ic--sparkles" aria-hidden="true"></i></button>
       </div>
       <div class="ugc__nav" data-ugc-nav="result" hidden>
-        <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-        <div class="ugc__mid">
-          <button type="button" class="ugc__btn ugc__btn--ink" data-ugc-download aria-label="Ներբեռնել"><i class="ic ic--lg ic--download" aria-hidden="true"></i></button>
-          <button type="button" class="ugc__btn ugc__btn--ink" data-ugc-new aria-label="Նոր կոմիքս"><i class="ic ic--lg ic--plus" aria-hidden="true"></i></button>
+        <!-- One way back: start again (asks first). No separate back or «+»: two ways to leave read as the same thing -->
+        <button type="button" class="ugc__btn" data-ugc-new aria-label="Սկսել նորից"><i class="ic ic--lg ic--rotate" aria-hidden="true"></i></button>
+        <div class="ugc__mid">   <!-- download and share together on the right, both Orange (owner's call, Dec 2026) -->
+          <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-download aria-label="Ներբեռնել"><i class="ic ic--lg ic--download" aria-hidden="true"></i></button>
+          <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-share aria-label="Կիսվել"><i class="ic ic--lg ic--share" aria-hidden="true"></i></button>
         </div>
-        <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-share aria-label="Կիսվել"><i class="ic ic--lg ic--share" aria-hidden="true"></i></button>
       </div>
     </div>
 
@@ -165,7 +165,7 @@
     </div>
   </dialog>
 
-  <!-- «Նոր կոմիքս»: the comic is lost unless saved, so it asks first -->
+  <!-- «Սկսել նորից»: the comic is lost unless saved, so it asks first -->
   <dialog class="modal" id="ugc-new" aria-labelledby="ugc-new-title">
     <form class="modal__panel" method="dialog">
       <div class="modal__head">
