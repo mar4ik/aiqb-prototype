@@ -2791,7 +2791,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 })();
 
 /* ============================================================
-   17 · UGC STORY (ugc.html) — photo → about you → style → a 4-panel comic, four steps in one page (main[data-step]), so
+   17 · UGC STORY (ugc.html) — photo → about you → a 4-panel comic (one style for the MVP), three steps in one page (main[data-step]), so
    the photo survives between them. The frame never moves: the step bar at its top, back always bottom left, forward always
    bottom right (a dimmed forward says why on a tap). No image API yet (owner's call, Dec 2026): generate() stands in for
    the request and resolves when its answer comes; the gift box shakes until then, with no fixed loading time, and the
@@ -2802,15 +2802,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   if (!root) return;
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => [...root.querySelectorAll(sel)];
-  const STEPS = ['photo', 'about', 'style', 'result'];
+  const STEPS = ['photo', 'about', 'result'];   // one style for the MVP: the style step is hidden (add 'style' back for more)
+  const STYLE = 'pop';   // Retro Pop Art Comic
   const COPY = {
     photo: { title: 'Դիր քո նկարը', sub: 'Որ պատմության հերոսը լինես հենց դու։' },
     about: { title: 'Քո մասին', sub: 'Ինչով ես զբաղվում, ու ինչն է ամենաշատը խլում ժամանակդ։' },
-    style: { title: 'Ընտրիր ոճը', sub: '' },
     busy: { title: 'Մի պահ…', sub: 'Նկարում ենք քո պատմությունը։ Մի քանի վայրկյան։' },
     done: { title: 'Ա՜յ քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
-  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ով ես', aboutOther: 'Գրիր կամ ասա ձայնով քո մասին', style: 'Ընտրիր ոճը կամ սեղմիր «Զարմացրու»' };
+  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ով ես', aboutOther: 'Գրիր կամ ասա ձայնով քո մասին' };
   const SAMPLE = 'assets/ugc/comic.jpg';   // the sample result until the image API is chosen
 
   const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
@@ -2820,13 +2820,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: '', resultUrl: '', run: 0 };
+  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: STYLE, resultUrl: '', run: 0 };
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
     if (step === 'photo') return !!state.photoUrl;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
-    if (step === 'style') return !!state.style;
     return true;
   }
   function refresh() {
@@ -2835,8 +2834,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const i = STEPS.indexOf(s);
     [...bar.children].forEach((seg, k) => { seg.classList.toggle('is-done', k < i); seg.classList.toggle('is-now', k === i); });
     bar.setAttribute('aria-valuenow', String(i + 1));
-    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'style' || (s === 'result' && !root.classList.contains('is-busy')));
-    box.hidden = s === 'about' || s === 'style';
+    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || (s === 'result' && !root.classList.contains('is-busy')));
+    box.hidden = s === 'about';
     photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
   }
   function go(step) {
@@ -2895,18 +2894,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }));
   about.addEventListener('input', () => { state.text = about.value; refresh(); });
 
-  // 3 · Style: a card, or «Զարմացրու» picks one
-  const styles = $$('input[name="ugc-style"]');
-  styles.forEach((r) => r.addEventListener('change', () => { state.style = r.value; hint.hidden = true; refresh(); }));
-  $('[data-ugc-surprise]').addEventListener('click', () => {
-    const pick = styles[Math.floor(Math.random() * styles.length)];
-    pick.checked = true;
-    state.style = pick.value;
-    hint.hidden = true;
-    refresh();
-  });
-
-  // 4 · Result. The request carries everything the master prompt needs; for now it answers with the sample
+  // 3 · Result. The request carries everything the master prompt needs; for now it answers with the sample
   function generate() {
     const run_ = ++state.run;
     root.classList.add('is-busy');
@@ -2956,8 +2944,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $('[data-ugc-new]').addEventListener('click', () => again.showModal());
   again.addEventListener('close', () => {
     if (again.returnValue !== 'new') return;
-    state.who = ''; state.text = ''; state.style = '';
-    $$('input[name="ugc-who"], input[name="ugc-style"]').forEach((r) => { r.checked = false; });
+    state.who = ''; state.text = '';
+    $$('input[name="ugc-who"]').forEach((r) => { r.checked = false; });
     about.value = ''; other.hidden = true;
     go('photo');
   });

@@ -1169,6 +1169,41 @@ body:has(.portrait) {
 .ugc__btn--accent[aria-disabled="true"] { background: color-mix(in oklab, var(--color-accent) 40%, var(--color-ink-900)); }
 .ugc__btn[aria-disabled="true"]:hover { transform: none; }
 .ugc__confirm { display: flex; justify-content: flex-end; gap: --spacing(3); }
+.ugc__create { gap: --spacing(2.5); }   /* step 2's «Ստեղծել»: .btn--primary --md in the forward slot */
+.ugc__create[aria-disabled="true"], .ugc__create[aria-disabled="true"]:hover { background: color-mix(in oklab, var(--color-primary) 40%, var(--color-ink-900)); }   /* off: dimmed in its slot, a tap says why (as .ugc__btn) */
+.ugc__panel > .ugc__terms { margin-top: auto; }   /* the terms right above «Ստեղծել» */
+
+/* Step 1's story (owner's call, Dec 2026): the box stays shut and shakes, each line rises out from behind it one at a time,
+   then the box sinks and the prize phone comes up; a 12 s loop. With reduced motion: the box and the three lines, still */
+.ugc-story { display: none; }
+.ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; }
+.ugc[data-step="photo"] .mystery-box__gift { display: none; }   /* the story draws its own box */
+.ugc-story__box { position: absolute; left: 50%; top: 62%; width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% -50%; transform-origin: 50% 90%; }
+.ugc-story__line {
+  position: absolute; left: 50%; top: 14%; width: max-content; max-width: 92%;
+  padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl);
+  background: var(--color-black); color: var(--color-white); text-align: center; text-wrap: balance;
+  @apply text-aqb-body-s italic; font-weight: var(--font-weight-headline);
+  translate: -50% 0;
+}
+.ugc-story__line:nth-of-type(2) { top: calc(14% + --spacing(15)); }
+.ugc-story__line:nth-of-type(3) { top: calc(14% + --spacing(30)); }
+.ugc-story__phone { position: absolute; left: 50%; top: 46%; width: 34%; max-width: --spacing(38); height: auto; opacity: 0; translate: -50% -50%; }
+.ugc-story__phone-body { fill: var(--color-black); stroke: var(--color-white); stroke-width: 3; }
+.ugc-story__phone-screen { fill: var(--color-primary); }
+.ugc-story__phone-notch { fill: var(--color-black); }
+@media (prefers-reduced-motion: no-preference) {
+  .ugc-story__line, .ugc-story__line:nth-of-type(2), .ugc-story__line:nth-of-type(3) { top: 30%; opacity: 0; animation: story-line 12s infinite; }
+  .ugc-story__line:nth-of-type(1) { animation-delay: 1.9s; }
+  .ugc-story__line:nth-of-type(2) { animation-delay: 4.4s; }
+  .ugc-story__line:nth-of-type(3) { animation-delay: 6.9s; }
+  .ugc-story__box { animation: story-shake 12s infinite, story-box 12s infinite; }
+  .ugc-story__phone { animation: story-phone 12s infinite; }
+}
+@keyframes story-shake { 0% { rotate: 0deg; } 2% { rotate: -5deg; } 4% { rotate: 5deg; } 6% { rotate: -5deg; } 8% { rotate: 5deg; } 10%, 13% { rotate: 0deg; } 14.5% { rotate: -4deg; } 16%, 34% { rotate: 0deg; } 35.5% { rotate: -4deg; } 37% { rotate: 4deg; } 38.5%, 55% { rotate: 0deg; } 56.5% { rotate: -4deg; } 58% { rotate: 4deg; } 59.5%, 72% { rotate: 0deg; } 74% { rotate: -5deg; } 76% { rotate: 5deg; } 78%, 100% { rotate: 0deg; } }
+@keyframes story-line { 0% { opacity: 0; transform: translateY(150px) scale(.4); } 4% { opacity: 1; transform: translateY(-12px) scale(1.06); } 6%, 17% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-50px) scale(.95); } }
+@keyframes story-box { 0%, 82% { opacity: 1; transform: none; } 88%, 96% { opacity: 0; transform: translateY(40px) scale(.8); } 100% { opacity: 1; transform: none; } }
+@keyframes story-phone { 0%, 78% { opacity: 0; transform: translateY(10%) scale(.4); } 85% { opacity: 1; transform: translateY(-12%) scale(1.06); } 89%, 96% { opacity: 1; transform: translateY(-5%) scale(1); } 100% { opacity: 0; transform: translateY(-5%); } }
 
 /* The gift box (the owner's MysteryBoxLoading, in brand colours: Blue rays, a Yellow box, Orange ribbons, Black lines):
    step 1 before a photo, step 4 while the comic is made. No text in the picture. It moves only without reduced motion */

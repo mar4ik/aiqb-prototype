@@ -39,15 +39,43 @@
     </header>
 
     <div class="ugc__frame">
-      <!-- The step bar: done White, now Blue, next dim, on a black pill so it reads on the box and on photos -->
-      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" data-ugc-progress>
-        <span></span><span></span><span></span><span></span>
+      <!-- The step bar (photo · about you · result; one style for the MVP, so no style step): done White, now Blue, next dim, on a black pill so it reads on the box and on photos -->
+      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" data-ugc-progress>
+        <span></span><span></span><span></span>
       </div>
 
-      <!-- The gift box: on step 1 before a photo, and on step 4 while the comic is made (no text in the picture) -->
-      <div class="mystery-box" data-ugc-box aria-hidden="true">
+      <!-- The gift box: on step 1 before a photo (with its story), and on step 3 while the comic is made (no text then) -->
+      <div class="mystery-box" data-ugc-box role="img" aria-label="Ստեղծիր քո պատկերը, կիսվիր սոցցանցերում, հավաքիր լայքեր ու շահիր">
         <div class="mystery-box__rays"></div>
         <div class="mystery-box__dots"></div>
+        <!-- Step 1's story (owner's call, Dec 2026): the box stays shut and shakes; each line rises out from behind it, one at a
+             time; then the box sinks and the prize phone comes up. A 12 s loop; with reduced motion, the box and the three
+             lines stand still. The loading box (step 3) is the plain gift below -->
+        <div class="ugc-story">
+          <svg class="ugc-story__box" viewBox="0 0 300 300">
+            <path class="mystery-box__body" d="M42 115 L150 154 L258 115 L258 239 L150 280 L42 239 Z" />
+            <path class="mystery-box__side" d="M150 154 L258 115 L258 239 L150 280 Z" />
+            <path class="mystery-box__ribbon" d="M78 128 L105 138 L105 263 L78 253 Z M195 138 L222 128 L222 253 L195 263 Z" />
+            <path class="mystery-box__line" d="M150 154 V280" />
+            <path class="mystery-box__lid" d="M36 95 L150 55 L264 95 L150 137 Z" />
+            <path class="mystery-box__body" d="M36 95 V126 L150 168 L264 126 V95 L150 137 Z" />
+            <path class="mystery-box__ribbon" d="M78 80 L105 70 L222 111 V142 L195 152 V121 Z" />
+            <path class="mystery-box__ribbon" d="M195 70 L222 80 L105 121 V152 L78 142 V111 Z" />
+            <path class="mystery-box__ribbon mystery-box__ribbon--bow" d="M150 91 C125 49 92 23 84 48 C58 79 91 100 150 91 C175 49 208 23 216 48 C242 79 209 100 150 91 Z" />
+            <path class="mystery-box__ribbon" d="M142 84 L100 119 L118 136 L153 100 L182 136 L200 119 L158 84 Z" />
+            <rect class="mystery-box__ribbon" x="138" y="76" width="24" height="30" rx="6" transform="rotate(-12 150 91)" />
+          </svg>
+          <p class="ugc-story__line">Ստեղծիր քո պատկերը</p>
+          <p class="ugc-story__line">Կիսվիր սոցցանցերում</p>
+          <p class="ugc-story__line">Հավաքիր լայքեր ու շահիր</p>
+          <svg class="ugc-story__phone" viewBox="0 0 120 240" aria-hidden="true">   <!-- a generic phone with the brand's eyes: no maker's design or logo -->
+            <rect class="ugc-story__phone-body" x="3" y="3" width="114" height="234" rx="24" />
+            <rect class="ugc-story__phone-screen" x="11" y="11" width="98" height="218" rx="17" />
+            <rect class="ugc-story__phone-notch" x="44" y="19" width="32" height="9" rx="4.5" />
+            <ellipse class="eyes__white" cx="45" cy="112" rx="13" ry="14" /><ellipse class="eyes__white" cx="75" cy="112" rx="13" ry="14" />
+            <circle class="eyes__pupil" cx="48" cy="115" r="6" /><circle class="eyes__pupil" cx="72" cy="115" r="6" />
+          </svg>
+        </div>
         <svg class="mystery-box__gift" viewBox="0 0 300 300">
           <path class="mystery-box__body" d="M42 115 L150 154 L258 115 L258 239 L150 280 L42 239 Z" />
           <path class="mystery-box__side" d="M150 154 L258 115 L258 239 L150 280 Z" />
@@ -87,9 +115,11 @@
           <!-- TODO: voice input (the browser's speech recognition doesn't know Armenian well yet: decide the service) -->
           <button type="button" class="btn btn--primary btn--sm ugc__voice"><i class="ic ic--mic" aria-hidden="true"></i>Ասել ձայնով</button>
         </div>
+        <p class="ugc__terms">Ստեղծելով՝ համաձայնում ես <a class="text-link" href="#">պայմաններին</a></p>   <!-- TODO: the terms link -->
       </div>
 
-      <!-- 3 · Style: 2 × 2 cards; the terms right above Create -->
+      <!-- Style: hidden for the MVP (one style, Retro Pop Art Comic: owner's call, Dec 2026). Kept for when there are more:
+           add 'style' back to STEPS in script.js · 17 and its row of arrows below -->
       <div class="ugc__panel ugc__panel--style" data-ugc-panel="style" hidden>
         <div class="ugc__styles" role="radiogroup" aria-label="Ոճեր">
           <label class="style-card"><input class="dock__input" type="radio" name="ugc-style" value="pop" /><img src="assets/style-portrait/ex-pop.jpg" alt="" /><span class="style-card__name">Ռետրո կոմիքս</span></label>
@@ -98,10 +128,9 @@
           <label class="style-card"><input class="dock__input" type="radio" name="ugc-style" value="retro" /><span class="style-card__empty">[Հաստատված օրինակ]</span><span class="style-card__name">Ռետրո ապագա</span></label>
           <label class="style-card"><input class="dock__input" type="radio" name="ugc-style" value="editorial" /><span class="style-card__empty">[Հաստատված օրինակ]</span><span class="style-card__name">Ամսագրի նկար</span></label>
         </div>
-        <p class="ugc__terms">Ստեղծելով՝ համաձայնում ես <a class="text-link" href="#">պայմաններին</a></p>   <!-- TODO: the terms link -->
       </div>
 
-      <!-- 4 · Result: 4:5, centred in the room above the arrows; fades in over the box -->
+      <!-- 3 · Result: 4:5, centred in the room above the arrows; fades in over the box -->
       <div class="ugc__result" aria-live="polite">
         <img class="ugc__result-img" data-ugc-result alt="Քո պատմությունը՝ 4 կադրանոց կոմիքս" hidden />
       </div>
@@ -121,14 +150,7 @@
       </div>
       <div class="ugc__nav" data-ugc-nav="about" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-        <button type="button" class="ugc__btn ugc__btn--primary" data-ugc-next aria-disabled="true" aria-label="Շարունակել"><i class="ic ic--lg ic--arrow-right" aria-hidden="true"></i></button>
-      </div>
-      <div class="ugc__nav" data-ugc-nav="style" hidden>
-        <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-        <div class="ugc__mid">
-          <button type="button" class="ugc__btn ugc__btn--ink" data-ugc-surprise aria-label="Զարմացրու ինձ"><i class="ic ic--lg ic--dices" aria-hidden="true"></i></button>
-        </div>
-        <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-next aria-disabled="true" aria-label="Ստեղծել"><i class="ic ic--lg ic--sparkles" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>   <!-- the moment it's made: a Blue button with its word (owner's call, Dec 2026) -->
       </div>
       <div class="ugc__nav" data-ugc-nav="result" hidden>
         <!-- One way back: start again (asks first). No separate back or «+»: two ways to leave read as the same thing -->
@@ -143,7 +165,7 @@
     <!-- The contest, as on promo.html: a slim Teal tab at the screen's foot that opens its sheet -->
     <button type="button" class="contest" aria-haspopup="dialog" aria-controls="contest-sheet" data-contest-tab>
       <span class="contest__grip" aria-hidden="true"></span>
-      <span class="contest__title">Հավաքիր լայքեր ու շահիր</span>
+      <span class="contest__title">Մրցույթի պայմաններ</span>   <!-- the sheet keeps «Հավաքիր լայքեր ու շահիր» as its title -->
     </button>
 
   </main>
