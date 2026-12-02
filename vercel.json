@@ -52,6 +52,10 @@
     {
       "source": "/promo",
       "destination": "/promo.html"
+    },
+    {
+      "source": "/ugc",
+      "destination": "/ugc.html"
     }
   ],
   "functions": {

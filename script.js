@@ -2789,3 +2789,187 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     head.addEventListener('pointercancel', release);
   }
 })();
+
+/* ============================================================
+   17 · UGC STORY (ugc.html) — photo → about you → style → a 4-panel comic, four steps in one page (main[data-step]), so
+   the photo survives between them. The frame never moves: the step bar at its top, back always bottom left, forward always
+   bottom right (a dimmed forward says why on a tap). No image API yet (owner's call, Dec 2026): generate() stands in for
+   the request and resolves when its answer comes; the gift box shakes until then, with no fixed loading time, and the
+   comic fades in once it has loaded. The contest tab opens its sheet, as on promo.html
+   ============================================================ */
+(function ugcStory() {
+  const root = document.querySelector('[data-ugc]');
+  if (!root) return;
+  const $ = (sel) => root.querySelector(sel);
+  const $$ = (sel) => [...root.querySelectorAll(sel)];
+  const STEPS = ['photo', 'about', 'style', 'result'];
+  const COPY = {
+    photo: { title: 'Դիր քո նկարը', sub: 'Որ պատմության հերոսը լինես հենց դու։' },
+    about: { title: 'Քո մասին', sub: 'Ինչով ես զբաղվում, ու ինչն է ամենաշատը խլում ժամանակդ։' },
+    style: { title: 'Ընտրիր ոճը', sub: '' },
+    busy: { title: 'Մի պահ…', sub: 'Նկարում ենք քո պատմությունը։ Մի քանի վայրկյան։' },
+    done: { title: 'Ա՜յ քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
+  };
+  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ով ես', aboutOther: 'Գրիր կամ ասա ձայնով քո մասին', style: 'Ընտրիր ոճը կամ սեղմիր «Զարմացրու»' };
+  const SAMPLE = 'assets/ugc/comic.jpg';   // the sample result until the image API is chosen
+
+  const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
+  const box = $('[data-ugc-box]'), photo = $('[data-ugc-photo]'), remove = $('[data-ugc-remove]');
+  const result = $('[data-ugc-result]'), run = $('[data-ugc-run]'), hint = $('[data-ugc-hint]');
+  const bar = $('[data-ugc-progress]');
+  const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
+  const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
+  const other = $('[data-ugc-other]'), about = $('[data-ugc-about]');
+  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: '', resultUrl: '', run: 0 };
+
+  function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
+  function ready(step) {
+    if (step === 'photo') return !!state.photoUrl;
+    if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
+    if (step === 'style') return !!state.style;
+    return true;
+  }
+  function refresh() {
+    const s = state.step;
+    $$('[data-ugc-next]').forEach((b) => b.setAttribute('aria-disabled', String(!ready(b.closest('[data-ugc-nav]').dataset.ugcNav))));
+    const i = STEPS.indexOf(s);
+    [...bar.children].forEach((seg, k) => { seg.classList.toggle('is-done', k < i); seg.classList.toggle('is-now', k === i); });
+    bar.setAttribute('aria-valuenow', String(i + 1));
+    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'style' || (s === 'result' && !root.classList.contains('is-busy')));
+    box.hidden = s === 'about' || s === 'style';
+    photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
+  }
+  function go(step) {
+    state.step = step;
+    root.dataset.step = step;
+    Object.entries(navs).forEach(([k, n]) => { n.hidden = k !== step; });
+    Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== step; });
+    hint.hidden = true;
+    if (step !== 'result') { result.hidden = true; result.classList.remove('is-in'); run.hidden = true; root.classList.remove('is-busy'); }
+    if (COPY[step]) setCopy(COPY[step]);
+    refresh();
+    if (step === 'result') generate();
+  }
+
+  // A dimmed forward says why for a moment; a ready one moves on
+  let hintTimer = 0;
+  $$('[data-ugc-next]').forEach((b) => b.addEventListener('click', () => {
+    const step = b.closest('[data-ugc-nav]').dataset.ugcNav;
+    if (!ready(step)) {
+      hint.textContent = step === 'about' && state.who === 'other' ? HINTS.aboutOther : HINTS[step];
+      hint.hidden = false;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { hint.hidden = true; }, 2200);
+      return;
+    }
+    go(STEPS[STEPS.indexOf(step) + 1]);
+  }));
+  $$('[data-ugc-back]').forEach((b) => b.addEventListener('click', () => go(STEPS[STEPS.indexOf(state.step) - 1])));
+
+  // 1 · Photo: one input, the phone's own menu; the photo fills the frame, ✕ on its corner takes it away
+  $$('[data-ugc-file]').forEach((input) => input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photoFile = file;
+    state.photoUrl = URL.createObjectURL(file);
+    photo.src = state.photoUrl;
+    hint.hidden = true;
+    refresh();
+  }));
+  remove.addEventListener('click', () => {
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photoUrl = ''; state.photoFile = null;
+    photo.removeAttribute('src');
+    refresh();
+  });
+
+  // 2 · About you: a chip, or «+ Այլ» and a few words (or the voice button)
+  $$('input[name="ugc-who"]').forEach((r) => r.addEventListener('change', () => {
+    state.who = r.value;
+    other.hidden = r.value !== 'other';
+    if (r.value === 'other') about.focus();
+    hint.hidden = true;
+    refresh();
+  }));
+  about.addEventListener('input', () => { state.text = about.value; refresh(); });
+
+  // 3 · Style: a card, or «Զարմացրու» picks one
+  const styles = $$('input[name="ugc-style"]');
+  styles.forEach((r) => r.addEventListener('change', () => { state.style = r.value; hint.hidden = true; refresh(); }));
+  $('[data-ugc-surprise]').addEventListener('click', () => {
+    const pick = styles[Math.floor(Math.random() * styles.length)];
+    pick.checked = true;
+    state.style = pick.value;
+    hint.hidden = true;
+    refresh();
+  });
+
+  // 4 · Result. The request carries everything the master prompt needs; for now it answers with the sample
+  function generate() {
+    const run_ = ++state.run;
+    root.classList.add('is-busy');
+    setCopy(COPY.busy);
+    navs.result.hidden = true;   // nothing to cancel with while it's made (owner's call, Dec 2026)
+    run.hidden = false;
+    result.hidden = true; result.classList.remove('is-in');
+    refresh();
+    request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, style: state.style })
+      .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
+      .then((url) => {
+        if (run_ !== state.run || state.step !== 'result') return;
+        state.resultUrl = url;
+        result.src = url;
+        result.hidden = false;
+        root.classList.remove('is-busy');
+        run.hidden = true;
+        navs.result.hidden = false;
+        setCopy(COPY.done);
+        refresh();
+        requestAnimationFrame(() => result.classList.add('is-in'));
+      });
+  }
+  // TODO: the real call once the image API is chosen (model-agnostic: photo, who, style id → image URL, status, error,
+  // cost). Until then a simulated answer, 2–5 s
+  function request() { return new Promise((resolve) => setTimeout(() => resolve(SAMPLE), 2000 + Math.random() * 3000)); }
+
+  async function shareImage() {
+    try {
+      const blob = await (await fetch(state.resultUrl)).blob();
+      const file = new File([blob], 'aiqezban-story.jpg', { type: blob.type || 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#ԱյՔեզԲան' }); return true; }
+    } catch (e) { if (e && e.name === 'AbortError') return false; }
+    download();
+    return true;
+  }
+  function download() {
+    const a = document.createElement('a');
+    a.href = state.resultUrl; a.download = 'aiqezban-story.jpg';
+    document.body.append(a); a.click(); a.remove();
+  }
+  const sheet = document.getElementById('contest-sheet');
+  $('[data-ugc-download]').addEventListener('click', download);
+  $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
+
+  const again = document.getElementById('ugc-new');
+  $('[data-ugc-new]').addEventListener('click', () => again.showModal());
+  again.addEventListener('close', () => {
+    if (again.returnValue !== 'new') return;
+    state.who = ''; state.text = ''; state.style = '';
+    $$('input[name="ugc-who"], input[name="ugc-style"]').forEach((r) => { r.checked = false; });
+    about.value = ''; other.hidden = true;
+    go('photo');
+  });
+  again.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => again.close('stay')));
+
+  // The contest tab opens its sheet; ✕, Escape or the dimmed page close it
+  const tab = root.querySelector('[data-contest-tab]');
+  if (sheet && tab) {
+    tab.addEventListener('click', () => { if (!sheet.open) sheet.showModal(); });
+    sheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => sheet.close()));
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+  }
+
+  go('photo');
+})();
