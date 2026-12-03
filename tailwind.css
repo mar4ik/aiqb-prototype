@@ -1199,6 +1199,10 @@ body:has(.portrait) {
   position: absolute; z-index: 4; left: --spacing(22); right: --spacing(22); bottom: --spacing(10.5);
   height: --spacing(1); border-radius: var(--radius-full); overflow: hidden; background: color-mix(in oklab, var(--color-white) 30%, var(--color-primary));
 }
+.ugc__status {   /* while the comic is made: the line that moves on, under the gift box, over the running bar (owner, 3 Dec 2026) */
+  position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: --spacing(13); text-align: center; color: var(--color-white);
+  font-weight: var(--font-weight-detail); @apply text-aqb-label;
+}
 .ugc__run span { position: absolute; inset-block: 0; width: 40%; border-radius: var(--radius-full); background: var(--color-white); }
 
 .ugc__hint {   /* why forward can't go yet, over its button for a moment */

@@ -2809,8 +2809,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
     time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
     busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
-    // While it's made (up to a minute with the real model): the bubble moves on, so the wait reads as progress (owner, 3 Dec 2026)
-    busyMore: [[8, 'Նկարը պատրաստվում է, մոտ մեկ րոպե կտևի…'], [20, 'Քեզ դարձնում ենք կոմիքսի հերոս…'], [35, 'Մի քիչ էլ, համարյա պատրաստ է…'], [55, 'Վերջին շտրիխներն ենք անում…']],
+    // While it's made (up to a minute with the real model): a line under the gift box, over the running bar, moves on so the
+    // wait reads as progress; the header bubble keeps «busy» (owner, 3 Dec 2026)
+    busyMore: [[0, 'Նկարը պատրաստվում է…'], [8, 'Մոտ մեկ րոպե կտևի…'], [18, 'Քեզ դարձնում ենք հերոս…'], [32, 'Համարյա պատրաստ է…'], [50, 'Վերջին շտրիխներն ենք անում…']],   // one line each, even at 320px
     done: { title: 'AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
   const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
@@ -2830,7 +2831,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
   const box = $('[data-ugc-box]'), photo = $('[data-ugc-photo]'), remove = $('[data-ugc-remove]');
-  const result = $('[data-ugc-result]'), run = $('[data-ugc-run]'), hint = $('[data-ugc-hint]');
+  const result = $('[data-ugc-result]'), run = $('[data-ugc-run]'), status = $('[data-ugc-status]'), hint = $('[data-ugc-hint]');
   const bar = $('[data-ugc-progress]');
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
@@ -2862,7 +2863,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     Object.entries(navs).forEach(([k, n]) => { n.hidden = k !== step; });
     Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== step; });
     hint.hidden = true;
-    if (step !== 'result') { result.hidden = true; result.classList.remove('is-in'); run.hidden = true; root.classList.remove('is-busy'); }
+    if (step !== 'result') { result.hidden = true; result.classList.remove('is-in'); run.hidden = true; status.hidden = true; root.classList.remove('is-busy'); }
     if (COPY[step]) setCopy(COPY[step]);
     if (step === 'time') fillSuggest();
     refresh();
@@ -2993,9 +2994,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const run_ = ++state.run;
     root.classList.add('is-busy');
     setCopy(COPY.busy);
-    COPY.busyMore.forEach(([sec, text]) => setTimeout(() => { if (run_ === state.run && state.step === 'result' && root.classList.contains('is-busy')) title.textContent = text; }, sec * 1000));
+    COPY.busyMore.forEach(([sec, text]) => setTimeout(() => { if (run_ === state.run && state.step === 'result' && root.classList.contains('is-busy')) status.textContent = text; }, sec * 1000));
     navs.result.hidden = true;   // nothing to cancel with while it's made (owner's call, Dec 2026)
-    run.hidden = false;
+    run.hidden = false; status.hidden = false; status.textContent = '';
     result.hidden = true; result.classList.remove('is-in');
     refresh();
     request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
@@ -3008,7 +3009,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         result.src = url;
         result.hidden = false;
         root.classList.remove('is-busy');
-        run.hidden = true;
+        run.hidden = true; status.hidden = true;
         navs.result.hidden = false;
         setCopy(COPY.done);
         refresh();
@@ -3268,7 +3269,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     state.run++;
     state.resultUrl = url; state.file = null; makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; });
     result.src = url; result.hidden = false;
-    root.classList.remove('is-busy'); run.hidden = true; navs.result.hidden = false;
+    root.classList.remove('is-busy'); run.hidden = true; status.hidden = true; navs.result.hidden = false;
     setCopy(COPY.done); refresh();
     requestAnimationFrame(() => result.classList.add('is-in'));
     showWait();
