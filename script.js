@@ -2983,7 +2983,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         requestAnimationFrame(() => result.classList.add('is-in'));
         if (state.storyUrl) URL.revokeObjectURL(state.storyUrl);
         state.storyUrl = '';
-        state.file = null; makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; dayLimit.start(f); });   // ready before the tap: a share sheet must open from the tap itself
+        state.file = null; dayLimit.start(null); makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; dayLimit.start(f); });   // ready before the tap: a share sheet must open from the tap itself
         // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
   }
@@ -3138,32 +3138,49 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // A private window or cleared site data gets round it; the real limit belongs on the server with the image API.
   // ?reset clears it, for testing
   const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
-  const wait = $('[data-ugc-wait]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
+  const wait = $('[data-ugc-wait]'), note = $('[data-ugc-note]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
   forward.addEventListener('click', () => go('result'));
   const dayLimit = {
     read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
     left() { const d = this.read(); return d ? Math.max(0, d.at + DAY - Date.now()) : 0; },
     saved() { const d = this.read(); return d && d.img && this.left() > 0 ? d.img : ''; },
-    start(file) {
-      if (this.left() > 0) return;
-      const at = Date.now();
-      const keep = (img) => { try { localStorage.setItem(KEY, JSON.stringify({ at, img })); } catch { try { localStorage.setItem(KEY, JSON.stringify({ at, img: '' })); } catch {} } };
-      if (!file) { keep(''); showWait(); return; }
-      const r = new FileReader(); r.onload = () => { keep(r.result); showWait(); }; r.onerror = () => { keep(''); showWait(); }; r.readAsDataURL(file);
+    start(file) {   // called the moment the result shows: the limit starts at once, the picture is kept when its file is ready
+      const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } };
+      let d = this.read();
+      if (!d || this.left() <= 0) { d = { at: Date.now(), img: '' }; write(d); showWait(); }
+      if (!file || d.img) return;
+      const r = new FileReader();
+      r.onload = () => { if (!write({ at: d.at, img: r.result })) write({ at: d.at, img: '' }); };
+      r.readAsDataURL(file);
     },
   };
   if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(KEY); } catch {} }
   let waitTimer = 0;
+  const pad = (n) => String(n).padStart(2, '0');
   function showWait() {
-    const ms = dayLimit.left();
+    const ms = dayLimit.left(), on = ms > 0;
     clearTimeout(waitTimer);
-    wait.hidden = ms <= 0; again_.hidden = ms > 0; forward.hidden = ms <= 0; root.classList.toggle('is-waiting', ms > 0);
-    refresh();
-    if (ms <= 0) return;
-    const mins = Math.max(1, Math.floor(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
-    waitTime.textContent = h ? `${h} ժ ${m} ր հետո` : `${m} ր հետո`;   // 23 ժ 59 ր հետո
-    waitTimer = setTimeout(showWait, 30000);
+    if (wait.hidden === on) {   // the limit starts or ends: swap the actions, the second bubble with it
+      wait.hidden = !on; note.hidden = !on; again_.hidden = on; forward.hidden = !on; root.classList.toggle('is-waiting', on);
+      refresh(); fitWait();
+    }
+    if (!on) return;
+    const mins = Math.max(1, Math.floor(ms / 60000));
+    waitTime.textContent = `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;   // a countdown, 23:59
+    waitTimer = setTimeout(showWait, (ms % 60000) + 50 || 60000);   // ticks on each minute
   }
+  // The box as wide as the picture really drawn (object-fit: contain leaves room at its sides)
+  const frame = wait.parentElement;
+  function fitWait() {
+    if (wait.hidden || !result.naturalWidth) return;
+    const box = result.getBoundingClientRect(), f = frame.getBoundingClientRect();
+    const w = Math.min(box.width, box.height * result.naturalWidth / result.naturalHeight);
+    wait.style.setProperty('--wait-l', `${box.left - f.left + (box.width - w) / 2}px`);
+    wait.style.setProperty('--wait-w', `${w}px`);
+  }
+  result.addEventListener('load', () => requestAnimationFrame(fitWait));
+  window.addEventListener('resize', fitWait);
+
   function showSaved(url) {   // the day's picture, back without making a new one
     state.run++;
     state.resultUrl = url; state.file = null; makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; });

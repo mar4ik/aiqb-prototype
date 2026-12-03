@@ -1057,6 +1057,15 @@ body:has(.portrait) {
   flex: 1; min-width: 0;   /* the bubble takes all the row beside the eyes, so a line wraps to two at most (owner, 3 Dec 2026) */
   white-space: pre-line;   /* a title's own line break (\n in script.js · 17 COPY) is kept */
 }
+.ugc__bubbles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: --spacing(1.5); }   /* the bubbles beside the eyes, stacked */
+.ugc__bubbles [data-ugc-title] { flex: none; }
+.ugc__note {   /* the second bubble: the same Blue, reading text, its own tail toward the eyes (the title's hides) */
+  position: relative; align-self: flex-start; padding: --spacing(2) --spacing(3); border-radius: var(--radius-lg);
+  background: var(--color-primary); color: var(--color-white); @apply text-aqb-label; font-style: normal; font-weight: var(--font-weight-text);   /* Label (16px): a step under the title so a small phone does not scroll (owner, 3 Dec 2026) */
+}
+.ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
+.ugc__note::before { content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4); background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%); }
+.ugc.is-waiting[data-step="result"] [data-ugc-title]::before { display: none; }
 .ugc [data-ugc-title]::before {   /* the tail: from the bubble's left side, down and out toward the eyes */
   content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4);
   background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%);
@@ -1125,7 +1134,8 @@ body:has(.portrait) {
 /* The frame fills the screen's height on every step (owner, 3 Dec 2026): the page is the dynamic viewport (100dvh, the
    browser's bars accounted for), the frame takes all of it but 16px over and under it */
 .ugc.portrait { min-height: 100dvh; gap: 0; }
-.ugc .ugc__frame { margin-block: --spacing(4); }   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
+.ugc .ugc__frame { margin-block: --spacing(4); }
+@media (max-height: 640px) { .ugc .ugc__frame { min-height: --spacing(72); } }   /* a short phone (iPhone SE, 568px): the frame gives way so the page does not scroll */   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
 .ugc .ugc__terms { margin: 0 0 --spacing(4); }
 .ugc:not([data-step="time"]) .ugc__terms { display: none; }   /* no empty row for it on the other steps: the frame takes that room (owner, 3 Dec 2026) */
 .ugc__progress {   /* 4 segments: done White, now Blue, next dim, on a black pill so the Blue reads on the box's Blue rays and on photos */
@@ -1193,18 +1203,14 @@ body:has(.portrait) {
 }
 .ugc__nav { position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: --spacing(4); display: flex; align-items: center; justify-content: space-between; }
 .ugc__mid { display: flex; gap: --spacing(4); }
-.ugc__wait {   /* one picture a day: a Feed Yellow bubble over the arrows, its tail down at Download (two lines at every phone width) */
-  position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: calc(--spacing(4) + --spacing(14) + --spacing(3));
-  margin: 0; padding: --spacing(2) --spacing(3); border-radius: var(--radius-xl);
-  background: var(--color-feed-yellow); color: var(--color-black); @apply text-aqb-caption;
+.ugc__wait {   /* one picture a day: the countdown over the arrows, centred on the picture (script.js sets --wait-l / --wait-w from it) */
+  position: absolute; z-index: 4; left: var(--wait-l, --spacing(4)); width: var(--wait-w, calc(100% - --spacing(8)));
+  bottom: calc(--spacing(4) + --spacing(14) + --spacing(3));
+  display: flex; align-items: center; justify-content: center; gap: --spacing(2); margin: 0; color: var(--color-white);
 }
-.ugc__wait::after {   /* the tail: down from the bubble's foot to Download's centre (share 56 + gap 16 + half of 56 from the right) */
-  content: ""; position: absolute; right: calc(--spacing(25) - --spacing(2)); bottom: calc(--spacing(2.5) * -1 + 1px); width: --spacing(4); height: --spacing(2.5);
-  background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-.ugc__wait-time { display: block; font-weight: var(--font-weight-detail); white-space: nowrap; }   /* the time left on its own line */
+.ugc__wait-time { @apply text-aqb-subhead; font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; }   /* bold HH:MM (owner, 3 Dec 2026) */
 .ugc__wait[hidden], .ugc:not([data-step="result"]) .ugc__wait { display: none; }
-.ugc.is-waiting[data-step="result"] .ugc__result { bottom: calc(--spacing(22) + --spacing(14) + --spacing(2)); }   /* the picture steps up over the bubble */
+.ugc.is-waiting[data-step="result"] .ugc__result { bottom: calc(--spacing(22) + --spacing(10)); }   /* the picture steps up over the bubble */
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
   position: relative; flex: none; width: --spacing(14); height: --spacing(14);

@@ -13,7 +13,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-3" />
+  <link rel="stylesheet" href="styles.css?v=ugc-4" />
 </head>
 <body>
 
@@ -35,7 +35,10 @@
           <circle class="eyes__pupil" cx="72.94" cy="24.98" r="10.93" />
           <path class="eyes__tm" transform="matrix(0.81531 0 0 0.81531 -49.837 -52.879)" d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" />
         </svg>
-        <span data-ugc-title>Դիր քո նկարը, որ պատմության հերոսը դու լինես</span>
+        <span class="ugc__bubbles">   <!-- one bubble, or two stacked like a chat (the result while the day runs); the tail on the last -->
+          <span data-ugc-title>Դիր քո նկարը, որ պատմության հերոսը դու լինես</span>
+          <span class="ugc__note" data-ugc-note hidden>Վաղը նորից արի՛, նոր պատմություն կնկարենք</span>
+        </span>
       </h1>
       <p class="portrait__sub" data-ugc-sub hidden></p>
     </header>
@@ -180,9 +183,9 @@
           <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-share aria-label="Կիսվել"><i class="ic ic--lg ic--share" aria-hidden="true"></i></button>
         </div>
       </div>
-      <!-- One picture a day (owner, 3 Dec 2026): while the day runs, a Feed Yellow bubble over the arrows, its tail
-             down at Download, with the time left; start again hides (script.js · ugcStory, dayLimit) -->
-      <p class="ugc__wait" role="status" data-ugc-wait hidden>Վաղը նորից արի՛, նոր պատմություն կնկարենք <b class="ugc__wait-time" data-ugc-wait-time></b></p>
+      <!-- One picture a day (owner, 3 Dec 2026): while the day runs, a second bubble under the title says come back tomorrow,
+           and over the arrows a countdown (HH:MM) as wide as the picture; start again hides (script.js · ugcStory, dayLimit) -->
+      <p class="ugc__wait" data-ugc-wait hidden><i class="ic ic--lg ic--clock" aria-hidden="true"></i><span class="ugc__wait-time" data-ugc-wait-time></span></p>
     </div>
 
     <!-- Under the frame, over the tab: shown on step 2 (where «Ստեղծել» is); its room is kept on every step, so the frame's
@@ -229,6 +232,6 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-3"></script>
+  <script src="script.js?v=ugc-4"></script>
 </body>
 </html>
