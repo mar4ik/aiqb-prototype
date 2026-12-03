@@ -1,6 +1,6 @@
 # UGC step 3: AI suggestions for a typed profession
 
-Hand-off for developers (the whole flow, analytics included: `docs/ugc-handoff.md`). Status (3 Dec 2026): the prompt, the endpoint and the page are built and work without a key (they return the generic three). To go live, add the key, check the model ID and run the prompt test below.
+Hand-off for developers (the whole flow, analytics included: `docs/ugc-handoff.md`). Status (3 Dec 2026): the prompt, the endpoint and the page are built and work without a key (they return the generic three). To go live, add `OPENAI_API_KEY` (or `GEMINI_API_KEY`), check the model ID and run the prompt test below.
 
 ## What it does
 
@@ -37,17 +37,17 @@ The page never sends the prompt; it only sends the words the visitor typed. GET 
 
 ## The model
 
-- Provider: Google Gemini, with the same key as the portrait (`api/stylize.js`).
+- Provider: OpenAI when `OPENAI_API_KEY` is set (Chat Completions with Structured Outputs, `JSON_SCHEMA`), otherwise Google Gemini with the same key as the portrait (`api/stylize.js`). `SUGGEST_PROVIDER=gemini` picks Gemini when both keys are set.
 - Env vars, set in Vercel → Settings → Environment Variables (never in git):
-  - `GEMINI_API_KEY`: required for real answers.
-  - `GEMINI_TEXT_MODEL`: optional. The default is `gemini-3.8-flash`. **Check the current Flash ID in AI Studio before launch**, because model names change. Any fast, cheap text model works.
+  - `OPENAI_API_KEY` or `GEMINI_API_KEY`: one is required for real answers.
+  - `OPENAI_TEXT_MODEL`: optional. The default is `gpt-6-luna`. `GEMINI_TEXT_MODEL`: optional. The default is `gemini-3.8-flash`. **Check the current IDs before launch**, because model names change. Any fast, cheap text model works.
 - Call settings:
   - `systemInstruction` = `SYSTEM`;
   - structured output with `responseMimeType: application/json` and `responseSchema: SCHEMA`;
   - `temperature 0.4` and `maxOutputTokens 400`;
   - an 8 s server timeout.
 - Output: `{ "valid": boolean, "items": [3 strings] }`. `cleanItems()` then checks the answer. It must be valid and hold three distinct items of 6 to 60 characters each, in Armenian script, with trailing punctuation stripped. If any check fails, the server returns the fallback.
-- Switching providers (Claude, OpenAI…): only `gemini()` in `api/suggest-pains.js` changes. The prompt, the schema and the checks stay the same.
+- Switching providers: only `openai()` / `gemini()` in `api/suggest-pains.js` change. The prompt, the schema and the checks stay the same.
 
 ## Safety
 

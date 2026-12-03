@@ -62,6 +62,9 @@
     "api/stylize.js": {
       "maxDuration": 60,
       "includeFiles": "assets/style-portrait/**"
+    },
+    "api/generate-comic.js": {
+      "maxDuration": 120
     }
   }
 }

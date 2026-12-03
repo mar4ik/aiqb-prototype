@@ -3076,9 +3076,39 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
     return URL.createObjectURL(blob);
   }
-  // TODO: the real call once the image API is chosen (model-agnostic: photo, who, style id → image URL, status, error,
-  // cost). Until then a simulated answer, 2–5 s
-  function request() { return new Promise((resolve) => setTimeout(() => resolve(SAMPLE), 2000 + Math.random() * 3000)); }
+  // The comic from the server (api/generate-comic.js: OpenAI, or Gemini, prompt in lib/comic-prompt.mjs). The photo goes
+  // as a JPEG of 1280px at most. No key on the server (mock), no server (a static preview), an error or no answer in
+  // 2 minutes: the sample comic, and the reason in the console
+  const MOCK = new URLSearchParams(location.search).get('mock') === '1';
+  function jpegOf(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => resolve(b || file), 'image/jpeg', 0.88);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+  async function request({ photo: file, who, time, style }) {
+    try {
+      if (!file) throw new Error('no photo');
+      const body = new FormData();
+      body.append('photo', await jpegOf(file), 'photo.jpg');
+      body.append('who', who || ''); body.append('time', time || ''); body.append('style', style || '');
+      const res = await fetch(`/api/generate-comic${MOCK ? '?mock=1' : ''}`, { method: 'POST', body, signal: AbortSignal.timeout(120_000) });
+      const data = await res.json().catch(() => ({}));
+      if (data.image) return data.image;
+      console.warn('generate-comic: sample shown', res.status, data.error || data.source || '');
+    } catch (err) {
+      console.warn('generate-comic: sample shown', err.message);
+    }
+    return SAMPLE;
+  }
 
   // The picture as a file, made once per result (state.file), so Download and Share can hand it over straight from the tap
   async function makeFile(url) {
@@ -3166,14 +3196,17 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // shows a second bubble with a countdown, «start again» hides, and coming back within 24 hours opens it again.
   // A private window or cleared site data gets round it; the real limit belongs on the server with the image API.
   // ?reset clears it, for testing
+  // DAILY_LIMIT_ENABLED: false while testing (owner, 3 Dec 2026): no limit, no countdown, nothing kept; true turns it all back on
+  const DAILY_LIMIT_ENABLED = false;
   const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
   const note = $('[data-ugc-note]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
   forward.addEventListener('click', () => go('result'));
   const dayLimit = {
-    read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+    read() { if (!DAILY_LIMIT_ENABLED) return null; try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
     left() { const d = this.read(); return d ? Math.max(0, d.at + DAY - Date.now()) : 0; },
     saved() { const d = this.read(); return d && d.img && this.left() > 0 ? d.img : ''; },
     start(file) {   // called the moment the result shows: the limit starts at once with the answers; the picture is kept when its file is ready
+      if (!DAILY_LIMIT_ENABLED) return;
       const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } };
       let d = this.read();
       if (!d || this.left() <= 0) {
