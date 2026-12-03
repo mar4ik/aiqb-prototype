@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>iPhone Duo — AI քեզ բան</title>
+  <meta name="description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
+  <meta name="robots" content="noindex" />   <!-- the contest's start page, a draft (Dec 2026) -->
+  <meta property="og:title" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
+  <style>
+    /* Brand fonts (BRAND.md → Typography): headline ExtraBold Italic, buttons SemiBold */
+    @font-face { font-family: "Adelle Sans ARM"; font-weight: 600; font-style: normal; font-display: swap;
+      src: url("fonts/AdelleSans_ARM-SemiBold.ttf") format("truetype"); }
+    @font-face { font-family: "Adelle Sans ARM"; font-weight: 800; font-style: italic; font-display: swap;
+      src: url("fonts/AdelleSans_ARM-ExtraboldItalic.ttf") format("truetype"); }
+
+    :root {
+      --blue: #1E66EE; --black: #000; --white: #fff; --yellow: #FFCA53;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { background: var(--black); color: var(--white); }
+    body { font-family: "Adelle Sans ARM", system-ui, sans-serif; min-height: 100svh; display: grid; place-items: center; }
+
+    /* =========================================================
+       iPHONE DUO · the start page of the share-and-win contest, one 9:16 frame (as a story): the brand's eyes™ on top
+       (blink, glance, follow the pointer), the line, the prize photo filling the frame, the one action at the bottom.
+       Everything is sized in the frame's own width (cqw), so it looks the same on any screen
+       ========================================================= */
+    .duo {
+      position: relative; container-type: inline-size;
+      --w: min(100vw, 100svh * 9 / 16);   /* the frame's width (cqw can't size the frame's own padding) */
+      width: var(--w); aspect-ratio: 9 / 16; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: calc(var(--w) * .07) calc(var(--w) * .05) calc(var(--w) * .09);
+    }
+    .duo__photo {   /* the prize: the attached iPhone Duo image, 941 × 1672 (9:16); its top third is empty Black for the words */
+      position: absolute !important; top: 13%; left: 0; width: 100%; height: 100%; object-fit: cover;   /* lowered by 13% of the frame (owner, 3 Dec 2026): room for the words; the reflection runs off the bottom */
+      z-index: 0 !important; pointer-events: none;
+    }
+    .duo > * { position: relative; z-index: 1; }
+
+    /* The eye logo with its ™, white on Black, as on the other pages (tailwind.css · .eyes) */
+    .duo__eyes { width: 28cqw; margin-bottom: 8cqw; }
+    .eyes { display: block; width: 100%; height: auto; aspect-ratio: 112.6 / 50; overflow: visible; transition: scale .08s ease; }
+    .eyes__white, .eyes__tm { fill: var(--white); }
+    .eyes__pupil { fill: var(--black); translate: calc(var(--look-x, 0) * 1px) calc(var(--look-y, 0) * 1px); transition: translate .35s cubic-bezier(.34, 1.56, .64, 1); }
+    .eyes[data-look="left"]     { --look-x: -9;   --look-y: 0; }
+    .eyes[data-look="right"]    { --look-x: 9;    --look-y: 0; }
+    .eyes[data-look="up-left"]  { --look-x: -6.4; --look-y: -7.45; }
+    .eyes[data-look="up-right"] { --look-x: 6.4;  --look-y: -7.45; }
+    .eyes[data-look="down"]     { --look-x: 0;    --look-y: 10.54; }
+    .eyes[data-look="you"] .eyes__pupil:nth-of-type(1) { --look-x: 3.78;  --look-y: 0; }
+    .eyes[data-look="you"] .eyes__pupil:nth-of-type(2) { --look-x: -3.78; --look-y: 0; }
+    .eyes.is-blink { scale: 1 .1; }   /* a blink: the eyes close to a line through their middle */
+
+    /* The line: white ExtraBold Italic, the prize on one tilted Feed Yellow band in Black (as the /28-day marker) */
+    .duo__title {
+      font-weight: 800; font-style: italic; line-height: 1.18; letter-spacing: -0.024em;
+      font-size: 8.4cqw; text-wrap: balance;
+    }
+    .duo__title > span { display: block; }
+    .duo__mark {
+      display: inline-block !important; margin-top: .6em; padding: .1em .35em .14em; line-height: 1.02;
+      background: var(--yellow); color: var(--black); rotate: -2.5deg;
+    }
+
+    .duo__cta {   /* the one action: Blue, SemiBold, to the story maker (ugc.html) */
+      display: inline-flex; align-items: center; justify-content: center; min-height: 14cqw; padding: 0 10cqw; margin-top: auto;
+      background: var(--blue); color: var(--white); border-radius: 999px; font-weight: 600; font-size: 4.8cqw; text-decoration: none;
+      transition: translate .2s ease;
+    }
+    .duo__cta:hover { translate: 0 -2px; }
+    .duo__cta:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+    /* The entrance: the eyes pop up, the line and the band follow */
+    @media (prefers-reduced-motion: no-preference) {
+      .duo__eyes  { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+      .duo__title > span:first-child { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .15s both; }
+      .duo__mark  { animation: mark .6s cubic-bezier(.34, 1.56, .64, 1) .35s both; }
+      .duo__cta   { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .55s both; }
+      .duo__photo { animation: fade 1.2s ease .2s both; translate: none; }
+    }
+    @keyframes rise { from { opacity: 0; translate: 0 24px; } }
+    @keyframes mark { from { opacity: 0; scale: .6; rotate: 4deg; } }
+    @keyframes fade { from { opacity: 0; scale: 1.04; } }
+  </style>
+</head>
+<body>
+  <main class="duo">
+    <div class="duo__eyes">
+      <svg class="eyes eyes--tm" viewBox="0 0 112.6 50" data-look="you" role="img" aria-label="AI քեզ բան">
+        <ellipse class="eyes__white" cx="23.05" cy="24.98" rx="23.05" ry="24.98" />
+        <ellipse class="eyes__white" cx="72.94" cy="24.98" rx="23.05" ry="24.98" />
+        <circle class="eyes__pupil" cx="23.05" cy="24.98" r="10.93" />
+        <circle class="eyes__pupil" cx="72.94" cy="24.98" r="10.93" />
+        <path class="eyes__tm" transform="matrix(0.81531 0 0 0.81531 -49.837 -52.879)" d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" />
+      </svg>
+    </div>
+
+    <h1 class="duo__title">
+      <span>AI-ի մասին ընկերներիդ պատմի՛ր,</span>
+      <span class="duo__mark">iPhone Duo շահի՛ր</span>
+    </h1>
+
+    <a class="duo__cta" href="ugc.html?from=duo">Մասնակցի՛ր</a>
+
+    <img class="duo__photo" src="assets/iphone-duo/iphone-duo.webp" width="941" height="1672" alt="iPhone Duo" />
+  </main>
+
+  <script>
+    /* The eyes: blink now and then, glance about (mostly at you), follow the pointer on a mouse (as script.js · peekEyes) */
+    (function eyes() {
+      const eyes = document.querySelector('.duo__eyes .eyes');
+      if (!eyes || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const TRAVEL = { x: 9, y: 10.54 };
+      const LOOKS = ['left', 'right', 'up-left', 'up-right', 'down', 'you', 'you'];
+      let following = false;
+      (function blink() {
+        setTimeout(() => {
+          eyes.classList.add('is-blink'); setTimeout(() => eyes.classList.remove('is-blink'), 140);
+          if (Math.random() < .25) setTimeout(() => { eyes.classList.add('is-blink'); setTimeout(() => eyes.classList.remove('is-blink'), 140); }, 280);   // sometimes a double blink
+          blink();
+        }, 1400 + Math.random() * 2400);
+      })();
+      (function glance() {
+        setTimeout(() => { if (!following) eyes.dataset.look = LOOKS[Math.floor(Math.random() * LOOKS.length)]; glance(); }, 1200 + Math.random() * 2000);
+      })();
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      let px = 0, py = 0, raf = 0, idle = 0;
+      const follow = () => {
+        raf = 0;
+        const b = eyes.getBoundingClientRect();
+        const dx = px - (b.left + b.width / 2), dy = py - (b.top + b.height / 2);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) / d;
+        eyes.style.setProperty('--look-x', (dx * k * TRAVEL.x).toFixed(2));
+        eyes.style.setProperty('--look-y', (dy * k * TRAVEL.y).toFixed(2));
+      };
+      addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        following = true; delete eyes.dataset.look;
+        px = e.clientX; py = e.clientY; raf ||= requestAnimationFrame(follow);
+        clearTimeout(idle);
+        idle = setTimeout(() => { following = false; eyes.style.removeProperty('--look-x'); eyes.style.removeProperty('--look-y'); eyes.dataset.look = 'you'; }, 2500);
+      });
+    })();
+  </script>
+</body>
+</html>

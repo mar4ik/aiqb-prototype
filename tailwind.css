@@ -975,7 +975,7 @@ html:has(.promo-hero), body:has(.promo-hero) { overscroll-behavior-x: none; }   
 .fall.is-live .fall__ball { position: absolute; left: 0; top: 0; visibility: visible; will-change: transform; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }   /* a finger on a disc drags it; on the card it still swipes the row */
 .fall__ball.is-held { cursor: grabbing; }
 .fall.is-still .fall__ball { visibility: visible; }
-/* The logo card: the «Այ քեզ բան» slide's Blue bubble and eye logo (28-day.html, slide 3), reading «AI քեզ բան», on
+/* The logo card: the «AI քեզ բան» slide's Blue bubble and eye logo (28-day.html, slide 3), reading «AI քեզ բան», on
    Black. The card is a size container, so the logo fits inside the row's height and never sets it; the poster keeps the
    slide's 1080 grid (.poster28, --u), cropped to the logo (72–1007 × 474–1390) */
 .can28__brand { display: grid; place-items: center; background: var(--color-black); container-type: size; }
@@ -1096,6 +1096,14 @@ body:has(.portrait) {
 .contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
 .contest__num { font-weight: var(--font-weight-headline); font-style: italic; }
 .contest__meta { @apply text-aqb-caption; }
+/* Joining the contest: the visitor's Instagram (ugc.html, script.js · 17) */
+.contest__join { display: grid; gap: --spacing(2); padding-block: --spacing(4); }   /* the steps' last rule is its top line */
+.contest__join-label { font-weight: 600; @apply text-aqb-body-s; }
+.contest__join-row { display: flex; gap: --spacing(2); }
+.contest__join-input { flex: 1 1 0; min-width: 0; min-height: --spacing(12); padding-inline: --spacing(4); border: 2px solid var(--color-black); border-radius: var(--radius-full); background: var(--color-white); color: var(--color-black); font-size: 16px; }   /* 16px: iOS doesn't zoom in */
+.contest__join-input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.contest__join-note { @apply text-aqb-body-s; }
+.contest__join.is-done .contest__join-row { display: none; }
 
 /* ============================================================
    UGC STORY PAGE (ugc.html, /ugc)
@@ -1176,6 +1184,10 @@ body:has(.portrait) {
 .ugc-story { display: none; }
 .ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; }
 .ugc[data-step="photo"] .mystery-box__gift { display: none; }   /* the story draws its own box */
+/* From the iPhone Duo start page (iphone-duo.html → ugc.html?from=duo, script.js · 17): the prize was just shown, so step 1 is
+   the plain shaking gift, no story */
+.ugc[data-from="duo"][data-step="photo"] .ugc-story { display: none; }
+.ugc[data-from="duo"][data-step="photo"] .mystery-box__gift { display: block; }
 .ugc-story__box { position: absolute; left: 50%; top: 62%; width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% -50%; transform-origin: 50% 90%; }
 .ugc-story__line {
   position: absolute; left: 50%; top: 14%; width: max-content; max-width: 92%;
@@ -1266,7 +1278,7 @@ body:has(.portrait) {
   background: var(--color-feed-yellow); color: var(--color-black);   /* the brand's Feed Yellow, black text (BRAND.md → Text on colour) */
   clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 95%);
 }
-.carousel__slide.poster28 > .eyes.poster28__eyes { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }   /* slide 3 «Այ քեզ բան»: the eye logo with its ™ under the bubble's tail tip, just outside it (BRAND.md → Eyes); it blinks and glances (script.js · peekEyes) */
+.carousel__slide.poster28 > .eyes.poster28__eyes { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }   /* slide 3 «AI քեզ բան»: the eye logo with its ™ under the bubble's tail tip, just outside it (BRAND.md → Eyes); it blinks and glances (script.js · peekEyes) */
 /* lint-brand: on */
 
 /* Carousel (atom) — 9:16 slides in an 8px Feed Yellow frame, one at a time, never cropped; ‹ dots › in one Black pill

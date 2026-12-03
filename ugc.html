@@ -183,9 +183,19 @@
       </div>
       <ol class="contest__steps">
         <li><span class="contest__num">1</span>Տեղադրիր Instagram-ում կամ TikTok-ում</li>
-        <li><span class="contest__num">2</span>Նշիր #ԱյՔեզԲան-ը</li>
+        <li><span class="contest__num">2</span>Նշիր #AIՔեզԲան-ը</li>
         <li><span class="contest__num">3</span>Կանչիր ընկերներիդ լայքելու</li>
       </ol>
+      <!-- Joining: the visitor's Instagram, so the winner can be found (script.js · 17). TODO: nowhere to save it yet, so it only
+           says thanks; send it to a sheet or the CRM once one is chosen -->
+      <form class="contest__join" data-contest-join novalidate>
+        <label class="contest__join-label" for="contest-ig">Քո Instagram-ը, որ գտնենք քեզ, եթե հաղթես</label>
+        <div class="contest__join-row">
+          <input class="contest__join-input" id="contest-ig" name="instagram" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@username" />
+          <button type="submit" class="btn btn--primary btn--base">Մասնակցել</button>
+        </div>
+        <p class="contest__join-note" role="status" data-contest-note hidden></p>
+      </form>
       <p class="contest__meta">Ավարտ՝ [ԱՄՍԱԹԻՎ] · <a class="text-link" href="#">Պայմաններ</a></p>   <!-- TODO: the end date and the terms link -->
     </div>
   </dialog>
