@@ -7,19 +7,26 @@
   <script>(function () { var q = new URLSearchParams(location.search); if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } if (!q.has('from')) location.replace('iphone-duo.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Քո պատմությունը — AI քեզ բան</title>
-  <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ը կնկարի կոմիքս՝ ինչպես AI-ը կհեշտացնի քո օրը։" />
+  <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի կոմիքս՝ ինչպես AI-ն կհեշտացնի քո օրը։" />
   <meta name="robots" content="noindex" />   <!-- a test page for now (Dec 2026) -->
   <meta property="og:title" content="Քո պատմությունը — AI քեզ բան" />
-  <meta property="og:description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ը կնկարի կոմիքս՝ ինչպես AI-ը կհեշտացնի քո օրը։" />
+  <meta property="og:description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի կոմիքս՝ ինչպես AI-ն կհեշտացնի քո օրը։" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
+  <meta property="og:url" content="https://aiqb-prototype.vercel.app/ugc" />
+  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/iphone-duo.jpg" />   <!-- the link preview: the eye logo, the line and the phone on Black, 1200 × 630 -->
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI քեզ բան · Շահի՛ր iPhone Duo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/iphone-duo.jpg" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-10" />
+  <link rel="stylesheet" href="styles.css?v=ugc-11" />
 </head>
 <body>
 
   <!-- =========================================================
-       UGC STORY · «Ա՜յ քեզ բան»: the visitor's photo, who they are and a style become a 4-panel comic of them discovering
+       UGC STORY · «AI քեզ բան»: the visitor's photo, who they are and a style become a 4-panel comic of them discovering
        AI, to share for the likes contest. Four steps in one page (data-step: photo · about · style · result), switched by
        script.js · 17, so the photo survives between them. The skeleton never moves: the head, the frame (the step bar at
        its top, back always bottom left, forward always bottom right), the contest tab. tailwind.css · .ugc
@@ -105,7 +112,7 @@
 
       <!-- 2 · Who you are: the headline asks (owner, 3 Dec 2026: no other words), the chips answer; «+ Այլ» opens a box to write it -->
       <div class="ugc__panel" data-ugc-panel="about" hidden>
-        <div class="chips" role="radiogroup" aria-label="Ինչով ես զբաղվում">
+        <div class="chips" role="radiogroup" aria-label="Ինչո՞վ ես զբաղվում">
           <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Ուսուցիչ" />Ուսուցիչ</label>
           <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Մարքեթոլոգ" />Մարքեթոլոգ</label>
           <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Հաշվապահ" />Հաշվապահ</label>
@@ -230,6 +237,6 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-10"></script>
+  <script src="script.js?v=ugc-11"></script>
 </body>
 </html>
