@@ -3000,7 +3000,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     result.hidden = true; result.classList.remove('is-in');
     refresh();
     request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
-      .then((url) => watermark(url).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
+      .then((url) => watermark(url, url !== SAMPLE).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
@@ -3024,7 +3024,34 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // never cropped, and under it a Black band: the white wordmark left, #AIՔեզԲան right (drawn in code: the image model
   // spoils a logo it draws). A comic too tall for the band to keep its least height is narrowed, centred on Black
   const LOGO = 'assets/logos/aiqezban-wordmark-white.svg';   // 1100 × 201
-  async function watermark(src) {
+  // The dialogue (owner, 3 Dec 2026): the model misspells Armenian, so it leaves the top third of panels 2 and 4 plain
+  // (lib/comic-prompt.mjs) and the bubbles and their exact words are drawn here, in the brand's type, on the 2 × 2 grid
+  const BUBBLES = [
+    { panel: 2, lines: ['AI Քեզ Բան!!!', 'Էս հլը ձեռքո՞վ ես անում'] },
+    { panel: 4, lines: ['AI Քեզ Բա՜ն,', 'խի սենց կարելի՞ էր'] },
+  ];
+  function drawBubbles(g, x0, y0, w, h) {
+    const pw = w / 2, ph = h / 2;
+    const font = (px) => `italic 800 ${Math.round(px)}px "Adelle Sans ARM", sans-serif`;
+    const fit = (text, px, max) => { g.font = font(px); while (g.measureText(text).width > max && px > 8) { px *= 0.95; g.font = font(px); } return px; };
+    BUBBLES.forEach(({ panel, lines }) => {
+      const px = x0 + pw, py = y0 + (panel === 4 ? ph : 0);
+      const bw = pw * 0.86, bx = px + (pw - bw) / 2, by = py + ph * 0.045, pad = pw * 0.06;
+      const s1 = fit(lines[0], pw * 0.12, bw - 2 * pad), s2 = fit(lines[1], pw * 0.08, bw - 2 * pad);
+      const bh = pad * 1.3 + s1 * 1.05 + s2 * 1.25, r = Math.min(bh * 0.4, pw * 0.1);
+      const tx = bx + bw * 0.42, tail = ph * 0.075;
+      g.beginPath();   // the cream bubble with a black outline and a tail pointing down at the speaker
+      g.moveTo(bx + r, by); g.arcTo(bx + bw, by, bx + bw, by + bh, r); g.arcTo(bx + bw, by + bh, bx, by + bh, r);
+      g.lineTo(tx + bw * 0.1, by + bh); g.lineTo(tx - bw * 0.06, by + bh + tail); g.lineTo(tx - bw * 0.04, by + bh);
+      g.arcTo(bx, by + bh, bx, by, r); g.arcTo(bx, by, bx + bw, by, r); g.closePath();
+      g.fillStyle = '#fff4dc'; g.fill();
+      g.lineJoin = 'round'; g.lineWidth = Math.max(3, pw * 0.012); g.strokeStyle = '#000'; g.stroke();
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.font = font(s1); g.fillText(lines[0], bx + bw / 2, by + pad * 0.65);
+      g.font = font(s2); g.fillText(lines[1], bx + bw / 2, by + pad * 0.65 + s1 * 1.1);
+    });
+  }
+  async function watermark(src, bubbles = false) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const [img, logo] = await Promise.all([load(src), load(LOGO)]);
     await document.fonts.load('italic 800 40px "Adelle Sans ARM"').catch(() => {});
@@ -3036,6 +3063,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, ih);
     g.drawImage(img, Math.round((W - iw) / 2), 0, iw, ih);
+    if (bubbles) drawBubbles(g, Math.round((W - iw) / 2), 0, iw, ih);
     g.fillStyle = '#000'; g.fillRect(0, y, W, bh);   // Black, not Blue: the white marks read stronger on it (owner, 3 Dec 2026)
     const lh = Math.min(64, Math.round(bh * 0.4)), lw = Math.round(lh * 1100 / 201);
     g.drawImage(logo, m, y + (bh - lh) / 2, lw, lh);
