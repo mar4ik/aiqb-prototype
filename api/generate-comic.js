@@ -29,12 +29,14 @@ function provider() {
   return '';
 }
 
-async function openai(photo, prompt) {
+// 4:5 like the file the page makes (1024 × 1280); a model that refuses a custom size gets 2:3 (1024 × 1536), the nearest standard one
+const SIZES = ['1024x1280', '1024x1536'];
+async function openai(photo, prompt, size = SIZES[0]) {
   const form = new FormData();
   form.append('model', OPENAI_MODEL);
   form.append('image[]', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
   form.append('prompt', prompt);
-  form.append('size', '1024x1024');
+  form.append('size', size);
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');
   form.append('output_format', 'jpeg');
   form.append('n', '1');
@@ -44,7 +46,11 @@ async function openai(photo, prompt) {
     body: form,
     signal: AbortSignal.timeout(TIMEOUT),
   });
-  if (!res.ok) throw new Error(`openai ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    const why = (await res.text()).slice(0, 300);
+    if (res.status === 400 && size === SIZES[0] && /size/i.test(why)) return openai(photo, prompt, SIZES[1]);
+    throw new Error(`openai ${res.status}: ${why}`);
+  }
   const data = await res.json();
   const b64 = data.data?.[0]?.b64_json;
   if (!b64) throw new Error('openai: no image');
@@ -57,7 +63,7 @@ async function gemini(photo, prompt) {
     headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: photo.toString('base64') } }] }],
-      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1', imageSize: '1K' } },
+      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:5', imageSize: '1K' } },
     }),
     signal: AbortSignal.timeout(TIMEOUT),
   });

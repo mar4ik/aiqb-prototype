@@ -85,10 +85,10 @@ const track = (event, props = {}) => (window.dataLayer = window.dataLayer || [])
 | File | What it holds |
 |---|---|
 | `api/generate-comic.js` | `POST /api/generate-comic`, multipart `photo`, `who`, `time`, `style` → `{ image: data URL, source }` |
-| `lib/comic-prompt.mjs` | The prompt: the square 4-panel comic with two «AI քեզ բան» bubbles, the profession and the time answer as inputs |
+| `lib/comic-prompt.mjs` | The prompt: «Meet Your Future Self», the owner's 4-panel prompt, with the profession and the time answer as inputs |
 | `script.js` · section 17 · `request()` | Shrinks the photo to a 1280px JPEG, posts it, and shows the sample comic if anything fails (the reason goes to the console) |
 
-- Provider: OpenAI first (Image API, `POST /v1/images/edits`, the photo as the reference image, a 1024×1024 JPEG). Gemini is the alternative.
+- Provider: OpenAI first (Image API, `POST /v1/images/edits`, the photo as the reference image, a 4:5 JPEG of 1024×1280; if the model refuses that size, 1024×1536). Gemini is the alternative.
 - Env vars (Vercel → Settings → Environment Variables; never in git):
   - `OPENAI_API_KEY`: makes the comic and the step-3 suggestions.
   - `OPENAI_IMAGE_MODEL`: optional, default `gpt-image-2.6-sunburst`. `OPENAI_TEXT_MODEL`: optional, default `gpt-6-luna`. **Check both IDs at developers.openai.com/api/docs/models**, because names change.
@@ -96,6 +96,6 @@ const track = (event, props = {}) => (window.dataLayer = window.dataLayer || [])
   - `GEMINI_API_KEY` (+ optional `GEMINI_IMAGE_MODEL`): used when there is no OpenAI key, or with `COMIC_PROVIDER=gemini` (`SUGGEST_PROVIDER=gemini` for the suggestions).
 - No key, or `?mock=1` on `ugc.html`: the server answers `{ mock: true }` after 2.5 s and the page shows `assets/ugc/comic.jpg`.
 - `vercel.json` gives the function 120 s. A comic takes about 20 to 60 s at medium quality.
-- The comic (owner, 3 Dec 2026): the square 2 × 2 retro pop-art comic, with the master prompt's two speech bubbles in panels 1 and 4: «AI քեզ բան» + «Էսքան ժամանակ է խլում։» / «Սենց արագ էլ լինո՞ւմ էր։». Panels 2 and 3 have no text. The logo is never drawn by the model: the page adds the logo and #AIՔեզԲան band under it (`watermark()`). If Armenian lettering comes out misspelled, try `OPENAI_IMAGE_QUALITY=high`.
+- The comic (owner, 3 Dec 2026): «Retro Pop Art Comic — Meet Your Future Self», a square 2 × 2 comic where the visitor's future self, who already uses AI, shows them how. Bubbles in panel 2 («AI Քեզ Բան!!! / Էս հլը ձեռքո՞վ ես անում») and panel 4 («AI Քեզ Բա՜ն, / խի սենց կարելի՞ էր»). The logo is never drawn by the model: the page adds the logo and #AIՔեզԲան band under it (`watermark()`). If Armenian lettering comes out misspelled, try `OPENAI_IMAGE_QUALITY=high`.
 - The logs record the error only, never the photo or the answers.
 - Before launch: a server-side limit (section 2), a rate limit on `/api/generate-comic` (Vercel Firewall), and a monthly budget cap on the OpenAI key.

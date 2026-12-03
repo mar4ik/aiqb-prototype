@@ -2809,6 +2809,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
     time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
     busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
+    // While it's made (up to a minute with the real model): the bubble moves on, so the wait reads as progress (owner, 3 Dec 2026)
+    busyMore: [[8, 'Նկարը պատրաստվում է, մոտ մեկ րոպե կտևի…'], [20, 'Քեզ դարձնում ենք կոմիքսի հերոս…'], [35, 'Մի քիչ էլ, համարյա պատրաստ է…'], [55, 'Վերջին շտրիխներն ենք անում…']],
     done: { title: 'AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
   const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
@@ -2991,6 +2993,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const run_ = ++state.run;
     root.classList.add('is-busy');
     setCopy(COPY.busy);
+    COPY.busyMore.forEach(([sec, text]) => setTimeout(() => { if (run_ === state.run && state.step === 'result' && root.classList.contains('is-busy')) title.textContent = text; }, sec * 1000));
     navs.result.hidden = true;   // nothing to cancel with while it's made (owner's call, Dec 2026)
     run.hidden = false;
     result.hidden = true; result.classList.remove('is-in');
