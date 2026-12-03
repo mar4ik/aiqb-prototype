@@ -2820,7 +2820,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: STYLE, resultUrl: '', run: 0 };
+  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
+  if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
@@ -2916,7 +2917,45 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         setCopy(COPY.done);
         refresh();
         requestAnimationFrame(() => result.classList.add('is-in'));
+        if (state.storyUrl) URL.revokeObjectURL(state.storyUrl);
+        state.storyUrl = '';
+        storyImage(url).then((u) => { if (run_ === state.run) state.storyUrl = u; }).catch(() => {});
       });
+  }
+  // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the comic, then
+  // #AIՔեզԲան on a tilted Feed Yellow band and the site, so a story carries the brand and the contest's tag
+  const TM = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
+  async function storyImage(src) {
+    const W = 1080, H = 1920, PAD = 60;
+    const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = src; });
+    await Promise.all([document.fonts.load('italic 800 88px "Adelle Sans ARM"'), document.fonts.load('600 40px "Adelle Sans ARM"')]).catch(() => {});
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const pw = W - 2 * PAD, ph = Math.min(pw * img.height / img.width, H * 0.6);
+    const top = Math.round((H - (150 + 80 + ph + 90 + 130)) / 2);   // eyes · gap · picture · gap · band, centred
+    // The eyes with the ™ (the drawing is 112.6 × 50)
+    const ew = 340, s = ew / 112.6;
+    g.save(); g.translate((W - ew) / 2, top); g.scale(s, s);
+    g.fillStyle = '#fff';
+    g.beginPath(); g.ellipse(23.05, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.ellipse(72.94, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#000';
+    g.beginPath(); g.arc(26.83, 24.98, 10.93, 0, Math.PI * 2); g.arc(69.16, 24.98, 10.93, 0, Math.PI * 2); g.fill();   // looking at you
+    g.fillStyle = '#fff'; g.transform(0.81531, 0, 0, 0.81531, -49.837, -52.879); g.fill(new Path2D(TM));
+    g.restore();
+    const py = top + 150 + 80;
+    g.drawImage(img, PAD, py, pw, ph);
+    const tag = '#AIՔեզԲան';
+    g.font = 'italic 800 88px "Adelle Sans ARM", sans-serif';
+    const tw = g.measureText(tag).width;
+    g.save(); g.translate(W / 2, py + ph + 90 + 65); g.rotate(-2.5 * Math.PI / 180);
+    g.fillStyle = '#FFCA53'; g.fillRect(-tw / 2 - 40, -65, tw + 80, 130);
+    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tag, 0, 4);
+    g.restore();
+    g.font = '600 40px "Adelle Sans ARM", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText('aiqezban.ai', W / 2, H - 80);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
+    return URL.createObjectURL(blob);
   }
   // TODO: the real call once the image API is chosen (model-agnostic: photo, who, style id → image URL, status, error,
   // cost). Until then a simulated answer, 2–5 s
@@ -2924,16 +2963,16 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   async function shareImage() {
     try {
-      const blob = await (await fetch(state.resultUrl)).blob();
+      const blob = await (await fetch(state.storyUrl || state.resultUrl)).blob();
       const file = new File([blob], 'aiqezban-story.jpg', { type: blob.type || 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#ԱյՔեզԲան' }); return true; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     download();
     return true;
   }
   function download() {
     const a = document.createElement('a');
-    a.href = state.resultUrl; a.download = 'aiqezban-story.jpg';
+    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban-story.jpg';
     document.body.append(a); a.click(); a.remove();
   }
   const sheet = document.getElementById('contest-sheet');
@@ -2957,6 +2996,20 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     tab.addEventListener('click', () => { if (!sheet.open) sheet.showModal(); });
     sheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => sheet.close()));
     sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+  }
+
+  // Joining the contest: an Instagram handle (letters, digits, . and _). TODO: not saved anywhere yet (owner, Dec 2026)
+  const join = document.querySelector('[data-contest-join]');
+  if (join) {
+    const note = join.querySelector('[data-contest-note]'), input = join.querySelector('input');
+    join.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const handle = input.value.trim().replace(/^@+/, '');
+      note.hidden = false;
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) { note.textContent = 'Գրիր քո Instagram-ի անունը, օրինակ՝ @anun.azganun'; input.focus(); return; }
+      join.classList.add('is-done');
+      note.textContent = `Գրանցված ես, @${handle}։ Հաջողությո՛ւն։`;
+    });
   }
 
   go('photo');
