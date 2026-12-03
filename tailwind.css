@@ -1060,12 +1060,12 @@ body:has(.portrait) {
 .ugc__bubbles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: --spacing(1.5); }   /* the bubbles beside the eyes, stacked */
 .ugc__bubbles [data-ugc-title] { flex: none; }
 .ugc__note {   /* the second bubble: the same Blue, reading text, its own tail toward the eyes (the title's hides) */
-  position: relative; align-self: stretch; padding: --spacing(2) --spacing(19) --spacing(2) --spacing(3); border-radius: var(--radius-lg);   /* the right padding keeps room for the countdown */
+  position: relative; align-self: stretch; padding: --spacing(2) --spacing(3); border-radius: var(--radius-lg);
   background: var(--color-primary); color: var(--color-white); @apply text-aqb-label; font-style: normal; font-weight: var(--font-weight-text);   /* Label (16px): a step under the title so a small phone does not scroll (owner, 3 Dec 2026) */
 }
-.ugc__note-time {   /* the countdown out of the words' flow: the clock, then HH:MM in SemiBold, centred on the bubble's right (owner, 3 Dec 2026) */
-  position: absolute; right: --spacing(3); top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; gap: --spacing(1);
-  font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap;
+.ugc__note-time {   /* the live countdown (HH:MM:SS) floated to the first line's right, so the words keep two lines on a phone (owner, 3 Dec 2026) */
+  float: right; display: inline-flex; align-items: center; gap: --spacing(1); margin: --spacing(0.5) 0 0 --spacing(2);
+  @apply text-aqb-caption; font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
 .ugc__note::before { content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4); background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%); }
@@ -1171,8 +1171,7 @@ body:has(.portrait) {
 .ugc__textarea::placeholder { color: color-mix(in oklab, var(--color-white) 72%, var(--color-black)); }   /* light enough to read on Black */
 .ugc__suggest-title { display: flex; align-items: center; gap: --spacing(1.5); }
 .ugc__suggest { display: flex; flex-direction: column; gap: --spacing(1); }
-.ugc__suggest.is-off, .ugc__other:has(:disabled) { opacity: .4; transition: opacity .15s; }   /* either / or: the side not in use dims (owner, 3 Dec 2026) */
-.ugc__suggest.is-off .chip { cursor: default; }
+.ugc__suggest.is-off, .ugc__other.is-off { opacity: .4; transition: opacity .15s; }   /* either / or: the side not in use dims, a tap on it still switches (owner, 3 Dec 2026) */
 .ugc__suggest-skel {   /* while AI thinks of a typed profession's three: a chip's height, pulsing (script.js · fillSuggest) */
   display: block; height: --spacing(10); border-radius: var(--radius-xl);
   background: color-mix(in oklab, var(--color-white) 10%, var(--color-black)); animation: suggest-skel 1.1s ease-in-out infinite alternate;

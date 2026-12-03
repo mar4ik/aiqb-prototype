@@ -2773,7 +2773,7 @@
   }
 
   .ugc__note {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 19) calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     border-radius: var(--radius-lg);
     background: var(--color-primary);
     color: var(--color-white);
@@ -2788,16 +2788,18 @@
   }
 
   .ugc__note-time {
-    right: calc(var(--spacing) * 3);
+    float: right;
     align-items: center;
     gap: var(--spacing);
+    margin: calc(var(--spacing) * .5) 0 0 calc(var(--spacing) * 2);
+    font-size: var(--text-aqb-caption);
+    line-height: var(--tw-leading, var(--text-aqb-caption--line-height));
+    letter-spacing: var(--tw-tracking, var(--text-aqb-caption--letter-spacing));
+    font-weight: var(--tw-font-weight, var(--text-aqb-caption--font-weight));
     font-weight: var(--font-weight-detail);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     display: inline-flex;
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
   }
 
   .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note {
@@ -3202,13 +3204,9 @@
     display: flex;
   }
 
-  .ugc__suggest.is-off, .ugc__other:has(:disabled) {
+  .ugc__suggest.is-off, .ugc__other.is-off {
     opacity: .4;
     transition: opacity .15s;
-  }
-
-  .ugc__suggest.is-off .chip {
-    cursor: default;
   }
 
   .ugc__suggest-skel {

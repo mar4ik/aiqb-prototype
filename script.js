@@ -2912,17 +2912,29 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   about.addEventListener('input', () => { state.text = about.value; refresh(); });
 
   // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
-  time.addEventListener('input', () => { state.time = time.value; either(); refresh(); });
-  // Either / or (owner, 3 Dec 2026): their own words or AI's guesses, never both. Words in the box turn the guesses off
-  // (only focusing it doesn't: a tap on a guess from the open keyboard picks it); a ticked guess turns the box off.
-  // Emptying the one turns the other back on
-  function either() {
-    const typing = !!time.value.trim();
-    const picked = state.picks.length > 0;
-    time.disabled = picked && !time.value.trim();
-    suggest.classList.toggle('is-off', typing && !picked);
-    suggest.querySelectorAll('input').forEach((i) => { i.disabled = typing && !picked; });
+  // Either / or (owner, 3 Dec 2026): their own words or AI's guesses, the last one tapped is the answer. Nothing is ever
+  // disabled: the side not in use dims, and a tap on it switches. Tapping the box unticks the guesses (its words count
+  // again); ticking a guess dims the box (its words are kept but don't count)
+  let answer = '';   // 'text' | 'ai' | ''
+  const timeBox = time.closest('.ugc__other');
+  function toText() {
+    if (answer !== 'text') {
+      answer = 'text';
+      suggest.querySelectorAll('input:checked').forEach((i) => { i.checked = false; });
+      state.picks = [];
+    }
+    state.time = time.value;
+    either(); refresh();
   }
+  time.addEventListener('focus', toText);
+  time.addEventListener('input', toText);
+  function either() {
+    if (!answer) answer = state.picks.length ? 'ai' : time.value.trim() ? 'text' : '';
+    if (answer === 'ai') state.time = '';
+    timeBox.classList.toggle('is-off', answer === 'ai');
+    suggest.classList.toggle('is-off', answer === 'text' && !!time.value.trim());
+  }
+
 
   let suggestFor = null, pendingPicks = [];
   // A typed profession («Այլ») asks the server for its three (api/suggest-pains.js, docs/ugc-ai-suggestions.md): three
@@ -2942,7 +2954,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const typed = role === 'other' ? state.text.replace(/\s+/g, ' ').trim() : '';
     const key = typed ? `other:${typed.toLowerCase()}` : role;
     if (key === suggestFor) return;   // back and forth keeps the ticks; a new role (or new words) brings new guesses
-    suggestFor = key; state.picks = []; time.disabled = false; refresh();
+    suggestFor = key; state.picks = []; answer = ''; refresh();
     if (!typed) { renderSuggest(SUGGEST[role]); return; }
     suggest.setAttribute('aria-busy', 'true');
     suggest.replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('span'), { className: 'ugc__suggest-skel' })));
@@ -2960,6 +2972,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       label.append(input, text, check);
       input.addEventListener('change', () => {
         state.picks = [...suggest.querySelectorAll('input:checked')].map((i) => i.value);
+        answer = state.picks.length ? 'ai' : time.value.trim() ? 'text' : '';
+        if (answer === 'text') state.time = time.value;
+        if (answer === 'ai' && document.activeElement === time) time.blur();
         hint.hidden = true;
         either();
         refresh();
@@ -3208,9 +3223,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       refresh();
     }
     if (!on) return;
-    const mins = Math.max(1, Math.floor(ms / 60000));
-    waitTime.textContent = `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;   // a countdown, 23:59
-    waitTimer = setTimeout(showWait, (ms % 60000) + 50 || 60000);   // ticks on each minute
+    const secs = Math.floor(ms / 1000);
+    waitTime.textContent = `${pad(Math.floor(secs / 3600))}:${pad(Math.floor(secs / 60) % 60)}:${pad(secs % 60)}`;   // a live countdown, 23:59:59 (owner, 3 Dec 2026)
+    waitTimer = setTimeout(showWait, (ms % 1000) + 20);   // ticks each second
   }
 
   function showSaved(url) {   // the day's picture, back without making a new one
