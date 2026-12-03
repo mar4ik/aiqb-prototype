@@ -1063,6 +1063,7 @@ body:has(.portrait) {
   position: relative; align-self: flex-start; padding: --spacing(2) --spacing(3); border-radius: var(--radius-lg);
   background: var(--color-primary); color: var(--color-white); @apply text-aqb-label; font-style: normal; font-weight: var(--font-weight-text);   /* Label (16px): a step under the title so a small phone does not scroll (owner, 3 Dec 2026) */
 }
+.ugc__note-time { font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap; }   /* the countdown, inline after the words (owner, 3 Dec 2026) */
 .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
 .ugc__note::before { content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4); background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%); }
 .ugc.is-waiting[data-step="result"] [data-ugc-title]::before { display: none; }
@@ -1167,6 +1168,8 @@ body:has(.portrait) {
 .ugc__textarea::placeholder { color: color-mix(in oklab, var(--color-white) 72%, var(--color-black)); }   /* light enough to read on Black */
 .ugc__suggest-title { display: flex; align-items: center; gap: --spacing(1.5); }
 .ugc__suggest { display: flex; flex-direction: column; gap: --spacing(1); }
+.ugc__suggest.is-off, .ugc__other:has(:disabled) { opacity: .4; transition: opacity .15s; }   /* either / or: the side not in use dims (owner, 3 Dec 2026) */
+.ugc__suggest.is-off .chip { cursor: default; }
 .ugc__suggest-skel {   /* while AI thinks of a typed profession's three: a chip's height, pulsing (script.js · fillSuggest) */
   display: block; height: --spacing(10); border-radius: var(--radius-xl);
   background: color-mix(in oklab, var(--color-white) 10%, var(--color-black)); animation: suggest-skel 1.1s ease-in-out infinite alternate;
@@ -1203,14 +1206,6 @@ body:has(.portrait) {
 }
 .ugc__nav { position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: --spacing(4); display: flex; align-items: center; justify-content: space-between; }
 .ugc__mid { display: flex; gap: --spacing(4); }
-.ugc__wait {   /* one picture a day: the countdown over the arrows, centred on the picture (script.js sets --wait-l / --wait-w from it) */
-  position: absolute; z-index: 4; left: var(--wait-l, --spacing(4)); width: var(--wait-w, calc(100% - --spacing(8)));
-  bottom: calc(--spacing(4) + --spacing(14) + --spacing(3));
-  display: flex; align-items: center; justify-content: center; gap: --spacing(2); margin: 0; color: var(--color-white);
-}
-.ugc__wait-time { @apply text-aqb-subhead; font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; }   /* bold HH:MM (owner, 3 Dec 2026) */
-.ugc__wait[hidden], .ugc:not([data-step="result"]) .ugc__wait { display: none; }
-.ugc.is-waiting[data-step="result"] .ugc__result { bottom: calc(--spacing(22) + --spacing(10)); }   /* the picture steps up over the bubble */
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
   position: relative; flex: none; width: --spacing(14); height: --spacing(14);

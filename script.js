@@ -2912,7 +2912,18 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   about.addEventListener('input', () => { state.text = about.value; refresh(); });
 
   // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
-  time.addEventListener('input', () => { state.time = time.value; refresh(); });
+  time.addEventListener('input', () => { state.time = time.value; either(); refresh(); });
+  // Either / or (owner, 3 Dec 2026): their own words or AI's guesses, never both. While the box has focus or words, the
+  // guesses are off; a ticked guess turns the box off. Emptying the one turns the other back on
+  function either() {
+    const typing = document.activeElement === time || !!time.value.trim();
+    const picked = state.picks.length > 0;
+    time.disabled = picked && !time.value.trim();
+    suggest.classList.toggle('is-off', typing && !picked);
+    suggest.querySelectorAll('input').forEach((i) => { i.disabled = typing && !picked; });
+  }
+  time.addEventListener('focus', either);
+  time.addEventListener('blur', either);
   let suggestFor = null;
   // A typed profession («Այլ») asks the server for its three (api/suggest-pains.js, docs/ugc-ai-suggestions.md): three
   // grey bars pulse while it thinks, the answer comes in like the others; no answer in 10 s, or no server (a static
@@ -2931,7 +2942,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const typed = role === 'other' ? state.text.replace(/\s+/g, ' ').trim() : '';
     const key = typed ? `other:${typed.toLowerCase()}` : role;
     if (key === suggestFor) return;   // back and forth keeps the ticks; a new role (or new words) brings new guesses
-    suggestFor = key; state.picks = []; refresh();
+    suggestFor = key; state.picks = []; time.disabled = false; refresh();
     if (!typed) { renderSuggest(SUGGEST[role]); return; }
     suggest.setAttribute('aria-busy', 'true');
     suggest.replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('span'), { className: 'ugc__suggest-skel' })));
@@ -2950,10 +2961,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       input.addEventListener('change', () => {
         state.picks = [...suggest.querySelectorAll('input:checked')].map((i) => i.value);
         hint.hidden = true;
+        either();
         refresh();
       });
       return label;
     }));
+    either();
   }
 
 
@@ -3138,7 +3151,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // A private window or cleared site data gets round it; the real limit belongs on the server with the image API.
   // ?reset clears it, for testing
   const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
-  const wait = $('[data-ugc-wait]'), note = $('[data-ugc-note]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
+  const note = $('[data-ugc-note]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
   forward.addEventListener('click', () => go('result'));
   const dayLimit = {
     read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
@@ -3160,26 +3173,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   function showWait() {
     const ms = dayLimit.left(), on = ms > 0;
     clearTimeout(waitTimer);
-    if (wait.hidden === on) {   // the limit starts or ends: swap the actions, the second bubble with it
-      wait.hidden = !on; note.hidden = !on; again_.hidden = on; forward.hidden = !on; root.classList.toggle('is-waiting', on);
-      refresh(); fitWait();
+    if (note.hidden === on) {   // the limit starts or ends: the second bubble shows or hides, the actions swap
+      note.hidden = !on; again_.hidden = on; forward.hidden = !on; root.classList.toggle('is-waiting', on);
+      refresh();
     }
     if (!on) return;
     const mins = Math.max(1, Math.floor(ms / 60000));
     waitTime.textContent = `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;   // a countdown, 23:59
     waitTimer = setTimeout(showWait, (ms % 60000) + 50 || 60000);   // ticks on each minute
   }
-  // The box as wide as the picture really drawn (object-fit: contain leaves room at its sides)
-  const frame = wait.parentElement;
-  function fitWait() {
-    if (wait.hidden || !result.naturalWidth) return;
-    const box = result.getBoundingClientRect(), f = frame.getBoundingClientRect();
-    const w = Math.min(box.width, box.height * result.naturalWidth / result.naturalHeight);
-    wait.style.setProperty('--wait-l', `${box.left - f.left + (box.width - w) / 2}px`);
-    wait.style.setProperty('--wait-w', `${w}px`);
-  }
-  result.addEventListener('load', () => requestAnimationFrame(fitWait));
-  window.addEventListener('resize', fitWait);
 
   function showSaved(url) {   // the day's picture, back without making a new one
     state.run++;
