@@ -1044,6 +1044,23 @@ body:has(.portrait) {
 .portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
+/* The UGC head (owner, 3 Dec 2026): the step's line in a Blue chat bubble, its one angled tail pointing back down at the
+   eye logo, so the eyes say it (BRAND.md → Bubble construction: Cut, Peek) */
+.ugc .portrait__title {   /* the eyes left, the bubble right on one row (owner, 3 Dec 2026), the step-1 line in its own three lines:
+                            the bubble at Body M and the eyes a little smaller, so «պատմության հերոսը» holds one line on a phone */
+  align-items: flex-end; gap: --spacing(3); @apply text-aqb-body-m;
+}
+.ugc .portrait__title .eyes { height: --spacing(6); }
+.ugc [data-ugc-title] {
+  position: relative; padding: --spacing(2) --spacing(3) --spacing(2.5);
+  border-radius: var(--radius-lg); background: var(--color-primary); color: var(--color-white); text-wrap: balance;
+  flex: 1; min-width: 0;   /* the bubble takes all the row beside the eyes, so a line wraps to two at most (owner, 3 Dec 2026) */
+  white-space: pre-line;   /* a title's own line break (\n in script.js · 17 COPY) is kept */
+}
+.ugc [data-ugc-title]::before {   /* the tail: from the bubble's left side, down and out toward the eyes */
+  content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4);
+  background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%);
+}
 /* The stage: the space between the head and the consent line. The picture fills its height less the actions row and the
    column's width, but never gets wider than the result's shape (4:5, api/stylize.js): a tall phone screen trims a little
    off the sides (hair, not the face), a short wide screen narrows the picture instead of cutting the face in half (owner's
@@ -1096,14 +1113,6 @@ body:has(.portrait) {
 .contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
 .contest__num { font-weight: var(--font-weight-headline); font-style: italic; }
 .contest__meta { @apply text-aqb-caption; }
-/* Joining the contest: the visitor's Instagram (ugc.html, script.js · 17) */
-.contest__join { display: grid; gap: --spacing(2); padding-block: --spacing(4); }   /* the steps' last rule is its top line */
-.contest__join-label { font-weight: 600; @apply text-aqb-body-s; }
-.contest__join-row { display: flex; gap: --spacing(2); }
-.contest__join-input { flex: 1 1 0; min-width: 0; min-height: --spacing(12); padding-inline: --spacing(4); border: 2px solid var(--color-black); border-radius: var(--radius-full); background: var(--color-white); color: var(--color-black); font-size: 16px; }   /* 16px: iOS doesn't zoom in */
-.contest__join-input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.contest__join-note { @apply text-aqb-body-s; }
-.contest__join.is-done .contest__join-row { display: none; }
 
 /* ============================================================
    UGC STORY PAGE (ugc.html, /ugc)
@@ -1113,6 +1122,12 @@ body:has(.portrait) {
    lives in one frame that never moves: the step bar at its top, the arrows at its foot, back always bottom left and
    forward always bottom right (owner's call, Dec 2026), icon-only, each with its name for screen readers */
 .ugc__frame { position: relative; flex: 1 1 0; min-height: --spacing(100); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+/* The frame fills the screen's height on every step (owner, 3 Dec 2026): the page is the dynamic viewport (100dvh, the
+   browser's bars accounted for), the frame takes all of it but 16px over and under it */
+.ugc.portrait { min-height: 100dvh; gap: 0; }
+.ugc .ugc__frame { margin-block: --spacing(4); }   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
+.ugc .ugc__terms { margin: 0 0 --spacing(4); }
+.ugc:not([data-step="time"]) .ugc__terms { display: none; }   /* no empty row for it on the other steps: the frame takes that room (owner, 3 Dec 2026) */
 .ugc__progress {   /* 4 segments: done White, now Blue, next dim, on a black pill so the Blue reads on the box's Blue rays and on photos */
   position: absolute; z-index: 4; left: --spacing(3); right: --spacing(3); top: --spacing(2.5);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: --spacing(1.5);
@@ -1122,7 +1137,7 @@ body:has(.portrait) {
 .ugc__progress span.is-done { background: var(--color-white); }
 .ugc__progress span.is-now { background: var(--color-primary); }
 .ugc[data-step="result"]:not(.is-busy) .ugc__progress { display: none; }   /* the comic takes the frame */
-.ugc[data-step="result"] .portrait__head { min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed)); }   /* unlike the portrait's step 3, the head keeps its height: the frame never moves */
+.ugc .portrait__head, .ugc[data-step="result"] .portrait__head { min-height: 0; }   /* the head is as tall as its bubble, so the frame sits 16px under the bubble on every step (owner, 3 Dec 2026) */
 
 .ugc__photo { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .ugc__remove {   /* ✕ on the photo's corner, out of the thumb's best spot (the foot is for moving on) */
@@ -1139,10 +1154,19 @@ body:has(.portrait) {
 .ugc__other { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(3.5); border-radius: var(--radius-2xl); background: var(--color-black); }
 .ugc__textarea { width: 100%; resize: none; border: 0; outline: none; padding: 0; background: transparent; color: var(--color-white); @apply text-aqb-body-s; }
 .ugc__textarea::placeholder { color: color-mix(in oklab, var(--color-white) 72%, var(--color-black)); }   /* light enough to read on Black */
-.ugc__voice { align-self: flex-end; }
+.ugc__suggest-title { display: flex; align-items: center; gap: --spacing(1.5); }
+.ugc__suggest { display: flex; flex-direction: column; gap: --spacing(1); }
+/* Step 3 packs closer: the box's title, the box, the AI line and three guesses fit a phone over the arrows */
+.ugc__panel[data-ugc-panel="time"] { gap: --spacing(2.5); padding-bottom: 0; }
+.ugc__panel[data-ugc-panel="time"] .chip--wrap { padding-block: --spacing(1.5); }   /* still 40px a row (min-height), two-line ones a little shorter */
+.ugc__panel[data-ugc-panel="time"] .ugc__other { margin-bottom: --spacing(3.5); }   /* 24px between the box and «AI-ն առաջարկում է», with the panel's gap (owner, 3 Dec 2026) */
+.ugc__panel[data-ugc-panel="time"] .ugc__other { gap: --spacing(1); padding-block: --spacing(2.5); }
+.ugc__suggest .chip { opacity: 0; animation: suggest-in .35s ease-out forwards; animation-delay: calc(var(--n) * .12s + .15s); }   /* AI's guesses come in one by one */
+@keyframes suggest-in { from { opacity: 0; translate: 0 --spacing(2); } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ugc__suggest .chip { opacity: 1; animation: none; } }
 .ugc__panel--style { gap: --spacing(2.5); padding-inline: --spacing(3); }
 .ugc__styles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: --spacing(3); }
-.ugc:not([data-step="about"]) .ugc__terms { visibility: hidden; }   /* the terms line under the frame (.portrait__terms) is for «Ստեղծել»: shown on step 2, its room kept everywhere */
+.ugc:not([data-step="time"]) .ugc__terms { visibility: hidden; }   /* the terms line under the frame (.portrait__terms) is for «Ստեղծել»: shown on step 3, its room kept everywhere */
 
 .ugc__result { position: absolute; inset: 0 0 --spacing(22); z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }   /* the 4:5 comic, centred in the room above the arrows */
 .ugc__result-img { display: block; width: 100%; max-height: 100%; aspect-ratio: 4 / 5; object-fit: contain; opacity: 0; }
@@ -1172,6 +1196,7 @@ body:has(.portrait) {
 .ugc__btn--ink { background: var(--color-ink-900); }
 .ugc__btn--primary { background: var(--color-primary); }
 .ugc__btn--accent { background: var(--color-accent); }
+.ugc__btn--shutter { width: --spacing(19); height: --spacing(19); box-shadow: inset 0 0 0 3px var(--color-white); }   /* step 1's take/add a photo: 76px with a white ring, as big as a phone camera's shutter (owner, 3 Dec 2026) */
 .ugc__btn--primary[aria-disabled="true"] { background: color-mix(in oklab, var(--color-primary) 40%, var(--color-ink-900)); }   /* off: the same button dimmed, still in its slot; a tap says why */
 .ugc__btn--accent[aria-disabled="true"] { background: color-mix(in oklab, var(--color-accent) 40%, var(--color-ink-900)); }
 .ugc__btn[aria-disabled="true"]:hover { transform: none; }
@@ -1182,33 +1207,46 @@ body:has(.portrait) {
 /* Step 1's story (owner's call, Dec 2026): the box stays shut and shakes, each line rises out from behind it one at a time,
    then the box sinks and the prize phone comes up; a 12 s loop. With reduced motion: the box and the three lines, still */
 .ugc-story { display: none; }
-.ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; }
+.ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; container-type: size; }   /* a container: the lines sit by the box's width (cqw) */
 .ugc[data-step="photo"] .mystery-box__gift { display: none; }   /* the story draws its own box */
-/* From the iPhone Duo start page (iphone-duo.html → ugc.html?from=duo, script.js · 17): the prize was just shown, so step 1 is
-   the plain shaking gift, no story */
-.ugc[data-from="duo"][data-step="photo"] .ugc-story { display: none; }
-.ugc[data-from="duo"][data-step="photo"] .mystery-box__gift { display: block; }
-.ugc-story__box { position: absolute; left: 50%; top: 62%; width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% -50%; transform-origin: 50% 90%; }
+/* From the iPhone Duo start page (ugc.html?from=duo): step 1 plays the full story too (owner, 3 Dec 2026) */
+.ugc-story__box {   /* stands on the shutter row: ~32px over the 76px camera button (owner, 3 Dec 2026) */
+  position: absolute; left: 50%; bottom: calc(--spacing(4) + --spacing(19) + --spacing(4)); width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% 0; transform-origin: 50% 90%;
+}
 .ugc-story__line {
-  position: absolute; left: 50%; top: 14%; width: max-content; max-width: 92%;
-  padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl);
+  position: absolute; left: 50%; top: 14%; width: max-content; max-width: 96%;
+  padding: --spacing(2.5) --spacing(3); border-radius: var(--radius-xl);
   background: var(--color-black); color: var(--color-white); text-align: center; text-wrap: balance;
-  @apply text-aqb-body-s italic; font-weight: var(--font-weight-headline);
+  @apply text-aqb-body-m italic; font-weight: var(--font-weight-headline);   /* a step up from Body S: owner, 3 Dec 2026 */
   translate: -50% 0;
 }
-.ugc-story__line:nth-of-type(2) { top: calc(14% + --spacing(15)); }
-.ugc-story__line:nth-of-type(3) { top: calc(14% + --spacing(30)); }
-.ugc-story__phone { position: absolute; left: 50%; top: 46%; width: 34%; max-width: --spacing(38); height: auto; opacity: 0; translate: -50% -50%; }
+.ugc-story__line:nth-of-type(2) { top: calc(14% + --spacing(17)); }
+.ugc-story__line:nth-of-type(3) { top: calc(14% + --spacing(34)); }
+.ugc-story__line::after {   /* the tail: centred under the bubble, pointing down into the box it rises from (owner, 3 Dec 2026) */
+  content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: --spacing(5); height: --spacing(3);
+  translate: -50% 0; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ugc-story__prize {   /* the prize's name over the phone: Feed Yellow, black text (BRAND.md → Text on colour) */
+  position: absolute; left: 50%; top: 12%; width: max-content; max-width: 92%; opacity: 0;
+  padding: --spacing(2.5) --spacing(5); border-radius: var(--radius-xl); background: var(--color-feed-yellow); color: var(--color-black);
+  text-align: center; @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); translate: -50% 0;
+}
+.ugc-story__phone {   /* hangs from under the prize line, small enough to clear it at its bounce (owner, 3 Dec 2026) */
+  position: absolute; left: 50%; top: calc(12% + --spacing(28)); width: 22%; max-width: --spacing(30); height: auto; opacity: 0; translate: -50% 0;
+}
 .ugc-story__phone-body { fill: var(--color-black); stroke: var(--color-white); stroke-width: 3; }
 .ugc-story__phone-screen { fill: var(--color-primary); }
 .ugc-story__phone-notch { fill: var(--color-black); }
 @media (prefers-reduced-motion: no-preference) {
-  .ugc-story__line, .ugc-story__line:nth-of-type(2), .ugc-story__line:nth-of-type(3) { top: 30%; opacity: 0; animation: story-line 12s infinite; }
+  .ugc-story__line, .ugc-story__line:nth-of-type(2), .ugc-story__line:nth-of-type(3) {   /* each at rest just over the box's bow, its tail in the box's middle */
+    top: auto; bottom: calc(--spacing(27) + min(62cqw, --spacing(75)) * 0.923 + --spacing(5)); opacity: 0; animation: story-line 12s infinite;
+  }
   .ugc-story__line:nth-of-type(1) { animation-delay: 1.9s; }
   .ugc-story__line:nth-of-type(2) { animation-delay: 4.4s; }
   .ugc-story__line:nth-of-type(3) { animation-delay: 6.9s; }
   .ugc-story__box { animation: story-shake 12s infinite, story-box 12s infinite; }
   .ugc-story__phone { animation: story-phone 12s infinite; }
+  .ugc-story__prize { animation: story-phone 12s infinite; }   /* with the phone */
 }
 @keyframes story-shake { 0% { rotate: 0deg; } 2% { rotate: -5deg; } 4% { rotate: 5deg; } 6% { rotate: -5deg; } 8% { rotate: 5deg; } 10%, 13% { rotate: 0deg; } 14.5% { rotate: -4deg; } 16%, 34% { rotate: 0deg; } 35.5% { rotate: -4deg; } 37% { rotate: 4deg; } 38.5%, 55% { rotate: 0deg; } 56.5% { rotate: -4deg; } 58% { rotate: 4deg; } 59.5%, 72% { rotate: 0deg; } 74% { rotate: -5deg; } 76% { rotate: 5deg; } 78%, 100% { rotate: 0deg; } }
 @keyframes story-line { 0% { opacity: 0; transform: translateY(150px) scale(.4); } 4% { opacity: 1; transform: translateY(-12px) scale(1.06); } 6%, 17% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-50px) scale(.95); } }
@@ -1237,6 +1275,28 @@ body:has(.portrait) {
 @media (prefers-reduced-motion: reduce) { .mystery-box { transition: none; } }
 @keyframes mystery-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 75% { rotate: 4deg; } }
 @keyframes mystery-rays { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+/* Step 1's likes (owner, 3 Dec 2026): hearts and thumbs-up pop up over the gift, drift up swaying and fade, as likes on a
+   post. Over the rays, under the gift; script.js · 17 adds each one with its place, size, colour and path */
+.ugc-likes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.like {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: var(--radius-full);
+  display: grid; place-items: center; color: var(--color-white); background: var(--like-bg);
+  animation: like-rise var(--t) cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.like--heart { --like-bg: var(--color-accent); }
+.like--thumb { --like-bg: var(--color-ink-900); }   /* Ink, not Blue: it would vanish on the Blue rays */
+.like--pink  { background: none; color: var(--color-feed-pink); }   /* a bare heart, no badge */
+.like--orange { background: none; color: var(--color-accent); }
+.like svg { width: 58%; height: 58%; fill: currentColor; }
+:is(.like--pink, .like--orange) svg { width: 100%; height: 100%; }
+@keyframes like-rise {
+  0%   { opacity: 0; scale: .2; translate: 0 0; rotate: 0deg; }
+  12%  { opacity: 1; scale: 1.15; }
+  20%  { scale: 1; }
+  50%  { translate: calc(var(--dx) * .5) calc(var(--rise) * -.5); rotate: calc(var(--r) * -1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; scale: .8; translate: var(--dx) calc(var(--rise) * -1); rotate: var(--r); }
+}
 @keyframes ugc-run { from { left: -40%; } to { left: 100%; } }
 
 /* Style card (atom): a picture to pick as a radio (__input: .dock__input), its name on a black tag at the foot; picked: a Blue
@@ -2794,6 +2854,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 }
 .ic--lg { width: --spacing(6); height: --spacing(6); }   /* size scale: default 18px · --lg 24px (brand logos in the floating buttons) */
 .ic--sm { width: --spacing(3); height: --spacing(3); }   /* 12px: the carousel's ‹ › in their 32px buttons */
+.ic--xl { width: --spacing(9); height: --spacing(9); }   /* 36px: the camera in the 76px shutter (ugc.html step 1) */
 .ic--calendar   { --i: url("assets/icons/calendar.svg"); }
 .ic--calendar-plus { --i: url("assets/icons/calendar-plus.svg"); }   /* register (the webinar bar's compact button) */
 .ic--clock      { --i: url("assets/icons/clock.svg"); }
@@ -2819,6 +2880,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .ic--home       { --i: url("assets/icons/house.svg"); }     /* the home page (the breadcrumb's first step, aigraget.html) */
 .ic--globe      { --i: url("assets/icons/globe.svg"); }     /* the internet (same) */
 .ic--sparkles   { --i: url("assets/icons/sparkles.svg"); }  /* AI (same) */
+.ic--pencil     { --i: url("assets/icons/pencil.svg"); }    /* write it yourself (the box's title on ugc.html step 3, beside «AI-ն առաջարկում է») */
 .ic--play       { --i: url("assets/icons/play.svg"); }      /* play a video (the course videos, aigraget.html; a paused clip on 28-day.html) */
 .ic--plus       { --i: url("assets/icons/plus.svg"); }      /* opens a card; turned 45° it closes it (the lessons, aigraget.html) */
 .ic--chart      { --i: url("assets/icons/chart-no-axes-combined.svg"); }   /* productivity (the losses grid, aigraget/team/) */
@@ -2937,6 +2999,12 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .chip--dark:has(:checked) { background: var(--color-primary); border-color: var(--color-primary); }
 .chip--dark:has(:focus-visible) { outline: 2px solid var(--color-white); outline-offset: 2px; }
 .chip--lg { height: --spacing(11); padding-inline: --spacing(4); }   /* size step: 44px, a tap target where the chip is the answer */
+.chip--wrap {   /* an answer that is a phrase: the column's width, its words wrapping, a ✓ once ticked (AI's guesses on ugc.html step 3) */
+  width: 100%; height: auto; min-height: --spacing(10); justify-content: space-between; gap: --spacing(3);
+  padding: --spacing(2) --spacing(4); border-radius: var(--radius-xl); white-space: normal; text-align: left; @apply text-aqb-label;
+}
+.chip--wrap .ic { visibility: hidden; flex: none; }
+.chip--wrap:has(:checked) .ic { visibility: visible; }
 
 /* ============================================================
    07 · STATS («Թվերով»)

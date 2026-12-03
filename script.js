@@ -2802,15 +2802,28 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   if (!root) return;
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => [...root.querySelectorAll(sel)];
-  const STEPS = ['photo', 'about', 'result'];   // one style for the MVP: the style step is hidden (add 'style' back for more)
+  const STEPS = ['photo', 'about', 'time', 'result'];   // who you are and what takes your time: two steps (owner, 3 Dec 2026)   // one style for the MVP: the style step is hidden (add 'style' back for more)
   const STYLE = 'pop';   // Retro Pop Art Comic
   const COPY = {
-    photo: { title: 'Դիր քո նկարը', sub: 'Որ պատմության հերոսը լինես հենց դու։' },
-    about: { title: 'Քո մասին', sub: 'Ինչով ես զբաղվում, ու ինչն է ամենաշատը խլում ժամանակդ։' },
-    busy: { title: 'Մի պահ…', sub: 'Նկարում ենք քո պատմությունը։ Մի քանի վայրկյան։' },
-    done: { title: 'Ա՜յ քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
+    photo: { title: 'Դիր քո նկարը, որ պատմության հերոսը դու լինես', sub: '' },   // no sub (owner, 3 Dec 2026)
+    about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
+    time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
+    busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
+    done: { title: 'AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
-  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ով ես', aboutOther: 'Գրիր կամ ասա ձայնով քո մասին' };
+  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
+  // Step 3's guesses at what takes the time, per role (until the AI can make them from the role: owner, 3 Dec 2026)
+  const SUGGEST = {
+    'Ուսուցիչ': ['Դասի պլաններ ու նյութեր պատրաստելը', 'Տնայիններն ու թեստերը ստուգելը', 'Ծնողներին նամակներ ու հաշվետվություններ գրելը'],
+    'Մարքեթոլոգ': ['Սոցցանցերի պոստեր գրելը', 'Նկարներ ու վիդեոներ սարքելը', 'Հաշվետվություններ պատրաստելը'],
+    'Հաշվապահ': ['Excel-ում թվեր հավաքելն ու ստուգելը', 'Հաշվետվություններ պատրաստելը', 'Փաստաթղթեր ու նամակներ գրելը'],
+    'Ուսանող': ['Ռեֆերատներ ու շարադրություններ գրելը', 'Քննություններին պատրաստվելը', 'Երկար նյութեր կարդալն ու ամփոփելը'],
+    'Ծնող': ['Ընտանիքի օրը պլանավորելը', 'Երեխայի դասերին օգնելը', 'Որոշելը՝ ինչ եփել ու ինչ գնել'],
+    'Դիզայներ': ['Գաղափարներ ու տարբերակներ գտնելը', 'Նկարների մանր խմբագրումները', 'Հաճախորդի փոփոխությունները քննարկելը'],
+    'Վաճառող': ['Հաճախորդների հարցերին պատասխանելը', 'Ապրանքների նկարագրություններ գրելը', 'Պատվերներն ու մնացորդները հաշվելը'],
+    'Բժիշկ': ['Բժշկական գրառումներ ու փաստաթղթեր լրացնելը', 'Պացիենտների հարցերին պատասխանելը', 'Նոր հետազոտություններ կարդալը'],
+    other: ['Նամակներ ու հաղորդագրություններ գրելը', 'Փաստաթղթեր ու հաշվետվություններ պատրաստելը', 'Տեղեկություն փնտրելն ու ամփոփելը'],
+  };
   const SAMPLE = 'assets/ugc/comic.jpg';   // the sample result until the image API is chosen
 
   const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
@@ -2819,14 +2832,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const bar = $('[data-ugc-progress]');
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
-  const other = $('[data-ugc-other]'), about = $('[data-ugc-about]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
+  const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
+  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
   if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
     if (step === 'photo') return !!state.photoUrl;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
+    if (step === 'time') return !!state.time.trim() || state.picks.length > 0;
     return true;
   }
   function refresh() {
@@ -2835,8 +2849,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const i = STEPS.indexOf(s);
     [...bar.children].forEach((seg, k) => { seg.classList.toggle('is-done', k < i); seg.classList.toggle('is-now', k === i); });
     bar.setAttribute('aria-valuenow', String(i + 1));
-    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || (s === 'result' && !root.classList.contains('is-busy')));
-    box.hidden = s === 'about';
+    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'time' || (s === 'result' && !root.classList.contains('is-busy')));
+    box.hidden = s === 'about' || s === 'time';
     photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
   }
   function go(step) {
@@ -2847,6 +2861,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     hint.hidden = true;
     if (step !== 'result') { result.hidden = true; result.classList.remove('is-in'); run.hidden = true; root.classList.remove('is-busy'); }
     if (COPY[step]) setCopy(COPY[step]);
+    if (step === 'time') fillSuggest();
     refresh();
     if (step === 'result') generate();
   }
@@ -2895,6 +2910,30 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }));
   about.addEventListener('input', () => { state.text = about.value; refresh(); });
 
+  // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
+  time.addEventListener('input', () => { state.time = time.value; refresh(); });
+  let suggestFor = null;
+  function fillSuggest() {
+    const role = state.who in SUGGEST ? state.who : 'other';
+    if (role === suggestFor) return;   // back and forth keeps the ticks; a new role brings new guesses
+    suggestFor = role; state.picks = [];
+    suggest.replaceChildren(...SUGGEST[role].map((text, n) => {
+      const label = document.createElement('label');
+      label.className = 'chip chip--dark chip--wrap';
+      label.style.setProperty('--n', n);
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'dock__input', value: text });
+      const check = Object.assign(document.createElement('i'), { className: 'ic ic--check' });
+      check.setAttribute('aria-hidden', 'true');
+      label.append(input, text, check);
+      input.addEventListener('change', () => {
+        state.picks = [...suggest.querySelectorAll('input:checked')].map((i) => i.value);
+        hint.hidden = true;
+        refresh();
+      });
+      return label;
+    }));
+  }
+
   // 3 · Result. The request carries everything the master prompt needs; for now it answers with the sample
   function generate() {
     const run_ = ++state.run;
@@ -2904,10 +2943,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     run.hidden = false;
     result.hidden = true; result.classList.remove('is-in');
     refresh();
-    request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, style: state.style })
+    request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
+      .then((url) => watermark(url).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
+        if (state.resultUrl.startsWith('blob:')) URL.revokeObjectURL(state.resultUrl);
         state.resultUrl = url;
         result.src = url;
         result.hidden = false;
@@ -2919,8 +2960,33 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         requestAnimationFrame(() => result.classList.add('is-in'));
         if (state.storyUrl) URL.revokeObjectURL(state.storyUrl);
         state.storyUrl = '';
-        storyImage(url).then((u) => { if (run_ === state.run) state.storyUrl = u; }).catch(() => {});
+        // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
+  }
+  // The file (owner, 3 Dec 2026): what's shown, downloaded and shared, exactly 4:5 (1080 × 1350). The whole comic on top,
+  // never cropped, and under it a Black band: the white wordmark left, #AIՔեզԲան right (drawn in code: the image model
+  // spoils a logo it draws). A comic too tall for the band to keep its least height is narrowed, centred on Black
+  const LOGO = 'assets/logos/aiqezban-wordmark-white.svg';   // 1100 × 201
+  async function watermark(src) {
+    const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
+    const [img, logo] = await Promise.all([load(src), load(LOGO)]);
+    await document.fonts.load('italic 800 40px "Adelle Sans ARM"').catch(() => {});
+    const W = 1080, H = 1350, MIN_BAND = 140;
+    let iw = W, ih = Math.round(W * img.naturalHeight / img.naturalWidth);
+    if (ih > H - MIN_BAND) { ih = H - MIN_BAND; iw = Math.round(ih * img.naturalWidth / img.naturalHeight); }
+    const bh = H - ih, m = 48, y = ih;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, ih);
+    g.drawImage(img, Math.round((W - iw) / 2), 0, iw, ih);
+    g.fillStyle = '#000'; g.fillRect(0, y, W, bh);   // Black, not Blue: the white marks read stronger on it (owner, 3 Dec 2026)
+    const lh = Math.min(64, Math.round(bh * 0.4)), lw = Math.round(lh * 1100 / 201);
+    g.drawImage(logo, m, y + (bh - lh) / 2, lw, lh);
+    g.font = `italic 800 ${Math.round(lh * 0.75)}px "Adelle Sans ARM", sans-serif`;
+    g.fillStyle = '#fff'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText('#AIՔեզԲան', W - m, y + bh / 2);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
+    return URL.createObjectURL(blob);
   }
   // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the comic, then
   // #AIՔեզԲան on a tilted Feed Yellow band and the site, so a story carries the brand and the contest's tag
@@ -2964,7 +3030,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function shareImage() {
     try {
       const blob = await (await fetch(state.storyUrl || state.resultUrl)).blob();
-      const file = new File([blob], 'aiqezban-story.jpg', { type: blob.type || 'image/jpeg' });
+      const file = new File([blob], 'aiqezban.jpg', { type: blob.type || 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     download();
@@ -2972,9 +3038,36 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
   function download() {
     const a = document.createElement('a');
-    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban-story.jpg';
+    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban.jpg';
     document.body.append(a); a.click(); a.remove();
   }
+  // Step 1's likes: every so often a heart or a thumbs-up pops up over the gift and drifts up (tailwind.css · .like); only
+  // while the gift shows (step 1, no photo yet), never with reduced motion or in a hidden tab
+  const likes = $('[data-ugc-likes]');
+  if (likes && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const HEART = '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    const THUMB = '<svg viewBox="0 0 24 24"><path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H8.5V10l3.5-8a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+    const KINDS = [['heart', HEART], ['thumb', THUMB], ['pink', HEART], ['orange', HEART], ['thumb', THUMB]];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pop = () => {
+      const [kind, svg] = KINDS[Math.floor(Math.random() * KINDS.length)];
+      const w = likes.clientWidth, h = likes.clientHeight, bare = kind === 'pink' || kind === 'orange';
+      const el = document.createElement('span');
+      el.className = `like like--${kind}`;
+      el.innerHTML = svg;
+      el.style.cssText = `--x:${rnd(.06, .82) * w}px; --y:${rnd(.45, .78) * h}px; --s:${w * rnd(bare ? .07 : .09, bare ? .11 : .13)}px;` +
+        `--rise:${rnd(.2, .34) * h}px; --dx:${rnd(-.12, .12) * w}px; --r:${rnd(-18, 18)}deg; --t:${rnd(2.4, 3.6)}s`;
+      el.addEventListener('animationend', () => el.remove());
+      likes.append(el);
+    };
+    (function loop() {
+      setTimeout(() => {
+        if (!document.hidden && state.step === 'photo' && !state.photoUrl) { pop(); if (Math.random() < .3) setTimeout(pop, 140); }
+        loop();
+      }, rnd(380, 820));
+    })();
+  }
+
   const sheet = document.getElementById('contest-sheet');
   $('[data-ugc-download]').addEventListener('click', download);
   $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
@@ -2983,7 +3076,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $('[data-ugc-new]').addEventListener('click', () => again.showModal());
   again.addEventListener('close', () => {
     if (again.returnValue !== 'new') return;
-    state.who = ''; state.text = '';
+    state.who = ''; state.text = ''; state.time = ''; time.value = ''; state.picks = []; suggestFor = null;
     $$('input[name="ugc-who"]').forEach((r) => { r.checked = false; });
     about.value = ''; other.hidden = true;
     go('photo');
@@ -2998,19 +3091,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
   }
 
-  // Joining the contest: an Instagram handle (letters, digits, . and _). TODO: not saved anywhere yet (owner, Dec 2026)
-  const join = document.querySelector('[data-contest-join]');
-  if (join) {
-    const note = join.querySelector('[data-contest-note]'), input = join.querySelector('input');
-    join.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const handle = input.value.trim().replace(/^@+/, '');
-      note.hidden = false;
-      if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) { note.textContent = 'Գրիր քո Instagram-ի անունը, օրինակ՝ @anun.azganun'; input.focus(); return; }
-      join.classList.add('is-done');
-      note.textContent = `Գրանցված ես, @${handle}։ Հաջողությո՛ւն։`;
-    });
-  }
 
   go('photo');
 })();
