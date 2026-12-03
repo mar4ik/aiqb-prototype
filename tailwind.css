@@ -1063,7 +1063,10 @@ body:has(.portrait) {
   position: relative; align-self: flex-start; padding: --spacing(2) --spacing(3); border-radius: var(--radius-lg);
   background: var(--color-primary); color: var(--color-white); @apply text-aqb-label; font-style: normal; font-weight: var(--font-weight-text);   /* Label (16px): a step under the title so a small phone does not scroll (owner, 3 Dec 2026) */
 }
-.ugc__note-time { font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap; }   /* the countdown, inline after the words (owner, 3 Dec 2026) */
+.ugc__note-time {   /* the countdown after the words: a little room, the clock, then HH:MM in SemiBold (owner, 3 Dec 2026) */
+  display: inline-flex; align-items: center; gap: --spacing(1); margin-left: --spacing(1.5); vertical-align: bottom;
+  font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
 .ugc__note::before { content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4); background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%); }
 .ugc.is-waiting[data-step="result"] [data-ugc-title]::before { display: none; }

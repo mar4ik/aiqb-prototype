@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- ?reset clears the day's picture (testing: one a day per browser, ugc.html · dayLimit) -->
+  <script>if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} }</script>
   <title>iPhone Duo — AI քեզ բան</title>
   <meta name="description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
   <meta name="robots" content="noindex" />   <!-- the contest's start page, a draft (Dec 2026) -->

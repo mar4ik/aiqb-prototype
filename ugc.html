@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <!-- /ugc opens on the iPhone Duo start screen first (owner, 3 Dec 2026): its «Մասնակցի՛ր» comes back here with ?from=duo -->
-  <script>if (!new URLSearchParams(location.search).has('from')) location.replace('iphone-duo.html');</script>
+  <!-- ?reset clears the day's picture first (testing), then the redirect: /ugc?reset and iphone-duo.html?reset both work -->
+  <script>(function () { var q = new URLSearchParams(location.search); if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } if (!q.has('from')) location.replace('iphone-duo.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Քո պատմությունը — AI քեզ բան</title>
   <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ը կնկարի կոմիքս՝ ինչպես AI-ը կհեշտացնի քո օրը։" />
@@ -13,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/28-day.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-5" />
+  <link rel="stylesheet" href="styles.css?v=ugc-6" />
 </head>
 <body>
 
@@ -37,7 +38,7 @@
         </svg>
         <span class="ugc__bubbles">   <!-- one bubble, or two stacked like a chat (the result while the day runs); the tail on the last -->
           <span data-ugc-title>Դիր քո նկարը, որ պատմության հերոսը դու լինես</span>
-          <span class="ugc__note" data-ugc-note hidden>Վաղը նորից արի՛, նոր պատմություն կնկարենք <b class="ugc__note-time" data-ugc-wait-time></b></span>   <!-- one picture a day: shown on the result while the day runs, with a countdown (HH:MM); script.js · dayLimit -->
+          <span class="ugc__note" data-ugc-note hidden>Վաղը նորից արի՛, նոր պատմություն կնկարենք <span class="ugc__note-time"><i class="ic ic--clock" aria-hidden="true"></i><b data-ugc-wait-time></b></span></span>   <!-- one picture a day: shown on the result while the day runs, with a countdown (HH:MM); script.js · dayLimit -->
         </span>
       </h1>
       <p class="portrait__sub" data-ugc-sub hidden></p>
@@ -229,6 +230,6 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-5"></script>
+  <script src="script.js?v=ugc-6"></script>
 </body>
 </html>

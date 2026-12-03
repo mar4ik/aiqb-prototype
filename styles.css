@@ -2788,9 +2788,14 @@
   }
 
   .ugc__note-time {
+    align-items: center;
+    gap: var(--spacing);
+    margin-left: calc(var(--spacing) * 1.5);
+    vertical-align: bottom;
     font-weight: var(--font-weight-detail);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    display: inline-flex;
   }
 
   .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note {

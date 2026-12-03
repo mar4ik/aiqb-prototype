@@ -2924,7 +2924,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
   time.addEventListener('focus', either);
   time.addEventListener('blur', either);
-  let suggestFor = null;
+  let suggestFor = null, pendingPicks = [];
   // A typed profession («Այլ») asks the server for its three (api/suggest-pains.js, docs/ugc-ai-suggestions.md): three
   // grey bars pulse while it thinks, the answer comes in like the others; no answer in 10 s, or no server (a static
   // preview), and the generic three for «Այլ» show instead. Each typed text is asked once per visit
@@ -2954,7 +2954,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       const label = document.createElement('label');
       label.className = 'chip chip--dark chip--wrap';
       label.style.setProperty('--n', n);
-      const input = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'dock__input', value: text });
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'dock__input', value: text, checked: pendingPicks.includes(text) });
       const check = Object.assign(document.createElement('i'), { className: 'ic ic--check' });
       check.setAttribute('aria-hidden', 'true');
       label.append(input, text, check);
@@ -2966,6 +2966,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       });
       return label;
     }));
+    if (pendingPicks.length) { state.picks = [...suggest.querySelectorAll('input:checked')].map((i) => i.value); pendingPicks = []; refresh(); }
     either();
   }
 
@@ -3146,8 +3147,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
 
 
-  // One picture a day (owner, 3 Dec 2026). The prototype keeps the day's picture in this browser (localStorage): back and
-  // «start again» give way to a Feed Yellow bubble with the time left, and coming back within 24 hours opens it again.
+  // One picture a day (owner, 3 Dec 2026). The prototype keeps the day's picture in this browser (localStorage): the result
+  // shows a second bubble with a countdown, «start again» hides, and coming back within 24 hours opens it again.
   // A private window or cleared site data gets round it; the real limit belongs on the server with the image API.
   // ?reset clears it, for testing
   const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
@@ -3157,16 +3158,45 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
     left() { const d = this.read(); return d ? Math.max(0, d.at + DAY - Date.now()) : 0; },
     saved() { const d = this.read(); return d && d.img && this.left() > 0 ? d.img : ''; },
-    start(file) {   // called the moment the result shows: the limit starts at once, the picture is kept when its file is ready
+    start(file) {   // called the moment the result shows: the limit starts at once with the answers; the picture is kept when its file is ready
       const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } };
       let d = this.read();
-      if (!d || this.left() <= 0) { d = { at: Date.now(), img: '' }; write(d); showWait(); }
+      if (!d || this.left() <= 0) {
+        d = { at: Date.now(), img: '', who: state.who, text: state.text, time: state.time, picks: state.picks, items: [...suggest.querySelectorAll('input')].map((i) => i.value), photo: '' };
+        write(d); showWait();
+        smallPhoto(state.photoUrl).then((pic) => { const now = this.read(); if (pic && now && now.at === d.at && !write({ ...now, photo: pic })) write(now); });
+      }
       if (!file || d.img) return;
       const r = new FileReader();
-      r.onload = () => { if (!write({ at: d.at, img: r.result })) write({ at: d.at, img: '' }); };
+      r.onload = () => { const now = this.read() || d; if (!write({ ...now, img: r.result })) write({ ...now, img: '' }); };
       r.readAsDataURL(file);
     },
+    // Coming back within the day: the picture, and every answer as it was, so going back shows them (owner, 3 Dec 2026)
+    restore() {
+      const d = this.read();
+      if (!d) return;
+      state.who = d.who || ''; state.text = d.text || ''; state.time = d.time || ''; pendingPicks = d.picks || [];
+      $$('input[name="ugc-who"]').forEach((r) => { r.checked = r.value === state.who; });
+      about.value = state.text; other.hidden = state.who !== 'other'; time.value = state.time;
+      if (state.who === 'other' && state.text.trim() && d.items && d.items.length === 3) asked.set(state.text.replace(/\s+/g, ' ').trim(), Promise.resolve(d.items));
+      if (d.photo) { state.photoUrl = d.photo; photo.src = d.photo; }
+    },
   };
+  // The photo, small enough to keep with the day's answers (a JPEG, 720px at most)
+  function smallPhoto(url) {
+    return new Promise((resolve) => {
+      if (!url) { resolve(''); return; }
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => resolve('');
+      img.src = url;
+    });
+  }
   if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(KEY); } catch {} }
   let waitTimer = 0;
   const pad = (n) => String(n).padStart(2, '0');
@@ -3194,5 +3224,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
 
   showWait();
+  if (dayLimit.saved()) dayLimit.restore();
   go(dayLimit.saved() ? 'result' : 'photo');
 })();
