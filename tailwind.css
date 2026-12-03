@@ -1060,11 +1060,11 @@ body:has(.portrait) {
 .ugc__bubbles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: --spacing(1.5); }   /* the bubbles beside the eyes, stacked */
 .ugc__bubbles [data-ugc-title] { flex: none; }
 .ugc__note {   /* the second bubble: the same Blue, reading text, its own tail toward the eyes (the title's hides) */
-  position: relative; align-self: flex-start; padding: --spacing(2) --spacing(3); border-radius: var(--radius-lg);
+  position: relative; align-self: stretch; padding: --spacing(2) --spacing(19) --spacing(2) --spacing(3); border-radius: var(--radius-lg);   /* the right padding keeps room for the countdown */
   background: var(--color-primary); color: var(--color-white); @apply text-aqb-label; font-style: normal; font-weight: var(--font-weight-text);   /* Label (16px): a step under the title so a small phone does not scroll (owner, 3 Dec 2026) */
 }
-.ugc__note-time {   /* the countdown after the words: a little room, the clock, then HH:MM in SemiBold (owner, 3 Dec 2026) */
-  display: inline-flex; align-items: center; gap: --spacing(1); margin-left: --spacing(1.5); vertical-align: bottom;
+.ugc__note-time {   /* the countdown out of the words' flow: the clock, then HH:MM in SemiBold, centred on the bubble's right (owner, 3 Dec 2026) */
+  position: absolute; right: --spacing(3); top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; gap: --spacing(1);
   font-weight: var(--font-weight-detail); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
@@ -1139,7 +1139,7 @@ body:has(.portrait) {
    browser's bars accounted for), the frame takes all of it but 16px over and under it */
 .ugc.portrait { min-height: 100dvh; gap: 0; }
 .ugc .ugc__frame { margin-block: --spacing(4); }
-@media (max-height: 640px) { .ugc .ugc__frame { min-height: --spacing(72); } }   /* a short phone (iPhone SE, 568px): the frame gives way so the page does not scroll */   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
+@media (max-height: 640px) { .ugc .ugc__frame { min-height: --spacing(66); } }   /* a short phone (iPhone SE, 568px): the frame gives way so the page does not scroll */   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
 .ugc .ugc__terms { margin: 0 0 --spacing(4); }
 .ugc:not([data-step="time"]) .ugc__terms { display: none; }   /* no empty row for it on the other steps: the frame takes that room (owner, 3 Dec 2026) */
 .ugc__progress {   /* 4 segments: done White, now Blue, next dim, on a black pill so the Blue reads on the box's Blue rays and on photos */

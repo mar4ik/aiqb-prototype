@@ -2913,17 +2913,17 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
   time.addEventListener('input', () => { state.time = time.value; either(); refresh(); });
-  // Either / or (owner, 3 Dec 2026): their own words or AI's guesses, never both. While the box has focus or words, the
-  // guesses are off; a ticked guess turns the box off. Emptying the one turns the other back on
+  // Either / or (owner, 3 Dec 2026): their own words or AI's guesses, never both. Words in the box turn the guesses off
+  // (only focusing it doesn't: a tap on a guess from the open keyboard picks it); a ticked guess turns the box off.
+  // Emptying the one turns the other back on
   function either() {
-    const typing = document.activeElement === time || !!time.value.trim();
+    const typing = !!time.value.trim();
     const picked = state.picks.length > 0;
     time.disabled = picked && !time.value.trim();
     suggest.classList.toggle('is-off', typing && !picked);
     suggest.querySelectorAll('input').forEach((i) => { i.disabled = typing && !picked; });
   }
-  time.addEventListener('focus', either);
-  time.addEventListener('blur', either);
+
   let suggestFor = null, pendingPicks = [];
   // A typed profession («Այլ») asks the server for its three (api/suggest-pains.js, docs/ugc-ai-suggestions.md): three
   // grey bars pulse while it thinks, the answer comes in like the others; no answer in 10 s, or no server (a static

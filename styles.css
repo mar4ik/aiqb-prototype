@@ -2773,7 +2773,7 @@
   }
 
   .ugc__note {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 19) calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     border-radius: var(--radius-lg);
     background: var(--color-primary);
     color: var(--color-white);
@@ -2783,19 +2783,21 @@
     font-weight: var(--tw-font-weight, var(--text-aqb-label--font-weight));
     font-style: normal;
     font-weight: var(--font-weight-text);
-    align-self: flex-start;
+    align-self: stretch;
     position: relative;
   }
 
   .ugc__note-time {
+    right: calc(var(--spacing) * 3);
     align-items: center;
     gap: var(--spacing);
-    margin-left: calc(var(--spacing) * 1.5);
-    vertical-align: bottom;
     font-weight: var(--font-weight-detail);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     display: inline-flex;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
   }
 
   .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note {
@@ -3046,7 +3048,7 @@
 
   @media (max-height: 640px) {
     .ugc .ugc__frame {
-      min-height: calc(var(--spacing) * 72);
+      min-height: calc(var(--spacing) * 66);
     }
   }
 
