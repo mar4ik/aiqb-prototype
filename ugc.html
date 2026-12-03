@@ -167,6 +167,7 @@
       <div class="ugc__nav" data-ugc-nav="time" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
         <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>   <!-- the moment it's made: a Blue button with its word (owner's call, Dec 2026) -->
+        <button type="button" class="ugc__btn ugc__btn--primary" data-ugc-forward aria-label="Իմ նկարը" hidden><i class="ic ic--lg ic--arrow-right" aria-hidden="true"></i></button>   <!-- one picture a day: back to it, «Ստեղծել» stays off -->
       </div>
       <div class="ugc__nav" data-ugc-nav="result" hidden>
         <!-- Back to step 3 to change what takes the time and make it again (owner, 3 Dec 2026), and start again (asks first) -->
@@ -179,6 +180,9 @@
           <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-share aria-label="Կիսվել"><i class="ic ic--lg ic--share" aria-hidden="true"></i></button>
         </div>
       </div>
+      <!-- One picture a day (owner, 3 Dec 2026): while the day runs, a Feed Yellow bubble over the arrows, its tail
+             down at Download, with the time left; start again hides (script.js · ugcStory, dayLimit) -->
+      <p class="ugc__wait" role="status" data-ugc-wait hidden>Վաղը նորից արի՛, նոր պատմություն կնկարենք <b class="ugc__wait-time" data-ugc-wait-time></b></p>
     </div>
 
     <!-- Under the frame, over the tab: shown on step 2 (where «Ստեղծել» is); its room is kept on every step, so the frame's

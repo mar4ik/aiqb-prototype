@@ -2833,11 +2833,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
+  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
   if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
+    if (dayLimit.left() > 0) return step !== 'time';   // the day's picture is made: look back freely, «Ստեղծել» stays off
     if (step === 'photo') return !!state.photoUrl;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
     if (step === 'time') return !!state.time.trim() || state.picks.length > 0;
@@ -2863,7 +2864,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     if (COPY[step]) setCopy(COPY[step]);
     if (step === 'time') fillSuggest();
     refresh();
-    if (step === 'result') generate();
+    if (step === 'result') { if (dayLimit.left() > 0) showSaved(dayLimit.saved() || state.resultUrl); else generate(); }
   }
 
   // A dimmed forward says why for a moment; a ready one moves on
@@ -2871,7 +2872,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $$('[data-ugc-next]').forEach((b) => b.addEventListener('click', () => {
     const step = b.closest('[data-ugc-nav]').dataset.ugcNav;
     if (!ready(step)) {
-      hint.textContent = step === 'about' && state.who === 'other' ? HINTS.aboutOther : HINTS[step];
+      hint.textContent = dayLimit.left() > 0 ? 'Այսօրվա նկարդ արդեն պատրաստ է, նորը՝ վաղը' : step === 'about' && state.who === 'other' ? HINTS.aboutOther : HINTS[step];
       hint.hidden = false;
       clearTimeout(hintTimer);
       hintTimer = setTimeout(() => { hint.hidden = true; }, 2200);
@@ -2913,11 +2914,32 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
   time.addEventListener('input', () => { state.time = time.value; refresh(); });
   let suggestFor = null;
+  // A typed profession («Այլ») asks the server for its three (api/suggest-pains.js, docs/ugc-ai-suggestions.md): three
+  // grey bars pulse while it thinks, the answer comes in like the others; no answer in 10 s, or no server (a static
+  // preview), and the generic three for «Այլ» show instead. Each typed text is asked once per visit
+  const asked = new Map();
+  function askAI(text) {
+    if (!asked.has(text)) {
+      asked.set(text, fetch(`/api/suggest-pains?p=${encodeURIComponent(text)}`, { signal: AbortSignal.timeout(10_000) })
+        .then((r) => r.json()).then((d) => (Array.isArray(d.items) && d.items.length === 3 ? d.items : SUGGEST.other))
+        .catch(() => { asked.delete(text); return SUGGEST.other; }));
+    }
+    return asked.get(text);
+  }
   function fillSuggest() {
     const role = state.who in SUGGEST ? state.who : 'other';
-    if (role === suggestFor) return;   // back and forth keeps the ticks; a new role brings new guesses
-    suggestFor = role; state.picks = [];
-    suggest.replaceChildren(...SUGGEST[role].map((text, n) => {
+    const typed = role === 'other' ? state.text.replace(/\s+/g, ' ').trim() : '';
+    const key = typed ? `other:${typed.toLowerCase()}` : role;
+    if (key === suggestFor) return;   // back and forth keeps the ticks; a new role (or new words) brings new guesses
+    suggestFor = key; state.picks = []; refresh();
+    if (!typed) { renderSuggest(SUGGEST[role]); return; }
+    suggest.setAttribute('aria-busy', 'true');
+    suggest.replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('span'), { className: 'ugc__suggest-skel' })));
+    askAI(typed).then((items) => { if (suggestFor === key) renderSuggest(items); });
+  }
+  function renderSuggest(items) {
+    suggest.removeAttribute('aria-busy');
+    suggest.replaceChildren(...items.map((text, n) => {
       const label = document.createElement('label');
       label.className = 'chip chip--dark chip--wrap';
       label.style.setProperty('--n', n);
@@ -2933,6 +2955,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       return label;
     }));
   }
+
 
   // 3 · Result. The request carries everything the master prompt needs; for now it answers with the sample
   function generate() {
@@ -2960,6 +2983,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         requestAnimationFrame(() => result.classList.add('is-in'));
         if (state.storyUrl) URL.revokeObjectURL(state.storyUrl);
         state.storyUrl = '';
+        state.file = null; makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; dayLimit.start(f); });   // ready before the tap: a share sheet must open from the tap itself
         // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
   }
@@ -3027,14 +3051,31 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // cost). Until then a simulated answer, 2–5 s
   function request() { return new Promise((resolve) => setTimeout(() => resolve(SAMPLE), 2000 + Math.random() * 3000)); }
 
+  // The picture as a file, made once per result (state.file), so Download and Share can hand it over straight from the tap
+  async function makeFile(url) {
+    const blob = await (await fetch(url)).blob();
+    return new File([blob], 'aiqezban.jpg', { type: blob.type || 'image/jpeg' });
+  }
+  const fileNow = async () => state.file || (state.file = await makeFile(state.storyUrl || state.resultUrl));
+  // A phone (touch first): a web page can't write into the photo gallery itself, only the share sheet can, where iOS
+  // has «Save Image» and Android «Save to device» / Gallery. A plain download there lands in Files / Downloads
+  const isPhone = window.matchMedia('(pointer: coarse)').matches;
   async function shareImage() {
     try {
-      const blob = await (await fetch(state.storyUrl || state.resultUrl)).blob();
-      const file = new File([blob], 'aiqezban.jpg', { type: blob.type || 'image/jpeg' });
+      const file = await fileNow();
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     download();
     return true;
+  }
+  async function saveImage() {
+    if (isPhone) {
+      try {
+        const file = await fileNow();
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    download();
   }
   function download() {
     const a = document.createElement('a');
@@ -3069,7 +3110,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
 
   const sheet = document.getElementById('contest-sheet');
-  $('[data-ugc-download]').addEventListener('click', download);
+  $('[data-ugc-download]').addEventListener('click', saveImage);   // phones: the share sheet's «Save Image» puts it in Photos
   $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
 
   const again = document.getElementById('ugc-new');
@@ -3092,5 +3133,47 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
 
 
-  go('photo');
+  // One picture a day (owner, 3 Dec 2026). The prototype keeps the day's picture in this browser (localStorage): back and
+  // «start again» give way to a Feed Yellow bubble with the time left, and coming back within 24 hours opens it again.
+  // A private window or cleared site data gets round it; the real limit belongs on the server with the image API.
+  // ?reset clears it, for testing
+  const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
+  const wait = $('[data-ugc-wait]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
+  forward.addEventListener('click', () => go('result'));
+  const dayLimit = {
+    read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+    left() { const d = this.read(); return d ? Math.max(0, d.at + DAY - Date.now()) : 0; },
+    saved() { const d = this.read(); return d && d.img && this.left() > 0 ? d.img : ''; },
+    start(file) {
+      if (this.left() > 0) return;
+      const at = Date.now();
+      const keep = (img) => { try { localStorage.setItem(KEY, JSON.stringify({ at, img })); } catch { try { localStorage.setItem(KEY, JSON.stringify({ at, img: '' })); } catch {} } };
+      if (!file) { keep(''); showWait(); return; }
+      const r = new FileReader(); r.onload = () => { keep(r.result); showWait(); }; r.onerror = () => { keep(''); showWait(); }; r.readAsDataURL(file);
+    },
+  };
+  if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(KEY); } catch {} }
+  let waitTimer = 0;
+  function showWait() {
+    const ms = dayLimit.left();
+    clearTimeout(waitTimer);
+    wait.hidden = ms <= 0; again_.hidden = ms > 0; forward.hidden = ms <= 0; root.classList.toggle('is-waiting', ms > 0);
+    refresh();
+    if (ms <= 0) return;
+    const mins = Math.max(1, Math.floor(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+    waitTime.textContent = h ? `${h} ժ ${m} ր հետո` : `${m} ր հետո`;   // 23 ժ 59 ր հետո
+    waitTimer = setTimeout(showWait, 30000);
+  }
+  function showSaved(url) {   // the day's picture, back without making a new one
+    state.run++;
+    state.resultUrl = url; state.file = null; makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; });
+    result.src = url; result.hidden = false;
+    root.classList.remove('is-busy'); run.hidden = true; navs.result.hidden = false;
+    setCopy(COPY.done); refresh();
+    requestAnimationFrame(() => result.classList.add('is-in'));
+    showWait();
+  }
+
+  showWait();
+  go(dayLimit.saved() ? 'result' : 'photo');
 })();

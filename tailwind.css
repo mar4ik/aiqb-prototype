@@ -1151,11 +1151,20 @@ body:has(.portrait) {
   padding: 0 --spacing(4) --spacing(3); overflow-y: auto;
 }
 .ugc__label { @apply text-aqb-caption; color: color-mix(in oklab, var(--color-white) 82%, var(--color-black)); }
-.ugc__other { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(3.5); border-radius: var(--radius-2xl); background: var(--color-black); }
+.ugc__other { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(3.5); border-radius: var(--radius-2xl); background: var(--color-black); transition: box-shadow .15s; }
+.ugc__other:focus-within { box-shadow: inset 0 0 0 2px var(--color-primary); }   /* typing in it: a Blue ring, like a picked chip (owner, 3 Dec 2026) */
 .ugc__textarea { width: 100%; resize: none; border: 0; outline: none; padding: 0; background: transparent; color: var(--color-white); @apply text-aqb-body-s; }
 .ugc__textarea::placeholder { color: color-mix(in oklab, var(--color-white) 72%, var(--color-black)); }   /* light enough to read on Black */
 .ugc__suggest-title { display: flex; align-items: center; gap: --spacing(1.5); }
 .ugc__suggest { display: flex; flex-direction: column; gap: --spacing(1); }
+.ugc__suggest-skel {   /* while AI thinks of a typed profession's three: a chip's height, pulsing (script.js · fillSuggest) */
+  display: block; height: --spacing(10); border-radius: var(--radius-xl);
+  background: color-mix(in oklab, var(--color-white) 10%, var(--color-black)); animation: suggest-skel 1.1s ease-in-out infinite alternate;
+}
+.ugc__suggest-skel:nth-child(2) { animation-delay: .15s; }
+.ugc__suggest-skel:nth-child(3) { animation-delay: .3s; }
+@keyframes suggest-skel { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ugc__suggest-skel { animation: none; } }
 /* Step 3 packs closer: the box's title, the box, the AI line and three guesses fit a phone over the arrows */
 .ugc__panel[data-ugc-panel="time"] { gap: --spacing(2.5); padding-bottom: 0; }
 .ugc__panel[data-ugc-panel="time"] .chip--wrap { padding-block: --spacing(1.5); }   /* still 40px a row (min-height), two-line ones a little shorter */
@@ -1184,6 +1193,18 @@ body:has(.portrait) {
 }
 .ugc__nav { position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: --spacing(4); display: flex; align-items: center; justify-content: space-between; }
 .ugc__mid { display: flex; gap: --spacing(4); }
+.ugc__wait {   /* one picture a day: a Feed Yellow bubble over the arrows, its tail down at Download (two lines at every phone width) */
+  position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: calc(--spacing(4) + --spacing(14) + --spacing(3));
+  margin: 0; padding: --spacing(2) --spacing(3); border-radius: var(--radius-xl);
+  background: var(--color-feed-yellow); color: var(--color-black); @apply text-aqb-caption;
+}
+.ugc__wait::after {   /* the tail: down from the bubble's foot to Download's centre (share 56 + gap 16 + half of 56 from the right) */
+  content: ""; position: absolute; right: calc(--spacing(25) - --spacing(2)); bottom: calc(--spacing(2.5) * -1 + 1px); width: --spacing(4); height: --spacing(2.5);
+  background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ugc__wait-time { display: block; font-weight: var(--font-weight-detail); white-space: nowrap; }   /* the time left on its own line */
+.ugc__wait[hidden], .ugc:not([data-step="result"]) .ugc__wait { display: none; }
+.ugc.is-waiting[data-step="result"] .ugc__result { bottom: calc(--spacing(22) + --spacing(14) + --spacing(2)); }   /* the picture steps up over the bubble */
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
   position: relative; flex: none; width: --spacing(14); height: --spacing(14);
@@ -2998,7 +3019,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .chip--dark { background: var(--color-black); color: var(--color-white); border-color: color-mix(in oklab, var(--color-white) 22%, var(--color-black)); cursor: pointer; }   /* on Black (the UGC page's «Ով ես»); a radio inside (.dock__input) picks it */
 .chip--dark:has(:checked) { background: var(--color-primary); border-color: var(--color-primary); }
 .chip--dark:has(:focus-visible) { outline: 2px solid var(--color-white); outline-offset: 2px; }
-.chip--lg { height: --spacing(11); padding-inline: --spacing(4); }   /* size step: 44px, a tap target where the chip is the answer */
+.chip--lg { height: --spacing(11); padding-inline: --spacing(4); @apply text-aqb-label; }   /* size step: 44px, Label (16px) text, a tap target where the chip is the answer */
 .chip--wrap {   /* an answer that is a phrase: the column's width, its words wrapping, a ✓ once ticked (AI's guesses on ugc.html step 3) */
   width: 100%; height: auto; min-height: --spacing(10); justify-content: space-between; gap: --spacing(3);
   padding: --spacing(2) --spacing(4); border-radius: var(--radius-xl); white-space: normal; text-align: left; @apply text-aqb-label;
