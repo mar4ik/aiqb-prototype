@@ -3055,11 +3055,6 @@
     display: flex;
   }
 
-  .contest__logos {
-    gap: calc(var(--spacing) * 3);
-    display: flex;
-  }
-
   .contest__app {
     white-space: nowrap;
   }

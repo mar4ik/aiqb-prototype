@@ -1133,7 +1133,6 @@ body:has(.portrait) {
   @apply text-aqb-label italic; font-weight: var(--font-weight-headline);
 }
 .contest__text { display: flex; flex-direction: column; gap: --spacing(2); }
-.contest__logos { display: flex; gap: --spacing(3); }   /* where to post: the three logos under the words (ugc.html) */
 .contest__app { white-space: nowrap; }   /* «Instagram-ում», «#AIՔեզԲան-ը»: never split at the hyphen */
 .contest__meta { @apply text-aqb-caption; }
 
