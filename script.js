@@ -3030,8 +3030,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     { panel: 2, lines: ['AI Քեզ Բան!!!', 'Էս հլը ձեռքո՞վ ես անում'] },
     { panel: 4, lines: ['AI Քեզ Բա՜ն,', 'խի սենց կարելի՞ էր'] },
   ];
-  // TEST (owner, 4 Dec 2026): words in all four panels. Only when the server made the comic with the test prompt
-  // (lib/comic-prompt-v2.mjs, answer { prompt: 'v2' }), which keeps the top third of panels 1 and 3 plain too. Both lines
+  // Words in all four panels (owner, 4 Dec 2026): when the server made the comic with the v2 prompt (lib/comic-prompt-v2.mjs,
+  // the default; answer { prompt: 'v2' }), which keeps the top third of panels 1 and 3 plain too. Both lines
   // at one size (size: [first, second] as parts of the panel's width; the default is the shout over a smaller line)
   const BUBBLES_V2 = [
     { panel: 1, lines: ['Էս ինչքա՜ն', 'ժամանակ ա խլում…'], size: [0.09, 0.09] },
@@ -3139,10 +3139,10 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       const body = new FormData();
       body.append('photo', await jpegOf(file), 'photo.jpg');
       body.append('who', who || ''); body.append('time', time || ''); body.append('style', style || '');
-      try { if (sessionStorage.getItem('aqb-ugc-prompt') === 'v2') body.append('prompt', 'v2'); } catch {}   // TEST: ?prompt=v2 (ugc.html)
+      try { if (sessionStorage.getItem('aqb-ugc-prompt') === 'live') body.append('prompt', 'live'); } catch {}   // ?prompt=live: the earlier comic, to compare (ugc.html)
       const res = await fetch(`/api/generate-comic${MOCK ? '?mock=1' : ''}`, { method: 'POST', body, signal: AbortSignal.timeout(120_000) });
       const data = await res.json().catch(() => ({}));
-      state.comicPrompt = data.prompt || '';   // TEST: 'v2' adds the panel 1 and 3 bubbles (BUBBLES_V2)
+      state.comicPrompt = data.prompt || '';   // 'v2' adds the panel 1 and 3 bubbles (BUBBLES_V2)
       if (data.image) return data.image;
       console.warn('generate-comic: sample shown', res.status, data.error || data.source || '');
     } catch (err) {

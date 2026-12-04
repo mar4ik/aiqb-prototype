@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- ?reset clears the day's picture (testing: one a day per browser, ugc.html · dayLimit) -->
-  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'v2') sessionStorage.setItem('aqb-ugc-prompt', 'v2'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } })();</script>   <!-- TEST: ?prompt=v2, see ugc.html -->
+  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } })();</script>   <!-- ?prompt=live: the earlier comic, see ugc.html -->
   <title>iPhone Duo — AI քեզ բան</title>
   <meta name="description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
   <meta name="robots" content="noindex" />   <!-- the contest's start page, a draft (Dec 2026) -->
