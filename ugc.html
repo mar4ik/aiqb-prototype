@@ -16,15 +16,15 @@
   <meta property="og:description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի կոմիքս՝ ինչպես AI-ն կհեշտացնի քո օրը։" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aiqb-prototype.vercel.app/ugc" />
-  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/iphone-duo.jpg" />   <!-- the link preview: the eye logo, the line and the phone on Black, 1200 × 630 -->
+  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="AI քեզ բան · Շահի՛ր iPhone Duo" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/iphone-duo.jpg" />
+  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-18" />
+  <link rel="stylesheet" href="styles.css?v=ugc-21" />
 </head>
 <body>
 
@@ -212,15 +212,14 @@
   <dialog class="modal modal--sheet" id="contest-sheet" aria-labelledby="contest-title">
     <div class="modal__panel">
       <div class="modal__head">
-        <span class="contest__grip" aria-hidden="true"></span>
-        <span class="contest__kicker">Մրցույթ</span>
+        <span class="contest__grip" aria-hidden="true"></span>   <!-- no «Մրցույթ» kicker here (owner, 4 Dec 2026) -->
         <h2 class="modal__title" id="contest-title">Հավաքիր լայքեր ու շահիր</h2>
         <button type="button" class="dismiss" data-close aria-label="Փակել"><i class="ic ic--x" aria-hidden="true"></i></button>
       </div>
       <ol class="contest__steps">
-        <li><span class="contest__num">1</span>Տեղադրիր Instagram-ում կամ TikTok-ում</li>
-        <li><span class="contest__num">2</span>Նշիր #AIՔեզԲան-ը</li>
-        <li><span class="contest__num">3</span>Կանչիր ընկերներիդ լայքելու</li>
+        <li><span class="contest__num">1</span><span class="contest__text"><span>Տեղադրիր <span class="contest__app">Instagram-ում</span>, <span class="contest__app">Facebook-ում</span> կամ <span class="contest__app">TikTok-ում</span></span><span class="contest__logos" aria-hidden="true"><i class="ic ic--lg ic--instagram"></i><i class="ic ic--lg ic--facebook"></i><i class="ic ic--lg ic--tiktok"></i></span></span></li>
+        <li><span class="contest__num">2</span><span class="contest__text"><span>Նշիր <span class="contest__app">#AIՔեզԲան-ը</span></span></span></li>
+        <li><span class="contest__num">3</span><span class="contest__text">Կանչիր ընկերներիդ լայքելու</span></li>
       </ol>
       <p class="contest__meta">Ավարտ՝ [ԱՄՍԱԹԻՎ] · <a class="text-link" href="#">Պայմաններ</a></p>   <!-- TODO: the end date and the terms link -->
     </div>
