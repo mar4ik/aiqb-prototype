@@ -11,8 +11,11 @@
 //   OPENAI_IMAGE_QUALITY  optional: low | medium | high | auto (default medium: about 20–60 s)
 //   GEMINI_API_KEY        the alternative: used when there is no OpenAI key, or when COMIC_PROVIDER=gemini
 //   GEMINI_IMAGE_MODEL    optional, as in api/stylize.js
+//   COMIC_PROMPT          optional, TEST: v2 uses lib/comic-prompt-v2.mjs; set it only locally, never on Vercel
+//   (a form field prompt=v2, sent by ugc.html after a test link's ?prompt=v2, does the same for that one comic)
 import sharp from 'sharp';
 import { comicPrompt } from '../lib/comic-prompt.mjs';
+import { comicPromptV2 } from '../lib/comic-prompt-v2.mjs';   // TEST: only where COMIC_PROMPT=v2 (a local .env.local), never live
 
 const MAX_PHOTO = 4 * 1024 * 1024;   // Vercel refuses bodies over 4.5 MB; the page's downscale keeps far under
 const OPENAI_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-sunburst';
@@ -100,10 +103,11 @@ export async function POST(request) {
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer()
       .catch(() => null);
     if (!clean) return reply(400, { error: 'photo' });
-    const prompt = comicPrompt({ who, time });
+    const v2 = process.env.COMIC_PROMPT === 'v2' || form.get('prompt') === 'v2';   // TEST: a local env, or a test link's ?prompt=v2 (ugc.html)
+    const prompt = v2 ? comicPromptV2({ who, time }) : comicPrompt({ who, time });
     const picture = await (use === 'openai' ? openai(clean, prompt) : gemini(clean, prompt));
     const jpeg = await sharp(picture).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-    return reply(200, { image: `data:image/jpeg;base64,${jpeg.toString('base64')}`, source: use });
+    return reply(200, { image: `data:image/jpeg;base64,${jpeg.toString('base64')}`, source: use, ...(v2 && { prompt: 'v2' }) });   // TEST: tells the page to add the panel 1 and 3 bubbles
   } catch (err) {
     console.error('generate-comic failed', use, err.message);   // the error only: never the photo or the answers
     return reply(502, { error: 'failed' });

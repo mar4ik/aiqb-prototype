@@ -3000,7 +3000,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     result.hidden = true; result.classList.remove('is-in');
     refresh();
     request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
-      .then((url) => watermark(url, url !== SAMPLE).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
+      .then((url) => watermark(url, url !== SAMPLE && (state.comicPrompt === 'v2' ? [...BUBBLES_V2, ...BUBBLES] : true)).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
@@ -3030,14 +3030,21 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     { panel: 2, lines: ['AI Քեզ Բան!!!', 'Էս հլը ձեռքո՞վ ես անում'] },
     { panel: 4, lines: ['AI Քեզ Բա՜ն,', 'խի սենց կարելի՞ էր'] },
   ];
-  function drawBubbles(g, x0, y0, w, h) {
+  // TEST (owner, 4 Dec 2026): words in all four panels. Only when the server made the comic with the test prompt
+  // (lib/comic-prompt-v2.mjs, answer { prompt: 'v2' }), which keeps the top third of panels 1 and 3 plain too. Both lines
+  // at one size (size: [first, second] as parts of the panel's width; the default is the shout over a smaller line)
+  const BUBBLES_V2 = [
+    { panel: 1, lines: ['Էս ինչքա՜ն', 'ժամանակ ա խլում…'], size: [0.09, 0.09] },
+    { panel: 3, lines: ['AI-ով նայի՝', 'ինչ արագ ա'], size: [0.09, 0.09] },
+  ];
+  function drawBubbles(g, x0, y0, w, h, list = BUBBLES) {
     const pw = w / 2, ph = h / 2;
     const font = (px) => `italic 800 ${Math.round(px)}px "Adelle Sans ARM", sans-serif`;
     const fit = (text, px, max) => { g.font = font(px); while (g.measureText(text).width > max && px > 8) { px *= 0.95; g.font = font(px); } return px; };
-    BUBBLES.forEach(({ panel, lines }) => {
-      const px = x0 + pw, py = y0 + (panel === 4 ? ph : 0);
+    list.forEach(({ panel, lines, size = [0.12, 0.08] }) => {
+      const px = x0 + (panel % 2 ? 0 : pw), py = y0 + (panel > 2 ? ph : 0);   // 1 2 / 3 4
       const bw = pw * 0.86, bx = px + (pw - bw) / 2, by = py + ph * 0.045, pad = pw * 0.06;
-      const s1 = fit(lines[0], pw * 0.12, bw - 2 * pad), s2 = fit(lines[1], pw * 0.08, bw - 2 * pad);
+      const s1 = fit(lines[0], pw * size[0], bw - 2 * pad), s2 = fit(lines[1], pw * size[1], bw - 2 * pad);
       const bh = pad * 1.3 + s1 * 1.05 + s2 * 1.25, r = Math.min(bh * 0.4, pw * 0.1);
       const tx = bx + bw * 0.42, tail = ph * 0.075;
       g.beginPath();   // the cream bubble with a black outline and a tail pointing down at the speaker
@@ -3063,7 +3070,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, ih);
     g.drawImage(img, Math.round((W - iw) / 2), 0, iw, ih);
-    if (bubbles) drawBubbles(g, Math.round((W - iw) / 2), 0, iw, ih);
+    if (bubbles) drawBubbles(g, Math.round((W - iw) / 2), 0, iw, ih, Array.isArray(bubbles) ? bubbles : BUBBLES);
     g.fillStyle = '#000'; g.fillRect(0, y, W, bh);   // Black, not Blue: the white marks read stronger on it (owner, 3 Dec 2026)
     const lh = Math.min(64, Math.round(bh * 0.4)), lw = Math.round(lh * 1100 / 201);
     g.drawImage(logo, m, y + (bh - lh) / 2, lw, lh);
@@ -3132,8 +3139,10 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       const body = new FormData();
       body.append('photo', await jpegOf(file), 'photo.jpg');
       body.append('who', who || ''); body.append('time', time || ''); body.append('style', style || '');
+      try { if (sessionStorage.getItem('aqb-ugc-prompt') === 'v2') body.append('prompt', 'v2'); } catch {}   // TEST: ?prompt=v2 (ugc.html)
       const res = await fetch(`/api/generate-comic${MOCK ? '?mock=1' : ''}`, { method: 'POST', body, signal: AbortSignal.timeout(120_000) });
       const data = await res.json().catch(() => ({}));
+      state.comicPrompt = data.prompt || '';   // TEST: 'v2' adds the panel 1 and 3 bubbles (BUBBLES_V2)
       if (data.image) return data.image;
       console.warn('generate-comic: sample shown', res.status, data.error || data.source || '');
     } catch (err) {
