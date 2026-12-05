@@ -3088,7 +3088,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
     await Promise.all(['italic 800 62px "Adelle Sans ARM"', '400 62px "Adelle Sans ARM"', '600 26px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
-    const W = 1080, H = 1350, IH = 900, m = 60, textW = 820, LH = 1.22, GAP = 26;
+    const W = 1080, H = 1350, IH = 900, m = 60, textW = 820, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
