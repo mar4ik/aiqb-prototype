@@ -1,7 +1,7 @@
 // POST /api/ugc — the UGC story card (ugc.html, script.js · 17).
 //   multipart: photo (an image, ≤ 8 MB; the page sends a JPEG ≤ 1024px), who (the role), time (what takes their time),
 //              history (optional, repeated: the entries earlier answers returned, so a retry avoids them)
-//   → 200 { image, question, concept, history }: history is this generation's entry for the page to send back next time; image is a data URL of the text-free 9:8 picture (1152 × 1024); question is line 1 of the
+//   → 200 { image, question, concept, history }: history is this generation's entry for the page to send back next time; image is a data URL of the text-free 6:5 picture (1229 × 1024); question is line 1 of the
 //     footer; the page draws the card (picture + footer) itself, as it draws the logo
 //   → 4xx / 5xx { error }: an Armenian message
 // Three calls, prompts in lib/ugc-prompts.mjs: IMAGE by OpenAI (photo + prompt → picture, /v1/images/edits); DESCRIBE
@@ -33,7 +33,7 @@ const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
-// The photo + the prompt → the picture. The images API has no 9:8: it makes 1536 × 1024 (3:2) and the server trims the sides to 9:8 (below)
+// The photo + the prompt → the picture. The images API has no 6:5: it makes 1536 × 1024 (3:2) and the server trims the sides to 6:5 (below)
 async function makeImage(photo, vars, variation) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);

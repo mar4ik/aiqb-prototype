@@ -3092,7 +3092,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    // the picture: cover the top 960 (the server sends 9:8, the same shape, so nothing is cut)
+    // the picture: cover the top 900 (the server sends 6:5, the same shape, so nothing is cut)
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let sw = iw, sh = Math.round(iw * IH / W);
     if (sh > ih) { sh = ih; sw = Math.round(ih * W / IH); }

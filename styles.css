@@ -3353,18 +3353,19 @@
   .ugc__suggest-skel {
     height: calc(var(--spacing) * 10);
     border-radius: var(--radius-xl);
-    background: #1a1a1a;
+    border: 1px solid #383838;
     display: block;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
     .ugc__suggest-skel {
-      background: color-mix(in oklab, var(--color-white) 10%, var(--color-black));
+      border: 1px solid color-mix(in oklab, var(--color-white) 22%, var(--color-black));
     }
   }
 
   .ugc__suggest-skel {
-    animation: 1.1s ease-in-out infinite alternate suggest-skel;
+    background: var(--color-black);
+    animation: 1.2s ease-in-out infinite suggest-skel;
   }
 
   .ugc__suggest-skel:nth-child(2) {
@@ -3375,18 +3376,45 @@
     animation-delay: .3s;
   }
 
+  .ugc__panel[data-ugc-panel="time"]:has([data-ugc-suggest][aria-busy="true"]) .ugc__suggest-title .ic--sparkles {
+    animation: 1.2s ease-in-out infinite suggest-twinkle;
+  }
+
   @keyframes suggest-skel {
-    from {
-      opacity: .45;
+    0%, 100% {
+      background: var(--color-black);
     }
 
-    to {
+    50% {
+      background: color-mix(in oklab, var(--color-white) 16%, var(--color-black));
+    }
+  }
+
+  @keyframes suggest-twinkle {
+    0%, 100% {
       opacity: 1;
+      scale: 1;
+    }
+
+    50% {
+      opacity: .4;
+      scale: .8;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ugc__suggest-skel {
+      background: #1a1a1a;
+      animation: none;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .ugc__suggest-skel {
+        background: color-mix(in oklab, var(--color-white) 10%, var(--color-black));
+      }
+    }
+
+    .ugc__panel[data-ugc-panel="time"]:has([data-ugc-suggest][aria-busy="true"]) .ugc__suggest-title .ic--sparkles {
       animation: none;
     }
   }
