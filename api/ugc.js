@@ -83,9 +83,21 @@ async function openaiText(text, picture) {
 }
 
 // A question that breaks the footer's rules (too long, no ՞, a banned word) falls back rather than spoil the card
-function valid(q) {
-  return q && q.length <= 60 && /՞/.test(q) && !/ձեռքով|աշխատանք|գործ|AI|[A-Za-z]/.test(q);
+
+// Why a question was rejected (for the retry and the log); '' when it passes
+function problem(q) {
+  if (!q) return 'empty';
+  if (q.length > 60) return 'longer than 55 characters';
+  if (!/՞/.test(q)) return 'no Armenian question mark ՞ on the stressed word';
+  if (/ձեռքով|աշխատանք|գործ/.test(q)) return 'uses a banned word';
+  if (/AI|[A-Za-z]/.test(q)) return 'contains Latin letters or AI';
+  return '';
 }
+const tidy = (q) => {
+  q = q.replace(/^["«»“”']+|["«»“”']+$/g, '').split('\n')[0].trim().replace(/\?$/, '։').replace(/:$/, '։');
+  if (q && !/[։]$/.test(q)) q += '։';
+  return q.charAt(0).toLocaleLowerCase('hy') + q.slice(1);   // it follows «AI քեզ բա՜ն,»
+};
 
 async function makeQuestion(picture, vars) {
   let seen = {};
@@ -93,12 +105,16 @@ async function makeQuestion(picture, vars) {
     const raw = await chat(fill(DESCRIBE_PROMPT, vars), picture);
     try { seen = JSON.parse(raw.replace(/^```(json)?|```$/g, '').trim()); } catch { seen = { concept: raw.slice(0, 300) }; }
     const concept = [seen.concept, seen.ai_task && `AI helps with: ${seen.ai_task}`].filter(Boolean).join(' ');
-    let q = await chat(fill(FOOTER_PROMPT, { ...vars, image_concept: concept }));
-    q = q.replace(/^["«»“”']+|["«»“”']+$/g, '').split('\n')[0].trim();
-    if (q && !/[։:]$/.test(q)) q += '։';
-    q = q.replace(/:$/, '։');
-    q = q.charAt(0).toLocaleLowerCase('hy') + q.slice(1);   // it follows «AI քեզ բա՜ն,»
-    return { question: valid(q) ? q : FALLBACK_QUESTION, concept, seen };
+    const prompt = fill(FOOTER_PROMPT, { ...vars, image_concept: concept });
+    // Up to three tries: a rejected question goes back with the reason, so the fallback is rare
+    let q = '', why = '';
+    for (let i = 0; i < 3; i++) {
+      q = tidy(await chat(i ? `${prompt}\n\nYour previous answer «${q}» was rejected: ${why}. Write a new one that follows every rule.` : prompt));
+      why = problem(q);
+      if (!why) return { question: q, concept, seen };
+      console.warn('ugc question rejected', JSON.stringify({ q, why }));
+    }
+    return { question: FALLBACK_QUESTION, concept, seen };
   } catch (err) {
     console.error('ugc question failed', err.message);
     return { question: FALLBACK_QUESTION, concept: '', seen };
