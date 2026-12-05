@@ -1,7 +1,7 @@
 // POST /api/ugc — the UGC story card (ugc.html, script.js · 17).
-//   multipart: photo (an image, ≤ 8 MB; the page sends a JPEG ≤ 1536px), who (the role), time (what takes their time),
+//   multipart: photo (an image, ≤ 8 MB; the page sends a JPEG ≤ 1024px), who (the role), time (what takes their time),
 //              history (optional, repeated: the entries earlier answers returned, so a retry avoids them)
-//   → 200 { image, question, concept, history }: history is this generation's entry for the page to send back next time; image is a data URL of the text-free 4:5 picture; question is line 1 of the
+//   → 200 { image, question, concept, history }: history is this generation's entry for the page to send back next time; image is a data URL of the text-free 9:8 picture (1152 × 1024); question is line 1 of the
 //     footer; the page draws the card (picture + footer) itself, as it draws the logo
 //   → 4xx / 5xx { error }: an Armenian message
 // Three calls, prompts in lib/ugc-prompts.mjs: IMAGE by OpenAI (photo + prompt → picture, /v1/images/edits); DESCRIBE
@@ -9,17 +9,17 @@
 // Gemini, which writes Armenian better (owner, 5 Dec 2026). No GEMINI_API_KEY: the text falls back to OpenAI chat.
 // If DESCRIBE or FOOTER fail, the card still comes back, with FALLBACK_QUESTION.
 // Env (Vercel → Settings → Environment Variables; never in git): OPENAI_API_KEY (the image); GEMINI_API_KEY (the text,
-// the same key /promo uses); optional OPENAI_IMAGE_MODEL, GEMINI_TEXT_MODEL, OPENAI_TEXT_MODEL (check the current IDs). No key, or ?mock=1: after 2.8 s the sample comic
-// comes back with a sample question.
+// the same key /promo uses); optional OPENAI_IMAGE_MODEL, GEMINI_TEXT_MODEL, OPENAI_TEXT_MODEL (check the current IDs). No key, or ?mock=1: after 2.8 s the sample picture
+// (assets/ugc/comic.jpg, the old comic) comes back with a sample question.
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { IMAGE_PROMPT, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
 import { newSeed, drawDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
-const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
+const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-sunburst';   // the comic's model (api/generate-comic.js); 'gpt-image-1' no longer exists (OpenAI 400, 5 Dec 2026)
 const GEMINI_TEXT = process.env.GEMINI_TEXT_MODEL || 'gemini-flash-latest';
-const OPENAI_TEXT = process.env.OPENAI_TEXT_MODEL || 'gpt-4.1-mini';
+const OPENAI_TEXT = process.env.OPENAI_TEXT_MODEL || 'gpt-6-luna';   // as api/suggest-pains.js; only used without GEMINI_API_KEY
 const SAMPLE = new URL('../assets/ugc/comic.jpg', import.meta.url);   // shipped with the function (vercel.json → includeFiles)
 const MSG = {
   photo: 'Նկարը չհաջողվեց կարդալ։ Ընտրիր ուրիշ նկար։',
@@ -33,7 +33,7 @@ const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
-// The photo + the prompt → the picture. The images API has no 4:5: it makes 1024 × 1536 (2:3) and the page crops
+// The photo + the prompt → the picture. The images API has no 9:8: it makes 1536 × 1024 (3:2) and the server trims the sides to 9:8 (below)
 async function makeImage(photo, vars, variation) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);

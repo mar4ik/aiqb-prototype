@@ -2839,11 +2839,11 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 })();
 
 /* ============================================================
-   17 · UGC STORY (ugc.html) — photo → about you → a 4-panel comic (one style for the MVP), three steps in one page (main[data-step]), so
+   17 · UGC STORY (ugc.html) — photo → about you → what takes your time → a picture card (4:5), four steps in one page (main[data-step]), so
    the photo survives between them. The frame never moves: the step bar at its top, back always bottom left, forward always
-   bottom right (a dimmed forward says why on a tap). No image API yet (owner's call, Dec 2026): generate() stands in for
-   the request and resolves when its answer comes; the gift box shakes until then, with no fixed loading time, and the
-   comic fades in once it has loaded. The contest tab opens its sheet, as on promo.html
+   bottom right (a dimmed forward says why on a tap). generate() asks api/ugc.js for the picture and the question and
+   draws the card; the gift box shakes until the answer comes, with no fixed loading time, and the
+   card fades in once it has loaded. The contest tab opens its sheet, as on promo.html
    ============================================================ */
 (function ugcStory() {
   const root = document.querySelector('[data-ugc]');
@@ -2857,6 +2857,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
     time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
     busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
+    failed: { title: 'Ինչ-որ բան սխալ գնաց, կրկին փորձիր', sub: '' },   // the request failed: back to step 3, answers kept, «create» tries again (owner, 5 Dec 2026)
     // While it's made (up to a minute with the real model): a line under the gift box, over the running bar, moves on so the
     // wait reads as progress; the header bubble keeps «busy» (owner, 3 Dec 2026)
     busyMore: [[0, 'Նկարը պատրաստվում է…'], [8, 'Մոտ մեկ րոպե կտևի…'], [18, 'Քեզ դարձնում ենք հերոս…'], [32, 'Համարյա պատրաստ է…'], [50, 'Վերջին շտրիխներն ենք անում…']],   // one line each, even at 320px
@@ -2875,7 +2876,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     'Բժիշկ': ['Բժշկական գրառումներ ու փաստաթղթեր լրացնելը', 'Հիվանդների հարցերին պատասխանելը', 'Նոր հետազոտություններ կարդալը'],
     other: ['Նամակներ ու հաղորդագրություններ գրելը', 'Փաստաթղթեր ու հաշվետվություններ պատրաստելը', 'Տեղեկություն փնտրելն ու ամփոփելը'],
   };
-  const SAMPLE = 'assets/ugc/comic.jpg';   // the sample result until the image API is chosen
+  const SAMPLE = 'assets/ugc/comic.jpg';   // left from the comic: nothing uses it now (api/ugc.js sends its own sample on ?mock=1)
 
   const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
   const box = $('[data-ugc-box]'), photo = $('[data-ugc-photo]'), remove = $('[data-ugc-remove]');
@@ -3066,6 +3067,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         state.storyUrl = '';
         state.file = null; dayLimit.start(null); makeFile(url).then((f) => { if (state.resultUrl === url) state.file = f; dayLimit.start(f); });   // ready before the tap: a share sheet must open from the tap itself
         // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
+      })
+      .catch((err) => {   // never wait for ever: say so in the head bubble and go back where a tap tries again
+        if (run_ !== state.run || state.step !== 'result') return;
+        console.warn('ugc: failed', err && err.message);
+        go(err && err.photo ? 'photo' : 'time');
+        setCopy(err && err.photo && err.message !== 'failed' ? { title: err.message, sub: '' } : COPY.failed);   // the photo: the server's own words (too big, unreadable)
       });
   }
   // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture fills the top 960, the text
@@ -3081,7 +3088,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    // the picture: cover the top 960 (the server sends 6:5, so only a sliver is trimmed)
+    // the picture: cover the top 960 (the server sends 9:8, the same shape, so nothing is cut)
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let sw = iw, sh = Math.round(iw * IH / W);
     if (sh > ih) { sh = ih; sw = Math.round(ih * W / IH); }
@@ -3133,7 +3140,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     return URL.createObjectURL(blob);
   }
 
-  // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the comic, then
+  // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the picture, then
   // #AIՔեզԲան on a tilted Feed Yellow band and the site, so a story carries the brand and the contest's tag
   const TM_MARK = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
   async function storyImage(src) {
@@ -3179,7 +3186,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
     const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.image) throw new Error(data.error || 'failed');
+    if (!res.ok || !data.image) throw Object.assign(new Error(data.error || 'failed'), { photo: res.status === 400 || res.status === 413 });   // 400 / 413: the photo itself (api/ugc.js · MSG)
     if (data.history) history.push(data.history);
     state.question = data.question;
     return data.image;
