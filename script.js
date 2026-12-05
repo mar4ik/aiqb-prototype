@@ -2857,7 +2857,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
     time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
     busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
-    failed: { title: 'Ինչ-որ բան սխալ գնաց, կրկին փորձիր', sub: '' },   // the request failed: back to step 3, answers kept, «create» tries again (owner, 5 Dec 2026)
+    failed: { title: 'Ինչ-որ բան սխալ գնաց, կրկին փորձիր', sub: '' },
+    saved: { title: 'Նկարը պահված է', sub: '' },   // a phone's download went through: a few seconds in the head bubble, then back (owner, 5 Dec 2026)   // the request failed: back to step 3, answers kept, «create» tries again (owner, 5 Dec 2026)
     // While it's made (up to a minute with the real model): a line under the gift box, over the running bar, moves on so the
     // wait reads as progress; the header bubble keeps «busy» (owner, 3 Dec 2026)
     busyMore: [[0, 'Նկարը պատրաստվում է…'], [8, 'Մոտ մեկ րոպե կտևի…'], [18, 'Քեզ դարձնում ենք հերոս…'], [32, 'Համարյա պատրաստ է…'], [50, 'Վերջին շտրիխներն ենք անում…']],   // one line each, even at 320px
@@ -3079,7 +3080,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // the bottom 390 on Black. Left: one sentence — «AI քեզ բա՜ն,» (ExtraBold Italic, Orange) + the question (Regular, white,
   // made per person by /api/ugc, starts lower-case) and, as its own paragraph, «Դրա համար AI կա։» (ExtraBold Italic,
   // Orange); 62px, line height 1.22, stepping down to 44 for long questions; the block is centred vertically. Top right,
-  // inside the black: the brand eyes with ™ and aiqezban.ai under them. All drawn in code: the image model spoils text
+  // inside the black: the brand eyes with ™, #AIՔեզԲան (bold) and aiqezban.ai under them. All drawn in code: the image model spoils text
   // The brand eyes (trademark.svg): white eyes, black pupils; TM_MARK (the ™) is declared further down
   const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
   const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
@@ -3136,9 +3137,11 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
-    g.font = '600 26px "Adelle Sans ARM", sans-serif';
-    g.fillStyle = '#D1D1D1'; g.textAlign = 'right';
-    g.fillText('aiqezban.ai', W - m, ey + 62 * k + 44);
+    g.textAlign = 'right';
+    g.font = 'italic 800 30px "Adelle Sans ARM", sans-serif';   // the contest hashtag, bold, under the eyes
+    g.fillStyle = '#fff'; g.fillText('#AIՔեզԲան', W - m, ey + 62 * k + 46);
+    g.font = '600 24px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#D1D1D1'; g.fillText('aiqezban.ai', W - m, ey + 62 * k + 84);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
@@ -3225,10 +3228,20 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     if (isPhone) {
       try {
         const file = await fileNow();
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-      } catch (e) { if (e && e.name === 'AbortError') return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); confirmSaved(); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }   // the menu closed with nothing picked: no message
     }
     download();
+    if (isPhone) confirmSaved();
+  }
+  // «Նկարը պահված է» once the phone's share menu closes with something picked (the page can't tell Save Image from a chat
+  // app) or the plain download went: 3 s in the head bubble, then the result's own line again
+  let savedTimer = 0;
+  function confirmSaved() {
+    if (state.step !== 'result') return;
+    setCopy(COPY.saved);
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { if (state.step === 'result') setCopy(COPY.done); }, 3000);
   }
   function download() {
     const a = document.createElement('a');
