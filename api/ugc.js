@@ -44,7 +44,7 @@ async function makeImage(photo, vars, variation) {
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
   form.append('output_compression', '85');
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');   // web sharing: medium is faster; set high in env to compare
-  const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: AUTH(), body: form, signal: AbortSignal.timeout(85_000) });
+  const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: AUTH(), body: form, signal: AbortSignal.timeout(70_000) });   // ~25 s usually; 70 keeps directions (≤ 40) + image inside maxDuration 120
   if (!res.ok) throw new Error(`openai image ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const b64 = (await res.json()).data?.[0]?.b64_json;
   if (!b64) throw new Error('openai: no image');
@@ -52,24 +52,38 @@ async function makeImage(photo, vars, variation) {
 }
 
 // opts (the directions step, lib/ugc-diversity.mjs): json (answer in JSON), temperature (Gemini only: a reasoning model
-// on OpenAI may refuse one), timeout (ms)
+// on OpenAI may refuse one), thinking: 'low' (Gemini only: a small thinking budget, faster), timeout (ms)
 async function chat(text, picture, opts = {}) {
   return process.env.GEMINI_API_KEY ? geminiText(text, picture, opts) : openaiText(text, picture, opts);
 }
 
-async function geminiText(text, picture, { json = false, temperature, timeout = 25_000 } = {}) {
+let thinkingRefused = false;   // the model refused a thinking budget once: never send it again in this instance
+async function geminiText(text, picture, { json = false, temperature, thinking, timeout = 25_000 } = {}) {
   const parts = [{ text }];
   if (picture) parts.push({ inline_data: { mime_type: 'image/jpeg', data: picture.toString('base64') } });
-  const generationConfig = {
-    ...(json ? { responseMimeType: 'application/json' } : {}),
-    ...(typeof temperature === 'number' ? { temperature } : {}),
+  const signal = AbortSignal.timeout(timeout);
+  const send = (withThinking) => {
+    const generationConfig = {
+      ...(json ? { responseMimeType: 'application/json' } : {}),
+      ...(typeof temperature === 'number' ? { temperature } : {}),
+      ...(withThinking ? { thinkingConfig: { thinkingBudget: 512 } } : {}),
+    };
+    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], ...(Object.keys(generationConfig).length ? { generationConfig } : {}) }),
+      signal,
+    });
   };
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents: [{ role: 'user', parts }], ...(Object.keys(generationConfig).length ? { generationConfig } : {}) }),
-    signal: AbortSignal.timeout(timeout),
-  });
+  const low = thinking === 'low' && !thinkingRefused;
+  let res = await send(low);
+  if (!res.ok && low && res.status === 400) {
+    const why = await res.text();
+    if (!/thinking/i.test(why)) throw new Error(`gemini text 400: ${why.slice(0, 300)}`);
+    thinkingRefused = true;
+    console.warn('gemini: thinking budget refused, sent without it', why.slice(0, 160));
+    res = await send(false);
+  }
   if (!res.ok) throw new Error(`gemini text ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   return (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
