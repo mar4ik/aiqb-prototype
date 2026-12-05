@@ -127,7 +127,9 @@ export async function POST(request) {
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
     if (!clean) return reply(400, { error: MSG.photo });
-    const vars = { profession: who, challenges: time, seed: Math.random().toString(36).slice(2, 10), generation_history: history };
+    const seed = Math.random().toString(36).slice(2, 10);
+    // the image prompt's inputs ({{user_image}}, {{user_challenge}}, {{creative_seed}}) and the text prompts' ({{challenges}}, {{seed}})
+    const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: history, user_image: 'the attached photograph' };
     // OpenAI has no 4:5: 1024 × 1536 (2:3) comes back, cut here to 4:5 (1024 × 1280), keeping a little more of the top (the head)
     const raw = sharp(await makeImage(clean, vars)).rotate();
     const { width: rw, height: rh } = await raw.metadata();
