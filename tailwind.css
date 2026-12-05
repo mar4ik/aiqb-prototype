@@ -905,6 +905,38 @@ html:not([data-hero="b"]) .story-hero { display: none; }
   .drop__ball--eyes { --ball: --spacing(25); }
 }
 
+/* The home page's Hero B on phones (Dec 2026, the mobile design «A · Signal copy»): the headline at Headline H1 (it fits
+   the column from 360px; Headline H2 under it), the offer in Body S Regular, Grey; under the button and the endorsement,
+   the draw as a card (.story-hero__raffle) and a row of the tools (.story-hero__tools) in place of the falling balls
+   (script.js · 03 B waits until the stage shows). From md up the phone block is gone and the stage is back. */
+.story-hero__phone { display: none; }
+@media (width < theme(--breakpoint-md)) {
+  .story-hero--home .story-hero__stage { display: none; }
+  .story-hero--home .story-hero__copy { gap: --spacing(6); padding-bottom: --spacing(8); }
+  .story-hero--home .story-hero__title { @apply text-aqb-headline-h1; }
+  .story-hero--home .story-hero__lead { @apply text-aqb-body-s; font-weight: var(--font-weight-text); color: var(--color-grey-300); }
+  .story-hero--home .story-hero__actions { gap: --spacing(6); margin-top: 0; }
+  .story-hero--home .story-hero__endorse { color: var(--color-grey-300); }
+  .story-hero--home .story-hero__endorse .text-link { color: var(--color-white); }
+  .story-hero--home .story-hero__phone { display: flex; flex-direction: column; gap: --spacing(6); padding-bottom: --spacing(2); }   /* the courses band (Black too) follows at its own top padding */
+}
+@media (width < 22.5rem) { .story-hero--home .story-hero__title { @apply text-aqb-headline-h2; } }   /* under 360px «Սովորի՛ր» is wider than the column at H1 (no breakpoint token this small) */
+/* The draw: a hairline Ink frame, the kicker (Caption SemiBold, Grey) over the prize (Subhead SemiBold) in its top left,
+   the MacBook filling the rest */
+.story-hero__raffle {
+  position: relative;
+  display: flex; flex-direction: column; gap: --spacing(0.5);
+  padding: --spacing(4);
+  border: 1px solid var(--color-neutral-ink);
+  border-radius: var(--radius-2xl);
+}
+.story-hero__raffle-kicker { @apply text-aqb-caption; font-weight: var(--font-weight-detail); color: var(--color-grey-300); }
+.story-hero__raffle-title { @apply text-aqb-subhead; font-weight: var(--font-weight-detail); }
+.story-hero__raffle-kicker, .story-hero__raffle-title { position: relative; z-index: 1; }   /* over the picture's clear top */
+.story-hero__raffle img { width: 86%; max-width: --spacing(75); height: auto; margin: calc(--spacing(8) * -1) auto 0; }   /* 300px at 390, as the design; its clear top tucks under the prize */
+/* The tools: one row of 56px White discs, running out past the screen's right edge */
+.story-hero__tools { flex-wrap: nowrap; overflow: hidden; margin-right: calc(var(--page-x) * -1); }
+
 
 /* ============================================================
    28-DAY PAGE
@@ -1044,6 +1076,22 @@ body:has(.portrait) {
 .portrait__title { display: flex; align-items: center; gap: --spacing(3); @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .portrait__title .eyes { flex: none; width: auto; height: --spacing(7); }   /* the eye logo with its ™, white on Black, before the words */
 .portrait__sub { @apply text-aqb-body-s; color: var(--portrait-muted); }
+/* The UGC head (owner, 3 Dec 2026): the step's line in a Blue chat bubble, its one angled tail pointing back down at the
+   eye logo, so the eyes say it (BRAND.md → Bubble construction: Cut, Peek) */
+.ugc .portrait__title {   /* the eyes left, the bubble right on one row (owner, 3 Dec 2026), the step-1 line in its own three lines: the bubble at Body M and the eyes a little smaller, so «պատմության հերոսը» holds one line on a phone */
+  align-items: flex-end; gap: --spacing(3); @apply text-aqb-body-m;
+}
+.ugc .portrait__title .eyes { height: --spacing(6); }
+.ugc [data-ugc-title] {
+  position: relative; padding: --spacing(2) --spacing(3) --spacing(2.5);
+  border-radius: var(--radius-lg); background: var(--color-primary); color: var(--color-white); text-wrap: balance;
+  flex: 1; min-width: 0;   /* the bubble takes all the row beside the eyes, so a line wraps to two at most (owner, 3 Dec 2026) */
+  white-space: pre-line;   /* a title's own line break (\n in script.js · 17 COPY) is kept */
+}
+.ugc [data-ugc-title]::before {   /* the tail: from the bubble's left side, down and out toward the eyes */
+  content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4);
+  background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%);
+}
 /* The stage: the space between the head and the consent line. The picture fills its height less the actions row and the
    column's width, but never gets wider than the result's shape (4:5, api/stylize.js): a tall phone screen trims a little
    off the sides (hair, not the face), a short wide screen narrows the picture instead of cutting the face in half (owner's
@@ -1096,14 +1144,6 @@ body:has(.portrait) {
 .contest__steps li { display: flex; gap: --spacing(3); padding-block: --spacing(3); border-bottom: 2px solid var(--color-black); @apply text-aqb-body-s; }
 .contest__num { font-weight: var(--font-weight-headline); font-style: italic; }
 .contest__meta { @apply text-aqb-caption; }
-/* Joining the contest: the visitor's Instagram (ugc.html, script.js · 17) */
-.contest__join { display: grid; gap: --spacing(2); padding-block: --spacing(4); }   /* the steps' last rule is its top line */
-.contest__join-label { font-weight: 600; @apply text-aqb-body-s; }
-.contest__join-row { display: flex; gap: --spacing(2); }
-.contest__join-input { flex: 1 1 0; min-width: 0; min-height: --spacing(12); padding-inline: --spacing(4); border: 2px solid var(--color-black); border-radius: var(--radius-full); background: var(--color-white); color: var(--color-black); font-size: 16px; }   /* 16px: iOS doesn't zoom in */
-.contest__join-input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.contest__join-note { @apply text-aqb-body-s; }
-.contest__join.is-done .contest__join-row { display: none; }
 
 /* ============================================================
    UGC STORY PAGE (ugc.html, /ugc)
@@ -1113,6 +1153,11 @@ body:has(.portrait) {
    lives in one frame that never moves: the step bar at its top, the arrows at its foot, back always bottom left and
    forward always bottom right (owner's call, Dec 2026), icon-only, each with its name for screen readers */
 .ugc__frame { position: relative; flex: 1 1 0; min-height: --spacing(100); overflow: hidden; border-radius: var(--radius-3xl); background: var(--color-ink-900); }
+/* The frame fills the screen's height on every step (owner, 3 Dec 2026): the page is the dynamic viewport (100dvh, the browser's bars accounted for), the frame takes all of it but 16px over and under it */
+.ugc.portrait { min-height: 100dvh; gap: 0; }
+.ugc .ugc__frame { margin-block: --spacing(4); }   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
+.ugc .ugc__terms { margin: 0 0 --spacing(4); }
+.ugc:not([data-step="time"]) .ugc__terms { display: none; }   /* no empty row for it on the other steps: the frame takes that room (owner, 3 Dec 2026) */
 .ugc__progress {   /* 4 segments: done White, now Blue, next dim, on a black pill so the Blue reads on the box's Blue rays and on photos */
   position: absolute; z-index: 4; left: --spacing(3); right: --spacing(3); top: --spacing(2.5);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: --spacing(1.5);
@@ -1122,7 +1167,7 @@ body:has(.portrait) {
 .ugc__progress span.is-done { background: var(--color-white); }
 .ugc__progress span.is-now { background: var(--color-primary); }
 .ugc[data-step="result"]:not(.is-busy) .ugc__progress { display: none; }   /* the comic takes the frame */
-.ugc[data-step="result"] .portrait__head { min-height: calc(var(--title-line) + --spacing(2.5) + 2 * var(--text-aqb-body-s) * var(--leading-aqb-relaxed)); }   /* unlike the portrait's step 3, the head keeps its height: the frame never moves */
+.ugc .portrait__head, .ugc[data-step="result"] .portrait__head { min-height: 0; }   /* the head is as tall as its bubble, so the frame sits 16px under the bubble on every step (owner, 3 Dec 2026) */
 
 .ugc__photo { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .ugc__remove {   /* ✕ on the photo's corner, out of the thumb's best spot (the foot is for moving on) */
@@ -1139,10 +1184,26 @@ body:has(.portrait) {
 .ugc__other { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(3.5); border-radius: var(--radius-2xl); background: var(--color-black); }
 .ugc__textarea { width: 100%; resize: none; border: 0; outline: none; padding: 0; background: transparent; color: var(--color-white); @apply text-aqb-body-s; }
 .ugc__textarea::placeholder { color: color-mix(in oklab, var(--color-white) 72%, var(--color-black)); }   /* light enough to read on Black */
-.ugc__voice { align-self: flex-end; }
+.ugc__suggest-title { display: flex; align-items: center; gap: --spacing(1.5); }
+.ugc__suggest { display: flex; flex-direction: column; gap: --spacing(1); }
+.ugc__suggest .chip { opacity: 0; animation: suggest-in .35s ease-out forwards; animation-delay: calc(var(--n) * .12s + .15s); }   /* AI's guesses come in one by one */
+@keyframes suggest-in { from { opacity: 0; translate: 0 --spacing(2); } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ugc__suggest .chip { opacity: 1; animation: none; } }
+/* While AI makes the guesses (a role typed under «+ Այլ»): three empty rows in the guesses' own shape breathe one after the
+   other, and the sparkles by «AI-ն առաջարկում է» twinkle; no words (no new copy) */
+.ugc__suggest .chip--loading { opacity: 1; animation: suggest-wait 1.2s ease-in-out infinite; animation-delay: calc(var(--n) * .15s); }
+.ugc__panel[data-ugc-panel="time"]:has([data-ugc-suggest][aria-busy="true"]) .ugc__suggest-title .ic--sparkles { animation: suggest-twinkle 1.2s ease-in-out infinite; }
+@keyframes suggest-wait { 0%, 100% { background: var(--color-black); } 50% { background: color-mix(in oklab, var(--color-white) 16%, var(--color-black)); } }
+@keyframes suggest-twinkle { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .4; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .ugc__suggest .chip--loading { animation: none; background: color-mix(in oklab, var(--color-white) 10%, var(--color-black)); } }
+/* Step 3 packs closer: the box's title, the box, the AI line and three guesses fit a phone over the arrows */
+.ugc__panel[data-ugc-panel="time"] { gap: --spacing(2.5); padding-bottom: 0; }
+.ugc__panel[data-ugc-panel="time"] .chip--wrap { padding-block: --spacing(1.5); }   /* still 40px a row (min-height), two-line ones a little shorter */
+.ugc__panel[data-ugc-panel="time"] .ugc__other { margin-bottom: --spacing(3.5); }   /* 24px between the box and «AI-ն առաջարկում է», with the panel's gap (owner, 3 Dec 2026) */
+.ugc__panel[data-ugc-panel="time"] .ugc__other { gap: --spacing(1); padding-block: --spacing(2.5); }
 .ugc__panel--style { gap: --spacing(2.5); padding-inline: --spacing(3); }
 .ugc__styles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: --spacing(3); }
-.ugc:not([data-step="about"]) .ugc__terms { visibility: hidden; }   /* the terms line under the frame (.portrait__terms) is for «Ստեղծել»: shown on step 2, its room kept everywhere */
+.ugc:not([data-step="time"]) .ugc__terms { visibility: hidden; }   /* the terms line under the frame (.portrait__terms) is for «Ստեղծել»: shown on step 3, its room kept everywhere */
 
 .ugc__result { position: absolute; inset: 0 0 --spacing(22); z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }   /* the 4:5 comic, centred in the room above the arrows */
 .ugc__result-img { display: block; width: 100%; max-height: 100%; aspect-ratio: 4 / 5; object-fit: contain; opacity: 0; }
@@ -1172,6 +1233,7 @@ body:has(.portrait) {
 .ugc__btn--ink { background: var(--color-ink-900); }
 .ugc__btn--primary { background: var(--color-primary); }
 .ugc__btn--accent { background: var(--color-accent); }
+.ugc__btn--shutter { width: --spacing(19); height: --spacing(19); box-shadow: inset 0 0 0 3px var(--color-white); }   /* step 1's take/add a photo: 76px with a white ring, as big as a phone camera's shutter (owner, 3 Dec 2026) */
 .ugc__btn--primary[aria-disabled="true"] { background: color-mix(in oklab, var(--color-primary) 40%, var(--color-ink-900)); }   /* off: the same button dimmed, still in its slot; a tap says why */
 .ugc__btn--accent[aria-disabled="true"] { background: color-mix(in oklab, var(--color-accent) 40%, var(--color-ink-900)); }
 .ugc__btn[aria-disabled="true"]:hover { transform: none; }
@@ -1182,33 +1244,46 @@ body:has(.portrait) {
 /* Step 1's story (owner's call, Dec 2026): the box stays shut and shakes, each line rises out from behind it one at a time,
    then the box sinks and the prize phone comes up; a 12 s loop. With reduced motion: the box and the three lines, still */
 .ugc-story { display: none; }
-.ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; }
+.ugc[data-step="photo"] .ugc-story { position: absolute; inset: 0; z-index: 2; display: block; container-type: size; }   /* a container: the lines sit by the box's width (cqw) */
 .ugc[data-step="photo"] .mystery-box__gift { display: none; }   /* the story draws its own box */
-/* From the iPhone Duo start page (iphone-duo.html → ugc.html?from=duo, script.js · 17): the prize was just shown, so step 1 is
-   the plain shaking gift, no story */
-.ugc[data-from="duo"][data-step="photo"] .ugc-story { display: none; }
-.ugc[data-from="duo"][data-step="photo"] .mystery-box__gift { display: block; }
-.ugc-story__box { position: absolute; left: 50%; top: 62%; width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% -50%; transform-origin: 50% 90%; }
+/* From the iPhone Duo start page (ugc.html?from=duo): step 1 plays the full story too (owner, 3 Dec 2026) */
+.ugc-story__box {   /* stands on the shutter row: ~32px over the 76px camera button (owner, 3 Dec 2026) */
+  position: absolute; left: 50%; bottom: calc(--spacing(4) + --spacing(19) + --spacing(4)); width: 62%; max-width: --spacing(75); height: auto; overflow: visible; translate: -50% 0; transform-origin: 50% 90%;
+}
 .ugc-story__line {
-  position: absolute; left: 50%; top: 14%; width: max-content; max-width: 92%;
-  padding: --spacing(2.5) --spacing(4); border-radius: var(--radius-xl);
+  position: absolute; left: 50%; top: 14%; width: max-content; max-width: 96%;
+  padding: --spacing(2.5) --spacing(3); border-radius: var(--radius-xl);
   background: var(--color-black); color: var(--color-white); text-align: center; text-wrap: balance;
-  @apply text-aqb-body-s italic; font-weight: var(--font-weight-headline);
+  @apply text-aqb-body-m italic; font-weight: var(--font-weight-headline);   /* a step up from Body S: owner, 3 Dec 2026 */
   translate: -50% 0;
 }
-.ugc-story__line:nth-of-type(2) { top: calc(14% + --spacing(15)); }
-.ugc-story__line:nth-of-type(3) { top: calc(14% + --spacing(30)); }
-.ugc-story__phone { position: absolute; left: 50%; top: 46%; width: 34%; max-width: --spacing(38); height: auto; opacity: 0; translate: -50% -50%; }
+.ugc-story__line:nth-of-type(2) { top: calc(14% + --spacing(17)); }
+.ugc-story__line:nth-of-type(3) { top: calc(14% + --spacing(34)); }
+.ugc-story__line::after {   /* the tail: centred under the bubble, pointing down into the box it rises from (owner, 3 Dec 2026) */
+  content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: --spacing(5); height: --spacing(3);
+  translate: -50% 0; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ugc-story__prize {   /* the prize's name over the phone: Feed Yellow, black text (BRAND.md → Text on colour) */
+  position: absolute; left: 50%; top: 12%; width: max-content; max-width: 92%; opacity: 0;
+  padding: --spacing(2.5) --spacing(5); border-radius: var(--radius-xl); background: var(--color-feed-yellow); color: var(--color-black);
+  text-align: center; @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); translate: -50% 0;
+}
+.ugc-story__phone {   /* hangs from under the prize line, small enough to clear it at its bounce (owner, 3 Dec 2026) */
+  position: absolute; left: 50%; top: calc(12% + --spacing(28)); width: 22%; max-width: --spacing(30); height: auto; opacity: 0; translate: -50% 0;
+}
 .ugc-story__phone-body { fill: var(--color-black); stroke: var(--color-white); stroke-width: 3; }
 .ugc-story__phone-screen { fill: var(--color-primary); }
 .ugc-story__phone-notch { fill: var(--color-black); }
 @media (prefers-reduced-motion: no-preference) {
-  .ugc-story__line, .ugc-story__line:nth-of-type(2), .ugc-story__line:nth-of-type(3) { top: 30%; opacity: 0; animation: story-line 12s infinite; }
+  .ugc-story__line, .ugc-story__line:nth-of-type(2), .ugc-story__line:nth-of-type(3) {   /* each at rest just over the box's bow, its tail in the box's middle */
+    top: auto; bottom: calc(--spacing(27) + min(62cqw, --spacing(75)) * 0.923 + --spacing(5)); opacity: 0; animation: story-line 12s infinite;
+  }
   .ugc-story__line:nth-of-type(1) { animation-delay: 1.9s; }
   .ugc-story__line:nth-of-type(2) { animation-delay: 4.4s; }
   .ugc-story__line:nth-of-type(3) { animation-delay: 6.9s; }
   .ugc-story__box { animation: story-shake 12s infinite, story-box 12s infinite; }
   .ugc-story__phone { animation: story-phone 12s infinite; }
+  .ugc-story__prize { animation: story-phone 12s infinite; }   /* with the phone */
 }
 @keyframes story-shake { 0% { rotate: 0deg; } 2% { rotate: -5deg; } 4% { rotate: 5deg; } 6% { rotate: -5deg; } 8% { rotate: 5deg; } 10%, 13% { rotate: 0deg; } 14.5% { rotate: -4deg; } 16%, 34% { rotate: 0deg; } 35.5% { rotate: -4deg; } 37% { rotate: 4deg; } 38.5%, 55% { rotate: 0deg; } 56.5% { rotate: -4deg; } 58% { rotate: 4deg; } 59.5%, 72% { rotate: 0deg; } 74% { rotate: -5deg; } 76% { rotate: 5deg; } 78%, 100% { rotate: 0deg; } }
 @keyframes story-line { 0% { opacity: 0; transform: translateY(150px) scale(.4); } 4% { opacity: 1; transform: translateY(-12px) scale(1.06); } 6%, 17% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-50px) scale(.95); } }
@@ -1237,6 +1312,28 @@ body:has(.portrait) {
 @media (prefers-reduced-motion: reduce) { .mystery-box { transition: none; } }
 @keyframes mystery-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 75% { rotate: 4deg; } }
 @keyframes mystery-rays { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+/* Step 1's likes (owner, 3 Dec 2026): hearts and thumbs-up pop up over the gift, drift up swaying and fade, as likes on a
+   post. Over the rays, under the gift; script.js · 17 adds each one with its place, size, colour and path */
+.ugc-likes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.like {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: var(--radius-full);
+  display: grid; place-items: center; color: var(--color-white); background: var(--like-bg);
+  animation: like-rise var(--t) cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.like--heart { --like-bg: var(--color-accent); }
+.like--thumb { --like-bg: var(--color-ink-900); }   /* Ink, not Blue: it would vanish on the Blue rays */
+.like--pink  { background: none; color: var(--color-feed-pink); }   /* a bare heart, no badge */
+.like--orange { background: none; color: var(--color-accent); }
+.like svg { width: 58%; height: 58%; fill: currentColor; }
+:is(.like--pink, .like--orange) svg { width: 100%; height: 100%; }
+@keyframes like-rise {
+  0%   { opacity: 0; scale: .2; translate: 0 0; rotate: 0deg; }
+  12%  { opacity: 1; scale: 1.15; }
+  20%  { scale: 1; }
+  50%  { translate: calc(var(--dx) * .5) calc(var(--rise) * -.5); rotate: calc(var(--r) * -1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; scale: .8; translate: var(--dx) calc(var(--rise) * -1); rotate: var(--r); }
+}
 @keyframes ugc-run { from { left: -40%; } to { left: 100%; } }
 
 /* Style card (atom): a picture to pick as a radio (__input: .dock__input), its name on a black tag at the foot; picked: a Blue
@@ -2269,7 +2366,23 @@ body:has(.portrait) {
   box-shadow: 0 0 0 100vmax var(--surface);
   clip-path: inset(0 -100vmax);
 }
-.pricing__head { margin-bottom: calc(var(--title-gap) - var(--card-gap)); }   /* aigraget.html: the title and subtitle over the cards, at the section-title gap */
+.pricing__head { margin-bottom: calc(var(--title-gap) - var(--card-gap)); }
+/* The home page's band in two blocks (Dec 2026): AI literacy, then the PRO courses; each block its title, arrows and row,
+   the second a section's spacing under the first */
+.pricing__group { display: flex; flex-direction: column; gap: var(--card-gap); }
+.pricing__group + .pricing__group { margin-top: calc(var(--section-y) - var(--card-gap)); }
+/* Phones (Dec 2026, the mobile design): the band is Black, carrying on from the hero, the titles White, the cards stay
+   White; under each row a dot a card (the one in view a 20px White bar, the rest Ink; script.js → cardSliders) */
+@media (width >= theme(--breakpoint-md)) { .pricing__top .section-title { hyphens: none; } }   /* the titles' soft hyphens are for phones only: wider, a whole word goes to the next line */
+.packages__dots { display: none; }
+@media (width < theme(--breakpoint-md)) {
+  .pricing--split { margin-top: -1px; background: var(--color-black); box-shadow: 0 0 0 100vmax var(--color-black); }   /* −1px: over the hero's edge, so no hairline shows where the two Blacks meet on a part pixel */
+  .pricing--split .section-title { color: var(--color-white); }
+  .packages__dots { display: flex; justify-content: center; gap: --spacing(1.5); }
+  .packages__dots:empty, .packages__dots[hidden] { display: none; }
+}
+.packages__dot { width: --spacing(1.5); height: --spacing(1.5); border-radius: var(--radius-full); background: var(--color-neutral-ink); transition: width .25s var(--ease-smooth), background-color .25s; }
+.packages__dot.is-on { width: --spacing(5); background: var(--color-white); }   /* aigraget.html: the title and subtitle over the cards, at the section-title gap */
 /* Tabs: the join page's language switch (the packages band's tabs went in Oct 2026: its cards and the PRO courses share the band) */
 .pill-tabs {
   display: inline-flex; gap: --spacing(1);
@@ -2313,8 +2426,8 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
   position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(to top,
     color-mix(in oklab, var(--color-ink-950) 88%, transparent) 0%,
-    color-mix(in oklab, var(--color-ink-950) 50%, transparent) 30%,
-    transparent 58%);
+    color-mix(in oklab, var(--color-ink-950) 55%, transparent) 40%,
+    transparent 72%);   /* deep enough for the name, the line and the buttons (Dec 2026) */
 }
 .pro-card__title {
   position: absolute; left: --spacing(7); right: --spacing(7); bottom: --spacing(6.5); z-index: 2;
@@ -2347,10 +2460,13 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
   background: linear-gradient(90deg,
     transparent 0%, color-mix(in oklab, var(--color-white) 16%, transparent) 25%, transparent 50%,
     color-mix(in oklab, var(--color-white) 16%, transparent) 75%, transparent 100%);
-  animation: soon-shimmer 3s linear infinite;
+  animation: soon-shimmer 3s linear infinite paused;
   will-change: transform;
   pointer-events: none;
+  opacity: 0; transition: opacity .3s;
 }
+/* Still until the pointer is on it (Dec 2026, the team's feedback: the cards at rest, the motion on hover) */
+.pro-card.is-soon:hover::before { opacity: 1; animation-play-state: running; }
 @media (prefers-reduced-motion: reduce) { .pro-card.is-soon::before { animation: none; } }
 /* «Գրանցվել» button on the doctor card; the title moves up to make room */
 .pro-card.is-soon .pro-card__title { bottom: --spacing(21); }
@@ -2358,6 +2474,12 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 /* The foot: the title with a line under it (the endorsement on «AI քեզ ուսուցիչ»), one block at the title's place */
 .pro-card__foot { position: absolute; left: --spacing(7); right: --spacing(7); bottom: --spacing(6.5); z-index: 2; display: flex; flex-direction: column; gap: --spacing(3); }
 .pro-card__foot > .pro-card__title { position: static; }
+/* The frame's two buttons under the name (Dec 2026): «Իմանալ ավելին» (.btn--line, White on the picture) and «Գրանցվել»,
+   side by side, one under the other when the card is too narrow for both */
+.pro-card__foot { color: var(--color-white); }
+.pro-card__actions { display: flex; flex-wrap: wrap; gap: --spacing(3); margin-top: --spacing(1); }
+.pro-card__actions .btn { flex: 1 1 auto; }
+@media (width < theme(--breakpoint-md)) { .pro-card__foot { left: --spacing(5); right: --spacing(5); bottom: --spacing(5); } }   /* phones: = the course cards' padding */
 .pro-card__soon {
   position: absolute; top: --spacing(4); right: --spacing(4); z-index: 2;
   padding: --spacing(2) --spacing(4);
@@ -2388,14 +2510,22 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .packages.packages--row::-webkit-scrollbar { display: none; }
 .packages.packages--row > * { flex: 0 0 clamp(--spacing(80), 32vw, --spacing(105)); scroll-snap-align: start; }
 @media (width < theme(--breakpoint-md)) { .packages.packages--row > * { flex-basis: clamp(--spacing(70), 80vw, --spacing(85)); } }   /* phones: one card, the next peeking */
-.packages--row .pkg { grid-row: auto; grid-template-rows: none; }   /* its own rows (no siblings to line up with) */
+.packages--row .pkg { display: flex; flex-direction: column; gap: --spacing(4.5); }   /* one column (no siblings to line up with), the shared rows' gap */
+.packages.packages--literacy { align-items: flex-start; }
+.packages--literacy .pkg--start { align-self: flex-start; }   /* beats .pkg--start's stretch */   /* each card as tall as its words: no empty room over Start's price (Dec 2026, the critique) */
+.packages--row .pkg__price { align-self: flex-start; }
 .packages--row .pkg[hidden] { display: none; }   /* a card hidden for now (Start, Oct 2026) */
 /* The name a step under the section title (Headline H2): Subhead in the headline cut, as the Figma card (32px); the price
    stays Headline H2 (the loud one: the owner's call, Oct 2026) */
 .packages--row .pkg__name { @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); }
 .packages--row .pkg__amount, .packages--row .pkg--bundle .pkg__amount { @apply text-aqb-headline-h2 italic; }
 .packages--row .pkg__desc { @apply text-aqb-label; font-weight: var(--font-weight-text); }   /* the line under the name a step smaller (Label, Regular): the home cards (Oct 2026) */
-.packages--row .pro-card { height: auto; }   /* as tall as the course card */
+@media (width >= theme(--breakpoint-lg)) {
+  .packages.packages--literacy > * { flex: 1 1 0; }   /* the two literacy cards share the row, half each, as the wireframe (Dec 2026); a slider under lg */
+  .packages.packages--pro > * { flex: 1 0 --spacing(70); }   /* the PRO cards fill the row when they fit (3 today, from 1100 up), 280px at least: more courses scroll */
+}
+.packages--pro .pro-card { height: auto; aspect-ratio: 4 / 5; }   /* their own row (Dec 2026): portrait, as the wireframe */
+@media (width < theme(--breakpoint-xl)) { .packages--pro .pro-card { aspect-ratio: 2 / 3; } }   /* narrower cards (under 1280): taller, so the picture still shows over the name and the two buttons */
 .pricing__top { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); margin-bottom: calc(var(--title-gap) - var(--card-gap)); }   /* the title, the arrows at its right (as .teachers__top), at the section-title gap */
 .pkg {
   position: relative;
@@ -2442,6 +2572,9 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
   animation: ribbon-spin 4s linear infinite, ribbon-weight 4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .pkg--ribbon::before { animation: none; } }
+/* The home page's cards (Dec 2026, the team's feedback): the ribbon stands still until the pointer is on the card */
+.packages--row .pkg--ribbon::before { animation-play-state: paused; }
+.packages--row .pkg--ribbon:hover::before { animation-play-state: running; }
 
 /* "Best value" tag in the top-right corner */
 .pkg__corner {
@@ -2472,6 +2605,18 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
   @apply text-aqb-label;
 }
 .pkg--bundle > .pkg__corner--sash { z-index: 3; }
+/* Tall sash: two lines in Caption SemiBold («MacBook Neo» / «հաղթելու հնարավորություն», the home page's AI քեզ գրագետ, Dec
+   2026), the short line on the band's outer edge; 48px tall, its centre 72 in from the corner on both sides so the long line
+   has room. A sash at every width (beats the narrow tab below); the name and the line under it keep clear of it. */
+.pkg__corner--sash.pkg__corner--tall {
+  top: calc(--spacing(18) - --spacing(6)); right: calc(--spacing(18) - --spacing(36));   /* centre (top + half the height, right + half the width) = 72, 72 */
+  width: --spacing(72); height: --spacing(12); padding: 0;
+  flex-direction: column; justify-content: center;
+  border-radius: 0; rotate: 45deg;
+  @apply text-aqb-caption; font-weight: var(--font-weight-detail);
+}
+.pkg:has(> .pkg__corner--tall) .pkg__name { margin-right: --spacing(30); }
+.pkg:has(> .pkg__corner--tall) .pkg__desc { margin-right: --spacing(18); }
 /* Narrow cards (side by side under xl, phones): no room for the band beside the name, nor for the tag beside the Zoom
    pill, so it is a tab in the corner, above the Zoom pill's row (as tall as the card's padding) */
 @media (width < theme(--breakpoint-md)), (width >= theme(--breakpoint-lg)) and (width < theme(--breakpoint-xl)) {
@@ -2565,6 +2710,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .pill--gift { background: var(--color-campaign-bundle-violet); color: var(--color-white); height: --spacing(5.5); padding: 0 --spacing(2.5); margin-left: auto; }
 .pill--black { background: var(--color-black); color: var(--color-white); }   /* a tag on a colour (the home page's «Խաղարկություն» on Hero B's Orange bubble) */
 .pill--lg { height: --spacing(10); padding: 0 --spacing(4.5); @apply text-aqb-body-s; font-weight: var(--font-weight-detail); }   /* size step: 40px, Body S SemiBold (a tag that leads a block) */
+.pill--wrap { height: auto; min-height: --spacing(5.5); padding-block: --spacing(0.5); white-space: normal; }   /* a long tag that may break onto a second line in a narrow card (the MacBook draw in the home card's head, phones under ~360px) */
 
 /* Row 2 · schedule */
 /* The schedule, at the end of the head (right under the card's words): see-through glass, so the MacBook behind it
@@ -2634,6 +2780,10 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 /* Every logo, wrapping into rows (the home page's card shows all 16): side by side with air, not overlapping */
 .tool-stack--wrap { flex-wrap: wrap; gap: --spacing(1.5); }
 .tool-stack--wrap > * { margin-left: 0; }
+/* Size step: 56px discs, 28px logos, side by side with air (the home page's phone hero, Dec 2026) */
+.tool-stack--lg { gap: --spacing(2.5); }
+.tool-stack--lg > * { flex: none; width: --spacing(14); height: --spacing(14); margin-left: 0; border: 0; box-shadow: none; }
+.tool-stack--lg .tool-stack__logo img { width: --spacing(7); height: --spacing(7); }
 .pkg__label { display: flex; align-items: center; gap: --spacing(2); @apply text-aqb-label; color: var(--color-ink-900); }
 .tool-pill {
   display: inline-flex; align-items: center; gap: --spacing(1.5);
@@ -2656,8 +2806,29 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .pkg__features li.is-strong { font-weight: var(--font-weight-detail); }   /* a line that stands out by weight alone (the MacBook draw); the gift line has its pill instead */
 .pkg__features li.is-gift .pill--gift { margin-left: --spacing(1); vertical-align: 1px; }   /* at the end of the text (it wraps with it), not pushed to the edge */
 
+/* The home page's AI քեզ գրագետ (Dec 2026): two prices side by side, each in a box (the label, the price, who it's for),
+   the 3-friends one in the campaign green; stacked when the card is too narrow for both */
+.pkg__plans { display: flex; flex-wrap: wrap; gap: --spacing(3); container-type: inline-size; }
+.pkg__plans > * { flex: 1 1 --spacing(40); }   /* two of 160px+ side by side, else one under the other */
+/* Dec 2026, the critique: no boxes (they read as buttons), plain text split by a hairline; the 3-friends price is the loud one
+   (Headline H2, as Start's price), the one-person price a step quieter (Subhead) */
+.pkg__plan { display: flex; flex-direction: column; align-items: flex-start; gap: --spacing(1); }
+.pkg__plan + .pkg__plan { padding-left: --spacing(5); border-left: 1px solid var(--line); }
+.pkg__plan-label { display: flex; align-items: center; gap: --spacing(2); @apply text-aqb-caption; color: var(--color-ink-700); }
+.pkg__plan-amount { @apply text-aqb-subhead italic; font-weight: var(--font-weight-headline); color: var(--color-ink-900); white-space: nowrap; }
+.pkg__plan--deal .pkg__plan-amount { @apply text-aqb-headline-h2 italic; }
+.pkg__plan-note { @apply text-aqb-caption; color: var(--color-ink-600); }
+/* One under the other (a card under ~340px wide, phones): the hairline across instead */
+@container (width < 21rem) {
+  .pkg__plan + .pkg__plan { padding: --spacing(3) 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (width < theme(--breakpoint-md)) { .packages--row .pkg { --pkg-pad: --spacing(5); } }   /* phones: the cards' padding a step in (20px), more room for the words */
+
 /* Row 4 · CTA (right under the price) */
 .pkg__cta { display: flex; flex-direction: column; gap: --spacing(3); }
+/* The home cards (Dec 2026, the critique): «Իմանալ ավելին» (ghost) and «Գրանցվել» side by side, as on the PRO cards */
+.packages--row .pkg__cta { flex-direction: row; flex-wrap: wrap; }
+.packages--row .pkg__cta .btn { flex: 1 1 auto; }
 /* Cards side by side: the two AI գրագետ prices a step bigger (Headline H1; phones keep H2) */
 @media (width >= theme(--breakpoint-lg)) {
   .pkg--bundle .pkg__amount { @apply text-aqb-headline-h1; }
@@ -2794,6 +2965,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 }
 .ic--lg { width: --spacing(6); height: --spacing(6); }   /* size scale: default 18px · --lg 24px (brand logos in the floating buttons) */
 .ic--sm { width: --spacing(3); height: --spacing(3); }   /* 12px: the carousel's ‹ › in their 32px buttons */
+.ic--xl { width: --spacing(9); height: --spacing(9); }   /* 36px: the camera in the 76px shutter (ugc.html step 1) */
 .ic--calendar   { --i: url("assets/icons/calendar.svg"); }
 .ic--calendar-plus { --i: url("assets/icons/calendar-plus.svg"); }   /* register (the webinar bar's compact button) */
 .ic--clock      { --i: url("assets/icons/clock.svg"); }
@@ -2819,6 +2991,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .ic--home       { --i: url("assets/icons/house.svg"); }     /* the home page (the breadcrumb's first step, aigraget.html) */
 .ic--globe      { --i: url("assets/icons/globe.svg"); }     /* the internet (same) */
 .ic--sparkles   { --i: url("assets/icons/sparkles.svg"); }  /* AI (same) */
+.ic--pencil     { --i: url("assets/icons/pencil.svg"); }    /* write it yourself (the box's title on ugc.html step 3, beside «AI-ն առաջարկում է») */
 .ic--play       { --i: url("assets/icons/play.svg"); }      /* play a video (the course videos, aigraget.html; a paused clip on 28-day.html) */
 .ic--plus       { --i: url("assets/icons/plus.svg"); }      /* opens a card; turned 45° it closes it (the lessons, aigraget.html) */
 .ic--chart      { --i: url("assets/icons/chart-no-axes-combined.svg"); }   /* productivity (the losses grid, aigraget/team/) */
@@ -2848,6 +3021,7 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
   padding: 0 var(--edge) var(--title-gap) 0;
 }
 .teachers__nav { display: flex; gap: --spacing(2); }
+.teachers__nav[hidden] { display: none; }   /* nothing to scroll (script.js → cardSliders) */
 .teachers__arrow {
   display: grid; place-items: center;
   width: --spacing(11); height: --spacing(11);
@@ -2937,6 +3111,13 @@ html[lang="en"] .pill-tabs__tab[data-lang-tab="en"] { background: var(--color-pr
 .chip--dark:has(:checked) { background: var(--color-primary); border-color: var(--color-primary); }
 .chip--dark:has(:focus-visible) { outline: 2px solid var(--color-white); outline-offset: 2px; }
 .chip--lg { height: --spacing(11); padding-inline: --spacing(4); }   /* size step: 44px, a tap target where the chip is the answer */
+.chip--wrap {   /* an answer that is a phrase: the column's width, its words wrapping, a ✓ once ticked (AI's guesses on ugc.html step 3) */
+  width: 100%; height: auto; min-height: --spacing(10); justify-content: space-between; gap: --spacing(3);
+  padding: --spacing(2) --spacing(4); border-radius: var(--radius-xl); white-space: normal; text-align: left; @apply text-aqb-label;
+}
+.chip--wrap .ic { visibility: hidden; flex: none; }
+.chip--wrap:has(:checked) .ic { visibility: visible; }
+.chip--loading { pointer-events: none; min-height: --spacing(10); }   /* an empty row in a .chip--wrap's shape while its answer is made (ugc.html step 3; the breathing is in .ugc__suggest) */
 
 /* ============================================================
    07 · STATS («Թվերով»)

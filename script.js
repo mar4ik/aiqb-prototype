@@ -570,6 +570,17 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
 (function dropHero() {
   const stage = document.querySelector('.drop');
   if (!stage || document.documentElement.dataset.hero !== 'b') return;
+  // The home page's phones show a card in place of the stage (display: none): load the physics once the stage shows
+  const shown = () => stage.getClientRects().length > 0;
+  if (!shown()) {
+    const wide = matchMedia('(width >= 48rem)');
+    const wait = () => { if (shown()) { wide.removeEventListener('change', wait); load(); } };
+    wide.addEventListener('change', wait);
+    return;
+  }
+  load();
+
+  function load() {
   const lib = document.createElement('script');
   lib.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';
   lib.onload = () => {
@@ -577,6 +588,7 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
   };
   lib.onerror = () => stage.classList.add('is-still');
   document.head.append(lib);
+  }
 
   function start() {
     const { Engine, Composite, Bodies, Body, Constraint } = Matter;
@@ -1465,13 +1477,28 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
   const sliders = [
     { row: '.teachers__row', arrows: '.teachers .teachers__arrow', item: '.teacher' },
     { row: '.quotes__row', arrows: '.quotes .teachers__arrow', item: '.quote' },   // the reviews (05f), same arrows
-    { row: '.packages--row', arrows: '.pricing .teachers__arrow', item: '.pkg:not([hidden])' },   // the home page's courses (05b)
+    // the home page's courses (05b): two blocks, each its own row and arrows; the arrows hide when the row has nothing to scroll
+    { scope: '.pricing__group', row: '.packages--row', arrows: '.teachers__arrow', item: ':scope > :not([hidden])', hideIdle: true, dots: '.packages__dots' },
   ];
 
-  sliders.forEach(({ row: rowSelector, arrows: arrowSelector, item }) => {
-    const row = document.querySelector(rowSelector);
-    const arrows = document.querySelectorAll(arrowSelector);
+  const found = sliders.flatMap(({ scope, row, arrows, ...rest }) => scope
+    ? [...document.querySelectorAll(scope)].map((el) => ({ row: el.querySelector(row), arrows: el.querySelectorAll(arrows), ...rest, dots: rest.dots && el.querySelector(rest.dots) }))
+    : [{ row: document.querySelector(row), arrows: document.querySelectorAll(arrows), ...rest }]);
+
+  found.forEach(({ row, arrows, item, hideIdle, dots }) => {
     if (!row || !arrows.length) return;
+
+    // Phones: a dot a card, the one whose left edge is nearest the row's start is on (no dots when all fit)
+    const cards = [...row.querySelectorAll(item)];
+    const marks = dots ? cards.map(() => dots.appendChild(Object.assign(document.createElement('span'), { className: 'packages__dot' }))) : [];
+    function mark() {
+      if (!marks.length) return;
+      const start = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).scrollPaddingLeft || 0);
+      let on = 0, best = Infinity;
+      cards.forEach((c, i) => { const d = Math.abs(c.getBoundingClientRect().left - start); if (d < best) { best = d; on = i; } });
+      if (row.scrollLeft >= row.scrollWidth - row.clientWidth - 2) on = cards.length - 1;   // the end: the last one, even if it can't reach the start
+      marks.forEach((m, i) => m.classList.toggle('is-on', i === on));
+    }
 
     const step = () => {
       const card = row.querySelector(item);
@@ -1484,6 +1511,9 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
       const max = row.scrollWidth - row.clientWidth - 2;
       arrows[0].disabled = row.scrollLeft <= 2;
       arrows[1].disabled = row.scrollLeft >= max;
+      if (hideIdle) arrows[0].parentElement.hidden = max <= 0;   // everything in view: no arrows
+      if (dots) dots.hidden = max <= 0;
+      mark();
     }
 
     arrows.forEach((btn) => {
@@ -1494,6 +1524,24 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
     row.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
+  });
+})();
+
+/* ============================================================
+   05b · PRO cards: the video plays only while the pointer (or the keyboard's focus) is on its card, and stops
+   where it was when it leaves; at rest the card shows the poster. Touch screens and reduced motion keep the still.
+   ============================================================ */
+(function proHover() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.pro-card').forEach((card) => {
+    const video = card.querySelector('video');
+    if (!video) return;
+    const play = () => { video.play().catch(() => {}); };
+    const stop = () => { if (!card.matches(':hover, :focus-within')) video.pause(); };
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focusin', play);
+    card.addEventListener('focusout', () => setTimeout(stop));
   });
 })();
 
@@ -2802,15 +2850,28 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   if (!root) return;
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => [...root.querySelectorAll(sel)];
-  const STEPS = ['photo', 'about', 'result'];   // one style for the MVP: the style step is hidden (add 'style' back for more)
+  const STEPS = ['photo', 'about', 'time', 'result'];   // who you are and what takes your time: two steps (owner, 3 Dec 2026)   // one style for the MVP: the style step is hidden (add 'style' back for more)
   const STYLE = 'pop';   // Retro Pop Art Comic
   const COPY = {
-    photo: { title: 'Դիր քո նկարը', sub: 'Որ պատմության հերոսը լինես հենց դու։' },
-    about: { title: 'Քո մասին', sub: 'Ինչով ես զբաղվում, ու ինչն է ամենաշատը խլում ժամանակդ։' },
-    busy: { title: 'Մի պահ…', sub: 'Նկարում ենք քո պատմությունը։ Մի քանի վայրկյան։' },
-    done: { title: 'Ա՜յ քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
+    photo: { title: 'Դիր քո նկարը, որ պատմության հերոսը դու լինես', sub: '' },   // no sub (owner, 3 Dec 2026)
+    about: { title: 'Ինչո՞վ ես զբաղվում', sub: '' },
+    time: { title: 'Ի՞նչն է ամենաշատը խլում\nժամանակդ', sub: '' },
+    busy: { title: 'Մի պահ, նկարում ենք քո պատմությունը…', sub: '' },
+    done: { title: 'AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
-  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ով ես', aboutOther: 'Գրիր կամ ասա ձայնով քո մասին' };
+  const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
+  // Step 3's guesses at what takes the time, per role (until the AI can make them from the role: owner, 3 Dec 2026)
+  const SUGGEST = {
+    'Ուսուցիչ': ['Դասի պլաններ ու նյութեր պատրաստելը', 'Տնայիններն ու թեստերը ստուգելը', 'Ծնողներին նամակներ ու հաշվետվություններ գրելը'],
+    'Մարքեթոլոգ': ['Սոցցանցերի պոստեր գրելը', 'Նկարներ ու վիդեոներ սարքելը', 'Հաշվետվություններ պատրաստելը'],
+    'Հաշվապահ': ['Excel-ում թվեր հավաքելն ու ստուգելը', 'Հաշվետվություններ պատրաստելը', 'Փաստաթղթեր ու նամակներ գրելը'],
+    'Ուսանող': ['Ռեֆերատներ ու շարադրություններ գրելը', 'Քննություններին պատրաստվելը', 'Երկար նյութեր կարդալն ու ամփոփելը'],
+    'Ծնող': ['Ընտանիքի օրը պլանավորելը', 'Երեխայի դասերին օգնելը', 'Որոշելը՝ ինչ եփել ու ինչ գնել'],
+    'Դիզայներ': ['Գաղափարներ ու տարբերակներ գտնելը', 'Նկարների մանր խմբագրումները', 'Հաճախորդի փոփոխությունները քննարկելը'],
+    'Վաճառող': ['Հաճախորդների հարցերին պատասխանելը', 'Ապրանքների նկարագրություններ գրելը', 'Պատվերներն ու մնացորդները հաշվելը'],
+    'Բժիշկ': ['Բժշկական գրառումներ ու փաստաթղթեր լրացնելը', 'Պացիենտների հարցերին պատասխանելը', 'Նոր հետազոտություններ կարդալը'],
+    other: ['Նամակներ ու հաղորդագրություններ գրելը', 'Փաստաթղթեր ու հաշվետվություններ պատրաստելը', 'Տեղեկություն փնտրելն ու ամփոփելը'],
+  };
   const SAMPLE = 'assets/ugc/comic.jpg';   // the sample result until the image API is chosen
 
   const title = $('[data-ugc-title]'), sub = $('[data-ugc-sub]');
@@ -2819,14 +2880,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const bar = $('[data-ugc-progress]');
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
-  const other = $('[data-ugc-other]'), about = $('[data-ugc-about]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
+  const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
+  const state = { question: '', step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', run: 0 };
   if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
     if (step === 'photo') return !!state.photoUrl;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
+    if (step === 'time') return !!state.time.trim() || state.picks.length > 0;
     return true;
   }
   function refresh() {
@@ -2835,8 +2897,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const i = STEPS.indexOf(s);
     [...bar.children].forEach((seg, k) => { seg.classList.toggle('is-done', k < i); seg.classList.toggle('is-now', k === i); });
     bar.setAttribute('aria-valuenow', String(i + 1));
-    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || (s === 'result' && !root.classList.contains('is-busy')));
-    box.hidden = s === 'about';
+    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'time' || (s === 'result' && !root.classList.contains('is-busy')));
+    box.hidden = s === 'about' || s === 'time';
     photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
   }
   function go(step) {
@@ -2847,6 +2909,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     hint.hidden = true;
     if (step !== 'result') { result.hidden = true; result.classList.remove('is-in'); run.hidden = true; root.classList.remove('is-busy'); }
     if (COPY[step]) setCopy(COPY[step]);
+    if (step === 'time') fillSuggest();
     refresh();
     if (step === 'result') generate();
   }
@@ -2895,6 +2958,52 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }));
   about.addEventListener('input', () => { state.text = about.value; refresh(); });
 
+  // 3 · What takes your time: a few words, and/or AI's guesses for the role, ticked (one or more)
+  time.addEventListener('input', () => { state.time = time.value; refresh(); });
+  // The guesses come from askSuggest(): the listed roles answer at once, a role typed under «+ Այլ» waits for AI, and
+  // until it answers three empty rows breathe in the guesses' place (tailwind.css · .chip--loading)
+  let suggestFor = null, suggestRun = 0;
+  function fillSuggest() {
+    const known = state.who !== 'other' && state.who in SUGGEST;
+    const key = known ? state.who : 'other:' + state.text.trim();
+    if (key === suggestFor) return;   // back and forth keeps the ticks; a new role (or new words for it) brings new guesses
+    suggestFor = key; state.picks = [];
+    const run_ = ++suggestRun;
+    if (known) { showSuggest(SUGGEST[state.who]); return; }
+    suggest.setAttribute('aria-busy', 'true');
+    suggest.replaceChildren(...[0, 1, 2].map((n) => {
+      const row = document.createElement('span');
+      row.className = 'chip chip--dark chip--wrap chip--loading';
+      row.style.setProperty('--n', n);
+      row.setAttribute('aria-hidden', 'true');
+      return row;
+    }));
+    refresh();
+    askSuggest(state.text.trim())
+      .catch(() => SUGGEST.other)
+      .then((list) => { if (run_ === suggestRun) showSuggest(list); });
+  }
+  // TODO: the real call once the AI is chosen (the typed role → three short guesses). Until then a simulated answer, 1.5–3 s
+  function askSuggest() { return new Promise((resolve) => setTimeout(() => resolve(SUGGEST.other), 1500 + Math.random() * 1500)); }
+  function showSuggest(list) {
+    suggest.removeAttribute('aria-busy');
+    suggest.replaceChildren(...list.map((text, n) => {
+      const label = document.createElement('label');
+      label.className = 'chip chip--dark chip--wrap';
+      label.style.setProperty('--n', n);
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'dock__input', value: text });
+      const check = Object.assign(document.createElement('i'), { className: 'ic ic--check' });
+      check.setAttribute('aria-hidden', 'true');
+      label.append(input, text, check);
+      input.addEventListener('change', () => {
+        state.picks = [...suggest.querySelectorAll('input:checked')].map((i) => i.value);
+        hint.hidden = true;
+        refresh();
+      });
+      return label;
+    }));
+  }
+
   // 3 · Result. The request carries everything the master prompt needs; for now it answers with the sample
   function generate() {
     const run_ = ++state.run;
@@ -2904,10 +3013,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     run.hidden = false;
     result.hidden = true; result.classList.remove('is-in');
     refresh();
-    request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, style: state.style })
+    request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
+      .then((url) => watermark(url).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
+        if (state.resultUrl.startsWith('blob:')) URL.revokeObjectURL(state.resultUrl);
         state.resultUrl = url;
         result.src = url;
         result.hidden = false;
@@ -2919,12 +3030,61 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         requestAnimationFrame(() => result.classList.add('is-in'));
         if (state.storyUrl) URL.revokeObjectURL(state.storyUrl);
         state.storyUrl = '';
-        storyImage(url).then((u) => { if (run_ === state.run) state.storyUrl = u; }).catch(() => {});
+        // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
   }
+  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture as a 1080 square on top
+  // (cropped around the upper part, where the face is) and a Black footer of 270: left, three lines in Adelle Sans ARM
+  // ExtraBold Italic — the question (white, made per person by /api/ugc), «Դրա համար AI կա։» (Orange) and
+  // «AI քեզ բա՜ն» (white, big, ՜ drawn over the ա); right, the brand eyes with ™ and aiqezban.ai. All drawn in code:
+  // the image model spoils text it draws
+  const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
+  const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
+  async function watermark(src) {
+    const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
+    const img = await load(src);
+    await Promise.all(['italic 800 42px "Adelle Sans ARM"', '600 30px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
+    const W = 1080, S = 1080, H = 1350, F = H - S, m = 60;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    // the square: full width, from 8% of the spare height down (keeps the head; a landscape picture is cut at the sides)
+    const iw = img.naturalWidth, ih = img.naturalHeight, side = Math.min(iw, ih);
+    const sx = (iw - side) / 2, sy = Math.max(0, (ih - side) * 0.08);
+    g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+    // left: the three lines, the question shrunk to fit before the logo column
+    const textW = 760;
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    const q = state.question || '';
+    let qs = 42;
+    g.font = `italic 800 ${qs}px "Adelle Sans ARM", sans-serif`;
+    while (qs > 28 && g.measureText(q).width > textW) { qs -= 1; g.font = `italic 800 ${qs}px "Adelle Sans ARM", sans-serif`; }
+    g.fillStyle = '#fff'; g.fillText(q, m, S + 88);
+    g.font = 'italic 800 42px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#FF5E16'; g.fillText('Դրա համար AI կա։', m, S + 138);
+    g.font = 'italic 800 72px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#fff';
+    const head = 'AI քեզ բա', tail = 'ն';
+    g.fillText(head, m, S + 232);
+    const hw = g.measureText(head).width, aw = g.measureText('ա').width;
+    g.fillText(tail, m + hw, S + 232);
+    g.fillText('՜', m + hw - aw * 0.62, S + 232 - 72 * 0.04);   // the exclamation over the ա, not after it
+    // right: the eyes (the brand's trademark.svg, eyes and ™ only) and the site
+    const k = 1.1, ex = W - m - 199 * k, ey = F * 0 + S + 60 - 64 * k;
+    g.save(); g.translate(ex, ey); g.scale(k, k);
+    g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
+    g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
+    g.restore();
+    g.font = '600 30px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#fff'; g.textAlign = 'right';
+    g.fillText('aiqezban.ai', W - m, S + 210);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
+    return URL.createObjectURL(blob);
+  }
+
   // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the comic, then
   // #AIՔեզԲան on a tilted Feed Yellow band and the site, so a story carries the brand and the contest's tag
-  const TM = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
+  const TM_MARK = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
   async function storyImage(src) {
     const W = 1080, H = 1920, PAD = 60;
     const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = src; });
@@ -2941,7 +3101,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.beginPath(); g.ellipse(23.05, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.ellipse(72.94, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#000';
     g.beginPath(); g.arc(26.83, 24.98, 10.93, 0, Math.PI * 2); g.arc(69.16, 24.98, 10.93, 0, Math.PI * 2); g.fill();   // looking at you
-    g.fillStyle = '#fff'; g.transform(0.81531, 0, 0, 0.81531, -49.837, -52.879); g.fill(new Path2D(TM));
+    g.fillStyle = '#fff'; g.transform(0.81531, 0, 0, 0.81531, -49.837, -52.879); g.fill(new Path2D(TM_MARK));
     g.restore();
     const py = top + 150 + 80;
     g.drawImage(img, PAD, py, pw, ph);
@@ -2959,12 +3119,34 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
   // TODO: the real call once the image API is chosen (model-agnostic: photo, who, style id → image URL, status, error,
   // cost). Until then a simulated answer, 2–5 s
-  function request() { return new Promise((resolve) => setTimeout(() => resolve(SAMPLE), 2000 + Math.random() * 3000)); }
+  // POST /api/ugc (api/ugc.js): the picture + line 1 of the footer. ?mock=1 on the page asks the server for the sample
+  const history = [];
+  async function request({ photo, who, time }) {
+    const form = new FormData();
+    form.append('photo', await shrink(photo));
+    form.append('who', who); form.append('time', time); form.append('history', history.slice(-4).join(' | '));
+    const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
+    const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.image) throw new Error(data.error || 'failed');
+    if (data.concept) history.push(data.concept);
+    state.question = data.question;
+    return data.image;
+  }
+  // The photo as a JPEG ≤ 1024px (Vercel refuses bodies over 4.5 MB)
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return file;
+    const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));   // enough for the face; a smaller upload is faster
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((resolve) => c.toBlob((b) => resolve(b ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.88));
+  }
 
   async function shareImage() {
     try {
       const blob = await (await fetch(state.storyUrl || state.resultUrl)).blob();
-      const file = new File([blob], 'aiqezban-story.jpg', { type: blob.type || 'image/jpeg' });
+      const file = new File([blob], 'aiqezban.jpg', { type: blob.type || 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     download();
@@ -2972,9 +3154,36 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
   function download() {
     const a = document.createElement('a');
-    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban-story.jpg';
+    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban.jpg';
     document.body.append(a); a.click(); a.remove();
   }
+  // Step 1's likes: every so often a heart or a thumbs-up pops up over the gift and drifts up (tailwind.css · .like); only
+  // while the gift shows (step 1, no photo yet), never with reduced motion or in a hidden tab
+  const likes = $('[data-ugc-likes]');
+  if (likes && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const HEART = '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    const THUMB = '<svg viewBox="0 0 24 24"><path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H8.5V10l3.5-8a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+    const KINDS = [['heart', HEART], ['thumb', THUMB], ['pink', HEART], ['orange', HEART], ['thumb', THUMB]];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pop = () => {
+      const [kind, svg] = KINDS[Math.floor(Math.random() * KINDS.length)];
+      const w = likes.clientWidth, h = likes.clientHeight, bare = kind === 'pink' || kind === 'orange';
+      const el = document.createElement('span');
+      el.className = `like like--${kind}`;
+      el.innerHTML = svg;
+      el.style.cssText = `--x:${rnd(.06, .82) * w}px; --y:${rnd(.45, .78) * h}px; --s:${w * rnd(bare ? .07 : .09, bare ? .11 : .13)}px;` +
+        `--rise:${rnd(.2, .34) * h}px; --dx:${rnd(-.12, .12) * w}px; --r:${rnd(-18, 18)}deg; --t:${rnd(2.4, 3.6)}s`;
+      el.addEventListener('animationend', () => el.remove());
+      likes.append(el);
+    };
+    (function loop() {
+      setTimeout(() => {
+        if (!document.hidden && state.step === 'photo' && !state.photoUrl) { pop(); if (Math.random() < .3) setTimeout(pop, 140); }
+        loop();
+      }, rnd(380, 820));
+    })();
+  }
+
   const sheet = document.getElementById('contest-sheet');
   $('[data-ugc-download]').addEventListener('click', download);
   $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
@@ -2983,7 +3192,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $('[data-ugc-new]').addEventListener('click', () => again.showModal());
   again.addEventListener('close', () => {
     if (again.returnValue !== 'new') return;
-    state.who = ''; state.text = '';
+    state.who = ''; state.text = ''; state.time = ''; time.value = ''; state.picks = []; suggestFor = null; suggestRun++;
     $$('input[name="ugc-who"]').forEach((r) => { r.checked = false; });
     about.value = ''; other.hidden = true;
     go('photo');
@@ -2998,19 +3207,6 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
   }
 
-  // Joining the contest: an Instagram handle (letters, digits, . and _). TODO: not saved anywhere yet (owner, Dec 2026)
-  const join = document.querySelector('[data-contest-join]');
-  if (join) {
-    const note = join.querySelector('[data-contest-note]'), input = join.querySelector('input');
-    join.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const handle = input.value.trim().replace(/^@+/, '');
-      note.hidden = false;
-      if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) { note.textContent = 'Գրիր քո Instagram-ի անունը, օրինակ՝ @anun.azganun'; input.focus(); return; }
-      join.classList.add('is-done');
-      note.textContent = `Գրանցված ես, @${handle}։ Հաջողությո՛ւն։`;
-    });
-  }
 
   go('photo');
 })();

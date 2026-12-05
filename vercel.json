@@ -62,6 +62,10 @@
     "api/stylize.js": {
       "maxDuration": 60,
       "includeFiles": "assets/style-portrait/**"
+    },
+    "api/ugc.js": {
+      "maxDuration": 90,
+      "includeFiles": "assets/ugc/comic.jpg"
     }
   }
 }
