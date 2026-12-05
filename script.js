@@ -3139,12 +3139,12 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function request({ photo, who, time }) {
     const form = new FormData();
     form.append('photo', await shrink(photo));
-    form.append('who', who); form.append('time', time); form.append('history', history.slice(-4).join(' | '));
+    form.append('who', who); form.append('time', time); history.slice(-6).forEach((h) => form.append('history', h));   // exclusion only (api/ugc.js)
     const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
     const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.image) throw new Error(data.error || 'failed');
-    if (data.concept) history.push(data.concept);
+    if (data.history) history.push(data.history);
     state.question = data.question;
     return data.image;
   }

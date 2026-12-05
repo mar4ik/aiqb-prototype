@@ -1,7 +1,7 @@
 // POST /api/ugc — the UGC story card (ugc.html, script.js · 17).
 //   multipart: photo (an image, ≤ 8 MB; the page sends a JPEG ≤ 1536px), who (the role), time (what takes their time),
-//              history (optional: short notes on earlier concepts, so a retry is a new idea)
-//   → 200 { image, question, concept }: image is a data URL of the text-free 4:5 picture; question is line 1 of the
+//              history (optional, repeated: the entries earlier answers returned, so a retry avoids them)
+//   → 200 { image, question, concept, history }: history is this generation's entry for the page to send back next time; image is a data URL of the text-free 4:5 picture; question is line 1 of the
 //     footer; the page draws the card (picture + footer) itself, as it draws the logo
 //   → 4xx / 5xx { error }: an Armenian message
 // Three calls, prompts in lib/ugc-prompts.mjs: IMAGE by OpenAI (photo + prompt → picture, /v1/images/edits); DESCRIBE
@@ -14,6 +14,7 @@
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { IMAGE_PROMPT, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
+import { newSeed, drawDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
 const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
@@ -33,10 +34,11 @@ const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
 // The photo + the prompt → the picture. The images API has no 4:5: it makes 1024 × 1536 (2:3) and the page crops
-async function makeImage(photo, vars) {
+async function makeImage(photo, vars, variation) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);
-  form.append('prompt', fill(IMAGE_PROMPT, vars));
+  form.append('prompt', fill(IMAGE_PROMPT, vars) + variation);   // the approved prompt as is + this request's variation block
+  // No seed parameter: the images API has none, so the UUID seed only travels as text in the prompt
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
   form.append('size', '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900)
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
@@ -86,17 +88,20 @@ function valid(q) {
 }
 
 async function makeQuestion(picture, vars) {
+  let seen = {};
   try {
-    const concept = await chat(fill(DESCRIBE_PROMPT, vars), picture);
+    const raw = await chat(fill(DESCRIBE_PROMPT, vars), picture);
+    try { seen = JSON.parse(raw.replace(/^```(json)?|```$/g, '').trim()); } catch { seen = { concept: raw.slice(0, 300) }; }
+    const concept = [seen.concept, seen.ai_task && `AI helps with: ${seen.ai_task}`].filter(Boolean).join(' ');
     let q = await chat(fill(FOOTER_PROMPT, { ...vars, image_concept: concept }));
     q = q.replace(/^["«»“”']+|["«»“”']+$/g, '').split('\n')[0].trim();
     if (q && !/[։:]$/.test(q)) q += '։';
     q = q.replace(/:$/, '։');
     q = q.charAt(0).toLocaleLowerCase('hy') + q.slice(1);   // it follows «AI քեզ բա՜ն,»
-    return { question: valid(q) ? q : FALLBACK_QUESTION, concept };
+    return { question: valid(q) ? q : FALLBACK_QUESTION, concept, seen };
   } catch (err) {
     console.error('ugc question failed', err.message);
-    return { question: FALLBACK_QUESTION, concept: '' };
+    return { question: FALLBACK_QUESTION, concept: '', seen };
   }
 }
 
@@ -113,7 +118,7 @@ export async function POST(request) {
   const photo = form.get('photo');
   const who = String(form.get('who') || '').slice(0, 120).trim();
   const time = String(form.get('time') || '').slice(0, 400).trim();
-  const history = String(form.get('history') || '').slice(0, 1200).trim();
+  const clientHistory = form.getAll('history').map(String).slice(-6).map((h) => h.slice(0, 1200));   // the page's own recent entries (JSON)
   if (!who) return reply(400, { error: MSG.who });
   if (!photo || typeof photo === 'string' || !/^image\/(jpeg|png|webp|heic|heif)$/.test(photo.type)) return reply(400, { error: MSG.photo });
   if (photo.size > MAX_PHOTO) return reply(413, { error: MSG.big });
@@ -127,16 +132,22 @@ export async function POST(request) {
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
     if (!clean) return reply(400, { error: MSG.photo });
-    const seed = Math.random().toString(36).slice(2, 10);
-    // the image prompt's inputs ({{user_image}}, {{user_challenge}}, {{creative_seed}}) and the text prompts' ({{challenges}}, {{seed}})
-    const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: history, user_image: 'the attached photograph' };
+    // Every request is a new creative project: a fresh seed, fresh directions, and an exclusion list of recent work
+    const seed = newSeed();
+    const recent = recentHistory(clientHistory);
+    const directions = drawDirections(recent);
+    const exclusion = exclusionText(recent);
+    // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
+    const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars)).rotate();
+    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion))).rotate();
     const { width: rw, height: rh } = await raw.metadata();
     const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-    const { question, concept } = await makeQuestion(picture, vars);
-    return reply(200, { image: dataUrl(picture), question, concept });
+    const { question, concept, seen } = await makeQuestion(picture, vars);
+    const entry = { seed, directions, seen: { concept: seen.concept, camera: seen.camera, pose: seen.pose, background: seen.background, wardrobe: seen.wardrobe, palette: seen.palette } };
+    remember(entry);
+    return reply(200, { image: dataUrl(picture), question, concept, history: JSON.stringify(entry) });
   } catch (err) {
     console.error('ugc failed', err.message);   // never logs the photo
     return reply(502, { error: MSG.failed });
