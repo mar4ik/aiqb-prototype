@@ -3068,66 +3068,67 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
   }
-  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md, Economist-style): 4:5, 1080 × 1350. The picture fills the
-  // top ⅔ (900), the text the bottom ⅓ (450) on Black, as one sentence in Adelle Sans ARM ExtraBold Italic 72:
-  // «AI քեզ բա՜ն,» (Orange) + the question (white, made per person by /api/ugc, starts lower-case) and, on its own line,
-  // «Դրա համար AI կա։» (Orange); bottom left, small: the brand eyes with ™ and aiqezban.ai. All drawn in code: the image
-  // model spoils text it draws
-  const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
-  const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
+  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture fills the top 960, the text
+  // the bottom 390 on Black. Left: one sentence — «AI քեզ բա՜ն,» (ExtraBold Italic, Orange) + the question (Regular, white,
+  // made per person by /api/ugc, starts lower-case) and, as its own paragraph, «Դրա համար AI կա։» (ExtraBold Italic,
+  // Orange); 62px, line height 1.22, stepping down to 44 for long questions; the block is centred vertically. Top right,
+  // inside the black: the brand eyes with ™ and aiqezban.ai under them. All drawn in code: the image model spoils text
   async function watermark(src) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
-    await Promise.all(['italic 800 72px "Adelle Sans ARM"', '600 28px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
-    const W = 1080, H = 1350, IH = 900, m = 60, maxW = W - 2 * m;
+    await Promise.all(['italic 800 62px "Adelle Sans ARM"', '400 62px "Adelle Sans ARM"', '600 26px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
+    const W = 1080, H = 1350, IH = 960, m = 60, textW = 760, LH = 1.22, GAP = 26;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    // the picture: cover the top 900, cut at the sides or the bottom (20% of the spare height off the top keeps the head)
+    // the picture: cover the top 960 (the server sends 6:5, so only a sliver is trimmed)
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let sw = iw, sh = Math.round(iw * IH / W);
     if (sh > ih) { sh = ih; sw = Math.round(ih * W / IH); }
-    g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) / 2), sw, sh, 0, 0, W, IH);   // the server already sends 6:5, so nothing is cut
-    // the sentence: words wrapped across lines, each word in its run's colour; the size steps down if it would not fit
+    g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) / 2), sw, sh, 0, 0, W, IH);
+    // the sentence: words wrapped, each in its run's weight and colour; a size that fits, then centred vertically
     const q = (state.question || '').trim();
-    const runs = [['AI քեզ բան,', '#FF5E16', true], [q, '#fff'], ['\n', ''], ['Դրա համար AI կա։', '#FF5E16']];
-    const room = H - 110 - (IH + 60);   // from the top margin to above the logo row
-    let size = 72, lines;
-    for (; size >= 48; size -= 2) {
-      g.font = `italic 800 ${size}px "Adelle Sans ARM", sans-serif`;
-      const space = g.measureText(' ').width;
-      lines = [[]]; let x = 0;
-      for (const [text, color, mark] of runs) {
-        if (text === '\n') { lines.push([]); x = 0; continue; }
-        for (const word of text.split(/\s+/).filter(Boolean)) {
-          const w = g.measureText(word).width;
-          if (x > 0 && x + w > maxW) { lines.push([]); x = 0; }
-          lines[lines.length - 1].push({ word, color, x, mark: mark && word === 'բան,' });
-          x += w + space;
+    const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `400 ${z}px "Adelle Sans ARM", sans-serif`;
+    const paras = [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
+    let size = 62, lines, height;
+    for (; size >= 44; size -= 2) {
+      lines = []; let y = 0;
+      paras.forEach((runs, pi) => {
+        if (pi) y += GAP;
+        let x = 0, row = y;
+        for (const [text, color, font, mark] of runs) {
+          g.font = font(size);
+          const space = g.measureText(' ').width;
+          for (const word of text.split(/\s+/).filter(Boolean)) {
+            const w = g.measureText(word).width;
+            if (x > 0 && x + w > textW) { x = 0; row += size * LH; }
+            lines.push({ word, color, font, x, y: row, mark: mark && word === 'բան,' });
+            x += w + space;
+          }
         }
-      }
-      if (lines.length * size * 1.12 <= room) break;
+        y = row + size * LH;
+      });
+      height = y - size * LH + size * 1.1;   // first line's cap to the last line's descender
+      if (height <= H - IH - 80) break;
     }
+    const top = IH + (H - IH - height) / 2 + size * 0.85;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    lines.forEach((line, i) => {
-      const y = IH + 60 + size * 0.85 + i * size * 1.12;
-      for (const { word, color, x, mark } of line) {
-        g.fillStyle = color; g.fillText(word, m + x, y);
-        if (mark) {   // ՜ over the ա of բան, not after it
-          const pre = g.measureText('բա').width, aw = g.measureText('ա').width;
-          g.fillText('՜', m + x + pre - aw * 0.62, y - size * 0.04);
-        }
+    for (const { word, color, font, x, y, mark } of lines) {
+      g.font = font(size); g.fillStyle = color; g.fillText(word, m + x, top + y);
+      if (mark) {   // ՜ over the ա of բան, not after it
+        const pre = g.measureText('բա').width, aw = g.measureText('ա').width;
+        g.fillText('՜', m + x + pre - aw * 0.62, top + y - size * 0.04);
       }
-    });
-    // bottom left: the eyes (trademark.svg, eyes and ™) and the site
-    const k = 0.75, ey = H - 60 - 62 * k;
-    g.save(); g.translate(m, ey); g.scale(k, k); g.translate(-61, -64);
+    }
+    // top right, inside the black: the eyes (trademark.svg, eyes and ™) and the site under them
+    const k = 0.9, ew = 138 * k, ex = W - m - ew, ey = IH + (H - IH - height) / 2;
+    g.save(); g.translate(ex, ey); g.scale(k, k); g.translate(-61, -64);
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
-    g.font = '600 28px "Adelle Sans ARM", sans-serif';
-    g.fillStyle = '#D1D1D1';
-    g.fillText('aiqezban.ai', m + 150, H - 68);
+    g.font = '600 26px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#D1D1D1'; g.textAlign = 'right';
+    g.fillText('aiqezban.ai', W - m, ey + 62 * k + 44);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
