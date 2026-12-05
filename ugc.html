@@ -10,10 +10,10 @@
   <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('iphone-duo.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Քո պատմությունը — AI քեզ բան</title>
-  <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի կոմիքս՝ ինչպես AI-ն կհեշտացնի քո օրը։" />
+  <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի, թե ինչպես կհեշտացնի քո օրը։" />
   <meta name="robots" content="noindex" />   <!-- a test page for now (Dec 2026) -->
   <meta property="og:title" content="Քո պատմությունը — AI քեզ բան" />
-  <meta property="og:description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի կոմիքս՝ ինչպես AI-ն կհեշտացնի քո օրը։" />
+  <meta property="og:description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի, թե ինչպես կհեշտացնի քո օրը։" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aiqb-prototype.vercel.app/ugc" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
@@ -158,7 +158,7 @@
 
       <!-- 3 · Result: 4:5, centred in the room above the arrows; fades in over the box -->
       <div class="ugc__result" aria-live="polite">
-        <img class="ugc__result-img" data-ugc-result alt="Քո պատմությունը՝ 4 կադրանոց կոմիքս" hidden />
+        <img class="ugc__result-img" data-ugc-result alt="Քո պատմությունը" hidden />
       </div>
       <p class="ugc__status" data-ugc-status role="status" hidden></p>   <!-- while it's made: what's happening, under the gift box -->
       <div class="ugc__run" data-ugc-run aria-hidden="true" hidden><span></span></div>
@@ -232,7 +232,7 @@
         <h2 class="modal__title" id="ugc-new-title">Սկսե՞լ նորից</h2>
         <button type="button" class="dismiss" data-close aria-label="Փակել"><i class="ic ic--x" aria-hidden="true"></i></button>
       </div>
-      <p class="modal__text">Այս կոմիքսը կկորի, եթե չպահես։</p>
+      <p class="modal__text">Նկարդ կկորի, եթե չպահես։</p>
       <div class="modal__foot ugc__confirm">
         <button type="submit" value="stay" class="btn btn--outline btn--base">Մնալ</button>
         <button type="submit" value="new" class="btn btn--primary btn--base">Սկսել նորից</button>
