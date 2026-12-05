@@ -3049,7 +3049,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     result.hidden = true; result.classList.remove('is-in');
     refresh();
     request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
-      .then((url) => watermark(url).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
+      .then((url) => watermark(url).catch((e) => { console.error('ugc card failed', e); return url; }))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
@@ -3080,6 +3080,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // made per person by /api/ugc, starts lower-case) and, as its own paragraph, «Դրա համար AI կա։» (ExtraBold Italic,
   // Orange); 62px, line height 1.22, stepping down to 44 for long questions; the block is centred vertically. Top right,
   // inside the black: the brand eyes with ™ and aiqezban.ai under them. All drawn in code: the image model spoils text
+  // The brand eyes (trademark.svg): white eyes, black pupils; TM_MARK (the ™) is declared further down
+  const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
+  const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
   async function watermark(src) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
