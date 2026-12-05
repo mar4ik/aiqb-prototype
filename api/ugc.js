@@ -82,7 +82,7 @@ async function openaiText(text, picture) {
 
 // A question that breaks the footer's rules (too long, no ՞, a banned word) falls back rather than spoil the card
 function valid(q) {
-  return q && q.length <= 42 && /՞/.test(q) && !/ձեռքով|դեռ|աշխատանք|գործ|AI|[A-Za-z]/.test(q);
+  return q && q.length <= 60 && /՞/.test(q) && !/ձեռքով|աշխատանք|գործ|AI|[A-Za-z]/.test(q);
 }
 
 async function makeQuestion(picture, vars) {
@@ -92,6 +92,7 @@ async function makeQuestion(picture, vars) {
     q = q.replace(/^["«»“”']+|["«»“”']+$/g, '').split('\n')[0].trim();
     if (q && !/[։:]$/.test(q)) q += '։';
     q = q.replace(/:$/, '։');
+    q = q.charAt(0).toLocaleLowerCase('hy') + q.slice(1);   // it follows «AI քեզ բա՜ն,»
     return { question: valid(q) ? q : FALLBACK_QUESTION, concept };
   } catch (err) {
     console.error('ugc question failed', err.message);
@@ -121,7 +122,7 @@ export async function POST(request) {
   try {
     if (mock) {
       await new Promise((resolve) => setTimeout(resolve, 2800));
-      return reply(200, { image: dataUrl(await readFile(SAMPLE)), question: 'Նոր ուտեստի գաղափա՞ր ես փնտրում։', concept: 'mock', mock: true });
+      return reply(200, { image: dataUrl(await readFile(SAMPLE)), question: 'նոր ուտեստի գաղափա՞ր ես փնտրում։', concept: 'mock', mock: true });
     }
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
