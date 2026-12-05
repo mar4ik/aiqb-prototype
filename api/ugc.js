@@ -111,6 +111,9 @@ function problem(q) {
   if (!/՞/.test(q)) return 'no Armenian question mark ՞ on the stressed word';
   if (/ձեռքով|աշխատանք|գործ/.test(q)) return 'uses a banned word';
   if (/AI|[A-Za-z]/.test(q)) return 'contains Latin letters or AI';
+  // a fragment ending in an infinitive («…կազմե՞լ։») or with no conjugated verb is not a question
+  if (/(ել|ալ|ե՞լ|ա՞լ)։$/.test(q)) return 'ends with an infinitive; write a full question with a conjugated verb (…ես …ում)';
+  if (!/(^|\s)(չ?ե՞?ս|է|է՞|ենք|են)(\s|։)|ու՞?մ(\s|։)|ու՞մ/.test(q)) return 'no conjugated verb; write a full spoken question (…ես …ում or …է)';
   return '';
 }
 const tidy = (q) => {
