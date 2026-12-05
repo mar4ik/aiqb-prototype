@@ -3093,7 +3093,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.font = '600 28px "Adelle Sans ARM", sans-serif';
     g.fillStyle = '#D1D1D1';
     g.fillText('aiqezban.ai', m + 150, H - 68);
-    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
 
