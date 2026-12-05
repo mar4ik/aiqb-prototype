@@ -13267,6 +13267,22 @@
   src: url("fonts/AdelleSans_ARM-ExtraboldItalic.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: Adelle Sans ARM Card;
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("fonts/AdelleSans_ARM-Italic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: Adelle Sans ARM Card;
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("fonts/AdelleSans_ARM-BoldItalic.ttf") format("truetype");
+}
+
 :root {
   --page-x: calc(var(--spacing) * 20);
   --section-y: calc(var(--spacing) * 20);

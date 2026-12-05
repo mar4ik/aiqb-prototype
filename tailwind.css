@@ -30,6 +30,13 @@
   src: url("fonts/AdelleSans_ARM-SemiBold.ttf") format("truetype"); }
 @font-face { font-family: "Adelle Sans ARM"; font-weight: 800; font-style: italic; font-display: swap;   /* the brand's headline weight */
   src: url("fonts/AdelleSans_ARM-ExtraboldItalic.ttf") format("truetype"); }
+/* The UGC card (ugc.html, script.js · 17, drawn on a canvas) sets all its text in italic (owner, Dec 2026): Regular's own
+   Italic for the question, Bold Italic (the drawn italic nearest SemiBold) for #AIՔեզԲան and the site. Their own family
+   name, so italic text elsewhere on the site keeps matching ExtraBold Italic */
+@font-face { font-family: "Adelle Sans ARM Card"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/AdelleSans_ARM-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Adelle Sans ARM Card"; font-weight: 700; font-style: italic; font-display: swap;
+  src: url("fonts/AdelleSans_ARM-BoldItalic.ttf") format("truetype"); }
 
 /* ============================================================
    THEME — project tokens on top of Tailwind's defaults

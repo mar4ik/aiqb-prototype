@@ -3087,7 +3087,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function watermark(src) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
-    await Promise.all(['italic 800 62px "Adelle Sans ARM"', '400 62px "Adelle Sans ARM"', '600 26px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
+    // every word on the card is italic (owner): the orange runs ExtraBold Italic, the question Italic, the signature Bold Italic
+    await Promise.all(['italic 800 62px "Adelle Sans ARM"', 'italic 400 62px "Adelle Sans ARM Card"', 'italic 700 24px "Adelle Sans ARM Card"'].map((f) => document.fonts.load(f).catch(() => {})));
     const W = 1080, H = 1350, IH = 900, m = 60, textW = 790, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -3099,7 +3100,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) / 2), sw, sh, 0, 0, W, IH);
     // the sentence: words wrapped, each in its run's weight and colour; a size that fits, then centred vertically
     const q = (state.question || '').trim();
-    const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `400 ${z}px "Adelle Sans ARM", sans-serif`;
+    const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `italic 400 ${z}px "Adelle Sans ARM Card", sans-serif`;
     const paras = [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
     // Lay out at a size and a column width; a fit is checked for height, and a lone word on the question's last line
     // (a widow like «ես։») is avoided by trying a narrower column first, then a smaller size
@@ -3156,7 +3157,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
     // under the eyes, after a clear gap: #AIՔեզԲան (white) and aiqezban.ai (grey) on two lines, right-aligned
-    g.font = '600 24px "Adelle Sans ARM", sans-serif'; g.textAlign = 'right';
+    g.font = 'italic 700 24px "Adelle Sans ARM Card", sans-serif'; g.textAlign = 'right';
     g.fillStyle = '#fff'; g.fillText('#AIՔեզԲան', W - m, ey + 62 * k + 62);
     g.fillStyle = '#D1D1D1'; g.fillText('aiqezban.ai', W - m, ey + 62 * k + 94);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
