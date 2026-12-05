@@ -40,7 +40,7 @@ async function makeImage(photo, vars, variation) {
   form.append('prompt', fill(IMAGE_PROMPT, vars) + variation);   // the approved prompt as is + this request's variation block
   // No seed parameter: the images API has none, so the UUID seed only travels as text in the prompt
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
-  form.append('size', '1536x1024');   // wide: the card's picture area is 9:8 (1080 × 960)
+  form.append('size', '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900)
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
   form.append('output_compression', '85');
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');   // web sharing: medium is faster; set high in env to compare
@@ -139,10 +139,10 @@ export async function POST(request) {
     const exclusion = exclusionText(recent);
     // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
     const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
-    // The card's picture area is 1080 × 960 (9:8). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 9:8
+    // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
     const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion))).rotate();
     const { width: rw, height: rh } = await raw.metadata();
-    const cw = Math.min(rw, Math.round(rh * 9 / 8));
+    const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
     const { question, concept, seen } = await makeQuestion(picture, vars);
     const entry = { seed, directions, seen: { concept: seen.concept, camera: seen.camera, pose: seen.pose, background: seen.background, wardrobe: seen.wardrobe, palette: seen.palette } };

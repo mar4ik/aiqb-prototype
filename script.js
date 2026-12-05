@@ -3076,8 +3076,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         setCopy(err && err.photo && err.message !== 'failed' ? { title: err.message, sub: '' } : COPY.failed);   // the photo: the server's own words (too big, unreadable)
       });
   }
-  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture fills the top 960, the text
-  // the bottom 390 on Black. Left: one sentence — «AI քեզ բա՜ն,» (ExtraBold Italic, Orange) + the question (Regular, white,
+  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture fills the top 900, the text
+  // the bottom 450 on Black. Left: one sentence — «AI քեզ բա՜ն,» (ExtraBold Italic, Orange) + the question (Regular, white,
   // made per person by /api/ugc, starts lower-case) and, as its own paragraph, «Դրա համար AI կա։» (ExtraBold Italic,
   // Orange); 62px, line height 1.22, stepping down to 44 for long questions; the block is centred vertically. Top right,
   // inside the black: the brand eyes with ™, alone. Bottom right, under the eyes: '#AIՔեզԲան · aiqezban.ai', small. All drawn in code: the image model spoils text
@@ -3088,7 +3088,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
     await Promise.all(['italic 800 62px "Adelle Sans ARM"', '400 62px "Adelle Sans ARM"', '600 26px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
-    const W = 1080, H = 1350, IH = 960, m = 60, textW = 820, LH = 1.22, GAP = 26;
+    const W = 1080, H = 1350, IH = 900, m = 60, textW = 820, LH = 1.22, GAP = 26;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
