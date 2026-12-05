@@ -3080,7 +3080,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // the bottom 390 on Black. Left: one sentence — «AI քեզ բա՜ն,» (ExtraBold Italic, Orange) + the question (Regular, white,
   // made per person by /api/ugc, starts lower-case) and, as its own paragraph, «Դրա համար AI կա։» (ExtraBold Italic,
   // Orange); 62px, line height 1.22, stepping down to 44 for long questions; the block is centred vertically. Top right,
-  // inside the black: the brand eyes with ™, alone. Bottom left, its own small line: '#AIՔեզԲան · aiqezban.ai'. All drawn in code: the image model spoils text
+  // inside the black: the brand eyes with ™, alone. Bottom right, under the eyes: '#AIՔեզԲան · aiqezban.ai', small. All drawn in code: the image model spoils text
   // The brand eyes (trademark.svg): white eyes, black pupils; TM_MARK (the ™) is declared further down
   const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
   const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
@@ -3120,9 +3120,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         y = row + size * LH;
       });
       height = y - size * LH + size * 1.1;   // first line's cap to the last line's descender
-      if (height <= H - IH - 110) break;
+      if (height <= H - IH - 90) break;
     }
-    const top = IH + (H - IH - 50 - height) / 2 + size * 0.85;   // centred in the area above the signature line
+    const top = IH + (H - IH - 20 - height) / 2 + size * 0.85;   // centred, nudged up a little from the signature
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     for (const { word, color, font, x, y, mark } of lines) {
       g.font = font(size); g.fillStyle = color; g.fillText(word, m + x, top + y);
@@ -3132,16 +3132,16 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       }
     }
     // top right, inside the black: the eyes (trademark.svg, eyes and ™) and the site under them
-    const k = 0.9, ew = 138 * k, ex = W - m - ew, ey = IH + (H - IH - 50 - height) / 2;
+    const k = 0.9, ew = 138 * k, ex = W - m - ew, ey = IH + (H - IH - 20 - height) / 2;
     g.save(); g.translate(ex, ey); g.scale(k, k); g.translate(-61, -64);
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
-    // its own line at the bottom, aligned with the text column: '#AIՔեզԲան · aiqezban.ai', small, like a signature
+    // bottom right, under the eyes' column: '#AIՔեզԲան · aiqezban.ai', small; the eyes (top) and this (bottom) frame the sentence
     g.font = '600 24px "Adelle Sans ARM", sans-serif'; g.textAlign = 'left';
-    const t1 = '#AIՔեզԲան', t2 = ' · aiqezban.ai', w1 = g.measureText(t1).width;
-    g.fillStyle = '#fff'; g.fillText(t1, m, H - 40);
-    g.fillStyle = '#D1D1D1'; g.fillText(t2, m + w1, H - 40);
+    const t1 = '#AIՔեզԲան', t2 = ' · aiqezban.ai', w1 = g.measureText(t1).width, w2 = g.measureText(t2).width;
+    g.fillStyle = '#fff'; g.fillText(t1, W - m - w1 - w2, H - 40);
+    g.fillStyle = '#D1D1D1'; g.fillText(t2, W - m - w2, H - 40);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
