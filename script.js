@@ -3088,7 +3088,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
     await Promise.all(['italic 800 62px "Adelle Sans ARM"', '400 62px "Adelle Sans ARM"', '600 26px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
-    const W = 1080, H = 1350, IH = 900, m = 60, textW = 820, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
+    const W = 1080, H = 1350, IH = 900, m = 60, textW = 790, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
@@ -3101,9 +3101,10 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const q = (state.question || '').trim();
     const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `400 ${z}px "Adelle Sans ARM", sans-serif`;
     const paras = [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
-    let size = 62, lines, height;
-    for (; size >= 44; size -= 2) {
-      lines = []; let y = 0;
+    // Lay out at a size and a column width; a fit is checked for height, and a lone word on the question's last line
+    // (a widow like «ես։») is avoided by trying a narrower column first, then a smaller size
+    function layout(size, colW) {
+      const out = []; let y = 0, widow = false;
       paras.forEach((runs, pi) => {
         if (pi) y += GAP;
         let x = 0, row = y;
@@ -3112,15 +3113,32 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
           const space = g.measureText(' ').width;
           for (const word of text.split(/\s+/).filter(Boolean)) {
             const w = g.measureText(word).width;
-            if (x > 0 && x + w > textW) { x = 0; row += size * LH; }
-            lines.push({ word, color, font, x, y: row, mark: mark && word === 'բան,' });
+            if (x > 0 && x + w > colW) { x = 0; row += size * LH; }
+            out.push({ word, color, font, x, y: row, mark: mark && word === 'բան,', pi });
             x += w + space;
           }
         }
+        if (pi === 0) {
+          const last = out.filter((l) => l.pi === 0 && l.y === row);
+          const first = out.filter((l) => l.pi === 0 && l.y === 0);
+          // a lone last word, or «AI քեզ բա՜ն,» left alone on the first line, both read badly
+          widow = (row > 0 && last.length === 1) || (row > 0 && first.length <= 3);
+        }
         y = row + size * LH;
       });
-      height = y - size * LH + size * 1.1;   // first line's cap to the last line's descender
-      if (height <= H - IH - 90) break;
+      return { lines: out, height: y - size * LH + size * 1.1, widow };
+    }
+    let size = 62, lines, height;
+    search: for (; size >= 44; size -= 2) {
+      let fallback = null;
+      for (let colW = textW; colW >= textW - 200; colW -= 40) {
+        const r = layout(size, colW);
+        if (r.height > H - IH - 90) continue;
+        if (!fallback) fallback = r;
+        if (!r.widow) { ({ lines, height } = r); break search; }
+      }
+      if (fallback && size <= 50) { ({ lines, height } = fallback); break; }
+      if (size === 44) { const r = fallback || layout(size, textW); ({ lines, height } = r); }
     }
     const top = IH + (H - IH - 20 - height) / 2 + size * 0.85;   // centred, nudged up a little from the signature
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
