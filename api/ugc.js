@@ -14,7 +14,7 @@
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { IMAGE_PROMPT, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
-import { newSeed, drawDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
+import { newSeed, directionsEnabled, makeDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
 const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-sunburst';   // the comic's model (api/generate-comic.js); 'gpt-image-1' no longer exists (OpenAI 400, 5 Dec 2026)
@@ -51,32 +51,38 @@ async function makeImage(photo, vars, variation) {
   return Buffer.from(b64, 'base64');
 }
 
-async function chat(text, picture) {
-  return process.env.GEMINI_API_KEY ? geminiText(text, picture) : openaiText(text, picture);
+// opts (the directions step, lib/ugc-diversity.mjs): json (answer in JSON), temperature (Gemini only: a reasoning model
+// on OpenAI may refuse one), timeout (ms)
+async function chat(text, picture, opts = {}) {
+  return process.env.GEMINI_API_KEY ? geminiText(text, picture, opts) : openaiText(text, picture, opts);
 }
 
-async function geminiText(text, picture) {
+async function geminiText(text, picture, { json = false, temperature, timeout = 25_000 } = {}) {
   const parts = [{ text }];
   if (picture) parts.push({ inline_data: { mime_type: 'image/jpeg', data: picture.toString('base64') } });
+  const generationConfig = {
+    ...(json ? { responseMimeType: 'application/json' } : {}),
+    ...(typeof temperature === 'number' ? { temperature } : {}),
+  };
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents: [{ role: 'user', parts }] }),
-    signal: AbortSignal.timeout(25_000),
+    body: JSON.stringify({ contents: [{ role: 'user', parts }], ...(Object.keys(generationConfig).length ? { generationConfig } : {}) }),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`gemini text ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   return (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
 }
 
-async function openaiText(text, picture) {
+async function openaiText(text, picture, { json = false, timeout = 20_000 } = {}) {
   const content = [{ type: 'text', text }];
   if (picture) content.push({ type: 'image_url', image_url: { url: dataUrl(picture) } });
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { ...AUTH(), 'content-type': 'application/json' },
-    body: JSON.stringify({ model: OPENAI_TEXT, messages: [{ role: 'user', content }] }),
-    signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({ model: OPENAI_TEXT, messages: [{ role: 'user', content }], ...(json ? { response_format: { type: 'json_object' } } : {}) }),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`openai chat ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return ((await res.json()).choices?.[0]?.message?.content || '').trim();
@@ -134,7 +140,7 @@ export async function POST(request) {
   const photo = form.get('photo');
   const who = String(form.get('who') || '').slice(0, 120).trim();
   const time = String(form.get('time') || '').slice(0, 400).trim();
-  const clientHistory = form.getAll('history').map(String).slice(-6).map((h) => h.slice(0, 1200));   // the page's own recent entries (JSON)
+  const clientHistory = form.getAll('history').map(String).slice(-6).map((h) => h.slice(0, 4000));   // the page's own recent entries (JSON; a longer one is cut and ignored)
   if (!who) return reply(400, { error: MSG.who });
   if (!photo || typeof photo === 'string' || !/^image\/(jpeg|png|webp|heic|heif)$/.test(photo.type)) return reply(400, { error: MSG.photo });
   if (photo.size > MAX_PHOTO) return reply(413, { error: MSG.big });
@@ -148,13 +154,21 @@ export async function POST(request) {
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
     if (!clean) return reply(400, { error: MSG.photo });
-    // Every request is a new creative project: a fresh seed, fresh directions, and an exclusion list of recent work
+    // Every request is a new creative project: a fresh seed, an exclusion list of recent work, and directions invented
+    // and checked against it before the image model sees them (lib/ugc-diversity.mjs)
     const seed = newSeed();
     const recent = recentHistory(clientHistory);
-    const directions = drawDirections(recent);
     const exclusion = exclusionText(recent);
     // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
     const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
+    let directions = {};
+    if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
+      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(IMAGE_PROMPT, vars), profession: who, challenge: time, seed, recent });
+      directions = made.directions;
+      console.log('ugc directions', JSON.stringify({ seed, recent: recent.length, ...made.log, directions }));
+    } catch (err) {
+      console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
+    }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
     const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion))).rotate();
     const { width: rw, height: rh } = await raw.metadata();

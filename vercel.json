@@ -67,7 +67,7 @@
       "maxDuration": 120
     },
     "api/ugc.js": {
-      "maxDuration": 90,
+      "maxDuration": 120,
       "includeFiles": "assets/ugc/comic.jpg"
     }
   }
