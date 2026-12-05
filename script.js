@@ -570,6 +570,17 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
 (function dropHero() {
   const stage = document.querySelector('.drop');
   if (!stage || document.documentElement.dataset.hero !== 'b') return;
+  // The home page's phones show a card in place of the stage (display: none): load the physics once the stage shows
+  const shown = () => stage.getClientRects().length > 0;
+  if (!shown()) {
+    const wide = matchMedia('(width >= 48rem)');
+    const wait = () => { if (shown()) { wide.removeEventListener('change', wait); load(); } };
+    wide.addEventListener('change', wait);
+    return;
+  }
+  load();
+
+  function load() {
   const lib = document.createElement('script');
   lib.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';
   lib.onload = () => {
@@ -577,6 +588,7 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
   };
   lib.onerror = () => stage.classList.add('is-still');
   document.head.append(lib);
+  }
 
   function start() {
     const { Engine, Composite, Bodies, Body, Constraint } = Matter;
@@ -1465,13 +1477,28 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
   const sliders = [
     { row: '.teachers__row', arrows: '.teachers .teachers__arrow', item: '.teacher' },
     { row: '.quotes__row', arrows: '.quotes .teachers__arrow', item: '.quote' },   // the reviews (05f), same arrows
-    { row: '.packages--row', arrows: '.pricing .teachers__arrow', item: '.pkg:not([hidden])' },   // the home page's courses (05b)
+    // the home page's courses (05b): two blocks, each its own row and arrows; the arrows hide when the row has nothing to scroll
+    { scope: '.pricing__group', row: '.packages--row', arrows: '.teachers__arrow', item: ':scope > :not([hidden])', hideIdle: true, dots: '.packages__dots' },
   ];
 
-  sliders.forEach(({ row: rowSelector, arrows: arrowSelector, item }) => {
-    const row = document.querySelector(rowSelector);
-    const arrows = document.querySelectorAll(arrowSelector);
+  const found = sliders.flatMap(({ scope, row, arrows, ...rest }) => scope
+    ? [...document.querySelectorAll(scope)].map((el) => ({ row: el.querySelector(row), arrows: el.querySelectorAll(arrows), ...rest, dots: rest.dots && el.querySelector(rest.dots) }))
+    : [{ row: document.querySelector(row), arrows: document.querySelectorAll(arrows), ...rest }]);
+
+  found.forEach(({ row, arrows, item, hideIdle, dots }) => {
     if (!row || !arrows.length) return;
+
+    // Phones: a dot a card, the one whose left edge is nearest the row's start is on (no dots when all fit)
+    const cards = [...row.querySelectorAll(item)];
+    const marks = dots ? cards.map(() => dots.appendChild(Object.assign(document.createElement('span'), { className: 'packages__dot' }))) : [];
+    function mark() {
+      if (!marks.length) return;
+      const start = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).scrollPaddingLeft || 0);
+      let on = 0, best = Infinity;
+      cards.forEach((c, i) => { const d = Math.abs(c.getBoundingClientRect().left - start); if (d < best) { best = d; on = i; } });
+      if (row.scrollLeft >= row.scrollWidth - row.clientWidth - 2) on = cards.length - 1;   // the end: the last one, even if it can't reach the start
+      marks.forEach((m, i) => m.classList.toggle('is-on', i === on));
+    }
 
     const step = () => {
       const card = row.querySelector(item);
@@ -1484,6 +1511,9 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
       const max = row.scrollWidth - row.clientWidth - 2;
       arrows[0].disabled = row.scrollLeft <= 2;
       arrows[1].disabled = row.scrollLeft >= max;
+      if (hideIdle) arrows[0].parentElement.hidden = max <= 0;   // everything in view: no arrows
+      if (dots) dots.hidden = max <= 0;
+      mark();
     }
 
     arrows.forEach((btn) => {
@@ -1494,6 +1524,24 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
     row.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
+  });
+})();
+
+/* ============================================================
+   05b · PRO cards: the video plays only while the pointer (or the keyboard's focus) is on its card, and stops
+   where it was when it leaves; at rest the card shows the poster. Touch screens and reduced motion keep the still.
+   ============================================================ */
+(function proHover() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.pro-card').forEach((card) => {
+    const video = card.querySelector('video');
+    if (!video) return;
+    const play = () => { video.play().catch(() => {}); };
+    const stop = () => { if (!card.matches(':hover, :focus-within')) video.pause(); };
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focusin', play);
+    card.addEventListener('focusout', () => setTimeout(stop));
   });
 })();
 
@@ -2836,7 +2884,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const navs = Object.fromEntries($$('[data-ugc-nav]').map((n) => [n.dataset.ugcNav, n]));
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
-  const state = { step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
+  const state = { question: '', step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
   if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
@@ -3000,7 +3048,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     result.hidden = true; result.classList.remove('is-in');
     refresh();
     request({ photo: state.photoFile, who: state.who === 'other' ? state.text.trim() : state.who, time: [state.time.trim(), ...state.picks].filter(Boolean).join('; '), style: state.style })
-      .then((url) => watermark(url, url !== SAMPLE && (state.comicPrompt === 'v2' ? [...BUBBLES_V2, ...BUBBLES] : true)).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
+      .then((url) => watermark(url).catch(() => url))   // the logo and the site drawn on in code: the image model spoils a logo it draws itself
       .then((url) => new Promise((resolve) => { const img = new Image(); img.onload = img.onerror = () => resolve(url); img.src = url; }))
       .then((url) => {
         if (run_ !== state.run || state.step !== 'result') return;
@@ -3020,69 +3068,73 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         // the 9:16 story (storyImage) is off: the file is the 4:5 picture itself (owner, 3 Dec 2026)
       });
   }
-  // The file (owner, 3 Dec 2026): what's shown, downloaded and shared, exactly 4:5 (1080 × 1350). The whole comic on top,
-  // never cropped, and under it a Black band: the white wordmark left, #AIՔեզԲան right (drawn in code: the image model
-  // spoils a logo it draws). A comic too tall for the band to keep its least height is narrowed, centred on Black
-  const LOGO = 'assets/logos/aiqezban-wordmark-white.svg';   // 1100 × 201
-  // The dialogue (owner, 3 Dec 2026): the model misspells Armenian, so it leaves the top third of panels 2 and 4 plain
-  // (lib/comic-prompt.mjs) and the bubbles and their exact words are drawn here, in the brand's type, on the 2 × 2 grid
-  const BUBBLES = [
-    { panel: 2, lines: ['AI Քեզ Բան!!!', 'Էս հլը ձեռքո՞վ ես անում'] },
-    { panel: 4, lines: ['AI Քեզ Բա՜ն,', 'խի սենց կարելի՞ էր'] },
-  ];
-  // Words in all four panels (owner, 4 Dec 2026): when the server made the comic with the v2 prompt (lib/comic-prompt-v2.mjs,
-  // the default; answer { prompt: 'v2' }), which keeps the top third of panels 1 and 3 plain too. Both lines
-  // at one size (size: [first, second] as parts of the panel's width; the default is the shout over a smaller line)
-  const BUBBLES_V2 = [
-    { panel: 1, lines: ['Էս ինչքա՜ն', 'ժամանակ ա խլում…'], size: [0.09, 0.09] },
-    { panel: 3, lines: ['AI-ով նայի՝', 'ինչ արագ ա'], size: [0.09, 0.09] },
-  ];
-  function drawBubbles(g, x0, y0, w, h, list = BUBBLES) {
-    const pw = w / 2, ph = h / 2;
-    const font = (px) => `italic 800 ${Math.round(px)}px "Adelle Sans ARM", sans-serif`;
-    const fit = (text, px, max) => { g.font = font(px); while (g.measureText(text).width > max && px > 8) { px *= 0.95; g.font = font(px); } return px; };
-    list.forEach(({ panel, lines, size = [0.12, 0.08] }) => {
-      const px = x0 + (panel % 2 ? 0 : pw), py = y0 + (panel > 2 ? ph : 0);   // 1 2 / 3 4
-      const bw = pw * 0.86, bx = px + (pw - bw) / 2, by = py + ph * 0.045, pad = pw * 0.06;
-      const s1 = fit(lines[0], pw * size[0], bw - 2 * pad), s2 = fit(lines[1], pw * size[1], bw - 2 * pad);
-      const bh = pad * 1.3 + s1 * 1.05 + s2 * 1.25, r = Math.min(bh * 0.4, pw * 0.1);
-      const tx = bx + bw * 0.42, tail = ph * 0.075;
-      g.beginPath();   // the cream bubble with a black outline and a tail pointing down at the speaker
-      g.moveTo(bx + r, by); g.arcTo(bx + bw, by, bx + bw, by + bh, r); g.arcTo(bx + bw, by + bh, bx, by + bh, r);
-      g.lineTo(tx + bw * 0.1, by + bh); g.lineTo(tx - bw * 0.06, by + bh + tail); g.lineTo(tx - bw * 0.04, by + bh);
-      g.arcTo(bx, by + bh, bx, by, r); g.arcTo(bx, by, bx + bw, by, r); g.closePath();
-      g.fillStyle = '#fff4dc'; g.fill();
-      g.lineJoin = 'round'; g.lineWidth = Math.max(3, pw * 0.012); g.strokeStyle = '#000'; g.stroke();
-      g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'top';
-      g.font = font(s1); g.fillText(lines[0], bx + bw / 2, by + pad * 0.65);
-      g.font = font(s2); g.fillText(lines[1], bx + bw / 2, by + pad * 0.65 + s1 * 1.1);
-    });
-  }
-  async function watermark(src, bubbles = false) {
+  // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md, Economist-style): 4:5, 1080 × 1350. The picture fills the
+  // top ⅔ (900), the text the bottom ⅓ (450) on Black, as one sentence in Adelle Sans ARM ExtraBold Italic 72:
+  // «AI քեզ բա՜ն,» (Orange) + the question (white, made per person by /api/ugc, starts lower-case) and, on its own line,
+  // «Դրա համար AI կա։» (Orange); bottom left, small: the brand eyes with ™ and aiqezban.ai. All drawn in code: the image
+  // model spoils text it draws
+  const EYES = 'M150.598 126.142C166.214 126.142 178.873 112.423 178.873 95.5001C178.873 78.5772 166.214 64.8584 150.598 64.8584C134.983 64.8584 122.324 78.5772 122.324 95.5001C122.324 112.423 134.983 126.142 150.598 126.142Z M89.4012 126.142C105.017 126.142 117.675 112.423 117.675 95.5001C117.675 78.5772 105.017 64.8584 89.4012 64.8584C73.7858 64.8584 61.127 78.5772 61.127 95.5001C61.127 112.423 73.7858 126.142 89.4012 126.142Z';
+  const PUPILS = 'M145.962 108.905C153.366 108.905 159.367 102.904 159.367 95.5001C159.367 88.0965 153.366 82.0947 145.962 82.0947C138.558 82.0947 132.557 88.0965 132.557 95.5001C132.557 102.904 138.558 108.905 145.962 108.905Z M94.0382 108.905C101.442 108.905 107.444 102.904 107.444 95.5001C107.444 88.0965 101.442 82.0947 94.0382 82.0947C86.6346 82.0947 80.6328 88.0965 80.6328 95.5001C80.6328 102.904 86.6346 108.905 94.0382 108.905Z';
+  async function watermark(src) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
-    const [img, logo] = await Promise.all([load(src), load(LOGO)]);
-    await document.fonts.load('italic 800 40px "Adelle Sans ARM"').catch(() => {});
-    const W = 1080, H = 1350, MIN_BAND = 140;
-    let iw = W, ih = Math.round(W * img.naturalHeight / img.naturalWidth);
-    if (ih > H - MIN_BAND) { ih = H - MIN_BAND; iw = Math.round(ih * img.naturalWidth / img.naturalHeight); }
-    const bh = H - ih, m = 48, y = ih;
+    const img = await load(src);
+    await Promise.all(['italic 800 72px "Adelle Sans ARM"', '600 28px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
+    const W = 1080, H = 1350, IH = 900, m = 60, maxW = W - 2 * m;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, ih);
-    g.drawImage(img, Math.round((W - iw) / 2), 0, iw, ih);
-    if (bubbles) drawBubbles(g, Math.round((W - iw) / 2), 0, iw, ih, Array.isArray(bubbles) ? bubbles : BUBBLES);
-    g.fillStyle = '#000'; g.fillRect(0, y, W, bh);   // Black, not Blue: the white marks read stronger on it (owner, 3 Dec 2026)
-    const lh = Math.min(64, Math.round(bh * 0.4)), lw = Math.round(lh * 1100 / 201);
-    g.drawImage(logo, m, y + (bh - lh) / 2, lw, lh);
-    g.font = `italic 800 ${Math.round(lh * 0.75)}px "Adelle Sans ARM", sans-serif`;
-    g.fillStyle = '#fff'; g.textAlign = 'right'; g.textBaseline = 'middle';
-    g.fillText('#AIՔեզԲան', W - m, y + bh / 2);
-    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    // the picture: cover the top 900, cut at the sides or the bottom (20% of the spare height off the top keeps the head)
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    let sw = iw, sh = Math.round(iw * IH / W);
+    if (sh > ih) { sh = ih; sw = Math.round(ih * W / IH); }
+    g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) / 2), sw, sh, 0, 0, W, IH);   // the server already sends 6:5, so nothing is cut
+    // the sentence: words wrapped across lines, each word in its run's colour; the size steps down if it would not fit
+    const q = (state.question || '').trim();
+    const runs = [['AI քեզ բան,', '#FF5E16', true], [q, '#fff'], ['\n', ''], ['Դրա համար AI կա։', '#FF5E16']];
+    const room = H - 110 - (IH + 60);   // from the top margin to above the logo row
+    let size = 72, lines;
+    for (; size >= 48; size -= 2) {
+      g.font = `italic 800 ${size}px "Adelle Sans ARM", sans-serif`;
+      const space = g.measureText(' ').width;
+      lines = [[]]; let x = 0;
+      for (const [text, color, mark] of runs) {
+        if (text === '\n') { lines.push([]); x = 0; continue; }
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+          const w = g.measureText(word).width;
+          if (x > 0 && x + w > maxW) { lines.push([]); x = 0; }
+          lines[lines.length - 1].push({ word, color, x, mark: mark && word === 'բան,' });
+          x += w + space;
+        }
+      }
+      if (lines.length * size * 1.12 <= room) break;
+    }
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    lines.forEach((line, i) => {
+      const y = IH + 60 + size * 0.85 + i * size * 1.12;
+      for (const { word, color, x, mark } of line) {
+        g.fillStyle = color; g.fillText(word, m + x, y);
+        if (mark) {   // ՜ over the ա of բան, not after it
+          const pre = g.measureText('բա').width, aw = g.measureText('ա').width;
+          g.fillText('՜', m + x + pre - aw * 0.62, y - size * 0.04);
+        }
+      }
+    });
+    // bottom left: the eyes (trademark.svg, eyes and ™) and the site
+    const k = 0.75, ey = H - 60 - 62 * k;
+    g.save(); g.translate(m, ey); g.scale(k, k); g.translate(-61, -64);
+    g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
+    g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
+    g.restore();
+    g.font = '600 28px "Adelle Sans ARM", sans-serif';
+    g.fillStyle = '#D1D1D1';
+    g.fillText('aiqezban.ai', m + 150, H - 68);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
+
   // The file to share and download: a 9:16 story (1080 × 1920) on Black, the eye logo with its ™ on top, the comic, then
   // #AIՔեզԲան on a tilted Feed Yellow band and the site, so a story carries the brand and the contest's tag
-  const TM = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
+  const TM_MARK = 'M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z';
   async function storyImage(src) {
     const W = 1080, H = 1920, PAD = 60;
     const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = src; });
@@ -3099,7 +3151,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.beginPath(); g.ellipse(23.05, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.ellipse(72.94, 24.98, 23.05, 24.98, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#000';
     g.beginPath(); g.arc(26.83, 24.98, 10.93, 0, Math.PI * 2); g.arc(69.16, 24.98, 10.93, 0, Math.PI * 2); g.fill();   // looking at you
-    g.fillStyle = '#fff'; g.transform(0.81531, 0, 0, 0.81531, -49.837, -52.879); g.fill(new Path2D(TM));
+    g.fillStyle = '#fff'; g.transform(0.81531, 0, 0, 0.81531, -49.837, -52.879); g.fill(new Path2D(TM_MARK));
     g.restore();
     const py = top + 150 + 80;
     g.drawImage(img, PAD, py, pw, ph);
@@ -3115,40 +3167,30 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
     return URL.createObjectURL(blob);
   }
-  // The comic from the server (api/generate-comic.js: OpenAI, or Gemini, prompt in lib/comic-prompt.mjs). The photo goes
-  // as a JPEG of 1280px at most. No key on the server (mock), no server (a static preview), an error or no answer in
-  // 2 minutes: the sample comic, and the reason in the console
-  const MOCK = new URLSearchParams(location.search).get('mock') === '1';
-  function jpegOf(file) {
-    return new Promise((resolve) => {
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
-        const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob((b) => resolve(b || file), 'image/jpeg', 0.88);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-      img.src = url;
-    });
+  // TODO: the real call once the image API is chosen (model-agnostic: photo, who, style id → image URL, status, error,
+  // cost). Until then a simulated answer, 2–5 s
+  // POST /api/ugc (api/ugc.js): the picture + line 1 of the footer. ?mock=1 on the page asks the server for the sample
+  const history = [];
+  async function request({ photo, who, time }) {
+    const form = new FormData();
+    form.append('photo', await shrink(photo));
+    form.append('who', who); form.append('time', time); history.slice(-6).forEach((h) => form.append('history', h));   // exclusion only (api/ugc.js)
+    const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
+    const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.image) throw new Error(data.error || 'failed');
+    if (data.history) history.push(data.history);
+    state.question = data.question;
+    return data.image;
   }
-  async function request({ photo: file, who, time, style }) {
-    try {
-      if (!file) throw new Error('no photo');
-      const body = new FormData();
-      body.append('photo', await jpegOf(file), 'photo.jpg');
-      body.append('who', who || ''); body.append('time', time || ''); body.append('style', style || '');
-      try { if (sessionStorage.getItem('aqb-ugc-prompt') === 'live') body.append('prompt', 'live'); } catch {}   // ?prompt=live: the earlier comic, to compare (ugc.html)
-      const res = await fetch(`/api/generate-comic${MOCK ? '?mock=1' : ''}`, { method: 'POST', body, signal: AbortSignal.timeout(120_000) });
-      const data = await res.json().catch(() => ({}));
-      state.comicPrompt = data.prompt || '';   // 'v2' adds the panel 1 and 3 bubbles (BUBBLES_V2)
-      if (data.image) return data.image;
-      console.warn('generate-comic: sample shown', res.status, data.error || data.source || '');
-    } catch (err) {
-      console.warn('generate-comic: sample shown', err.message);
-    }
-    return SAMPLE;
+  // The photo as a JPEG ≤ 1024px (Vercel refuses bodies over 4.5 MB)
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return file;
+    const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));   // enough for the face; a smaller upload is faster
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((resolve) => c.toBlob((b) => resolve(b ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.88));
   }
 
   // The picture as a file, made once per result (state.file), so Download and Share can hand it over straight from the tap
