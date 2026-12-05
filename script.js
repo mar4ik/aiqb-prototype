@@ -3034,7 +3034,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       });
   }
   // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md, Economist-style): 4:5, 1080 × 1350. The picture fills the
-  // top ⅔ (900), the text the bottom ⅓ (450) on Black, as one sentence in Adelle Sans ARM ExtraBold Italic 60:
+  // top ⅔ (900), the text the bottom ⅓ (450) on Black, as one sentence in Adelle Sans ARM ExtraBold Italic 72:
   // «AI քեզ բա՜ն,» (Orange) + the question (white, made per person by /api/ugc, starts lower-case) and, on its own line,
   // «Դրա համար AI կա։» (Orange); bottom left, small: the brand eyes with ™ and aiqezban.ai. All drawn in code: the image
   // model spoils text it draws
@@ -3043,7 +3043,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function watermark(src) {
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
-    await Promise.all(['italic 800 60px "Adelle Sans ARM"', '600 28px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
+    await Promise.all(['italic 800 72px "Adelle Sans ARM"', '600 28px "Adelle Sans ARM"'].map((f) => document.fonts.load(f).catch(() => {})));
     const W = 1080, H = 1350, IH = 900, m = 60, maxW = W - 2 * m;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -3057,8 +3057,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const q = (state.question || '').trim();
     const runs = [['AI քեզ բան,', '#FF5E16', true], [q, '#fff'], ['\n', ''], ['Դրա համար AI կա։', '#FF5E16']];
     const room = H - 110 - (IH + 60);   // from the top margin to above the logo row
-    let size = 60, lines;
-    for (; size >= 40; size -= 2) {
+    let size = 72, lines;
+    for (; size >= 48; size -= 2) {
       g.font = `italic 800 ${size}px "Adelle Sans ARM", sans-serif`;
       const space = g.measureText(' ').width;
       lines = [[]]; let x = 0;
