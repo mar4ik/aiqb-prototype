@@ -38,7 +38,7 @@ async function makeImage(photo, vars) {
   form.append('model', IMAGE_MODEL);
   form.append('prompt', fill(IMAGE_PROMPT, vars));
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
-  form.append('size', '1024x1536');
+  form.append('size', '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900)
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
   form.append('output_compression', '85');
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');   // web sharing: medium is faster; set high in env to compare
@@ -130,11 +130,11 @@ export async function POST(request) {
     const seed = Math.random().toString(36).slice(2, 10);
     // the image prompt's inputs ({{user_image}}, {{user_challenge}}, {{creative_seed}}) and the text prompts' ({{challenges}}, {{seed}})
     const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: history, user_image: 'the attached photograph' };
-    // OpenAI has no 4:5: 1024 × 1536 (2:3) comes back, cut here to 4:5 (1024 × 1280), keeping a little more of the top (the head)
+    // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
     const raw = sharp(await makeImage(clean, vars)).rotate();
     const { width: rw, height: rh } = await raw.metadata();
-    const ch = Math.min(rh, Math.round(rw * 5 / 4));
-    const picture = await raw.extract({ left: 0, top: Math.round((rh - ch) * 0.35), width: rw, height: ch }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    const cw = Math.min(rw, Math.round(rh * 6 / 5));
+    const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
     const { question, concept } = await makeQuestion(picture, vars);
     return reply(200, { image: dataUrl(picture), question, concept });
   } catch (err) {

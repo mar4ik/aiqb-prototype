@@ -3052,7 +3052,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let sw = iw, sh = Math.round(iw * IH / W);
     if (sh > ih) { sh = ih; sw = Math.round(ih * W / IH); }
-    g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) * 0.2), sw, sh, 0, 0, W, IH);
+    g.drawImage(img, (iw - sw) / 2, Math.round((ih - sh) / 2), sw, sh, 0, 0, W, IH);   // the server already sends 6:5, so nothing is cut
     // the sentence: words wrapped across lines, each word in its run's colour; the size steps down if it would not fit
     const q = (state.question || '').trim();
     const runs = [['AI քեզ բան,', '#FF5E16', true], [q, '#fff'], ['\n', ''], ['Դրա համար AI կա։', '#FF5E16']];
