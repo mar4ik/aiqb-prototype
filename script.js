@@ -3238,9 +3238,10 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function shareImage() {
     try {
       const file = await fileNow();
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); return true; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); toast('Կիսվեցիր'); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     download();
+    toast('Նկարը պահված է');
     return true;
   }
   async function saveImage() {
@@ -3251,16 +3252,29 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       } catch (e) { if (e && e.name === 'AbortError') return; }   // the menu closed with nothing picked: no message
     }
     download();
-    if (isPhone) confirmSaved();
+    confirmSaved();   // every screen now, not phones only (owner, 7 Dec 2026)
   }
   // «Նկարը պահված է» once the phone's share menu closes with something picked (the page can't tell Save Image from a chat
   // app) or the plain download went: 3 s in the head bubble, then the result's own line again
   let savedTimer = 0;
   function confirmSaved() {
+    toast('Նկարը պահված է');
     if (state.step !== 'result') return;
     setCopy(COPY.saved);
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => { if (state.step === 'result') setCopy(COPY.done); }, 3000);
+  }
+  // A short pill over the arrows, «Նկարը պահված է ✓» / «Կիսվեցիր ✓», 2.5 s (tailwind.css · .ugc__toast); also read out
+  let toastEl = null, toastTimer = 0;
+  function toast(text) {
+    if (!toastEl) {
+      toastEl = document.createElement('p'); toastEl.className = 'ugc__toast'; toastEl.setAttribute('role', 'status');
+      (root.querySelector('.ugc__frame') || root).append(toastEl);
+    }
+    toastEl.innerHTML = '<i class="ic ic--check" aria-hidden="true"></i>'; toastEl.append(text);
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2500);
   }
   function download() {
     const a = document.createElement('a');

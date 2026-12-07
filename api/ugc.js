@@ -13,7 +13,7 @@
 // (assets/ugc/comic.jpg, the old comic) comes back with a sample question.
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
-import { imagePromptFor, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
+import { imagePromptFor, WINTER_DIRECTIONS_RULE, WINTER_FINAL, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
 import { newSeed, directionsEnabled, makeDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
@@ -182,14 +182,14 @@ export async function POST(request) {
     const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
-      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge: time, seed, recent });
+      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge: time, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
       directions = made.directions;
       console.log('ugc directions', JSON.stringify({ seed, theme, recent: recent.length, ...made.log, directions }));
     } catch (err) {
       console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
     }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt)).rotate();
+    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion) + (theme === 'winter' ? WINTER_FINAL : ''), prompt)).rotate();
     const { width: rw, height: rh } = await raw.metadata();
     const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();

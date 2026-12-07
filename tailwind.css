@@ -1262,6 +1262,18 @@ body:has(.portrait) {
 }
 .ugc__run span { position: absolute; inset-block: 0; width: 40%; border-radius: var(--radius-full); background: var(--color-white); }
 
+.ugc__toast {   /* the confirmation after Download or Share (owner, 7 Dec 2026: «no confirmation after the image is saved»): a Black pill
+                with a Blue check over the arrows, ~2.5 s, read out by screen readers (role="status"); every page and screen size */
+  position: absolute; z-index: 6; left: 50%; bottom: --spacing(24); translate: -50% 0;
+  display: inline-flex; align-items: center; gap: --spacing(2); padding: --spacing(2.5) --spacing(4);
+  border-radius: var(--radius-full); background: var(--color-black); color: var(--color-white); white-space: nowrap;
+  font-weight: var(--font-weight-detail); @apply text-aqb-label;
+  opacity: 0; transition: opacity .2s ease, translate .2s ease; pointer-events: none;
+}
+.ugc__toast .ic { color: var(--color-primary); }
+.ugc__toast.is-on { opacity: 1; translate: -50% calc(--spacing(1) * -1); }
+@media (prefers-reduced-motion: reduce) { .ugc__toast { transition: none; } }
+
 .ugc__hint {   /* why forward can't go yet, over its button for a moment */
   position: absolute; z-index: 5; right: --spacing(4); bottom: --spacing(21); max-width: --spacing(60);
   padding: --spacing(2.5) --spacing(3.5); border-radius: var(--radius-xl); background: var(--color-black); color: var(--color-white);
