@@ -3,12 +3,12 @@
 <head>
   <script>(function () { var c = new URLSearchParams(location.search).get('contest'); if (c === 'on' || c === 'off') { try { sessionStorage.setItem('aqb-ny-contest', c); } catch (e) {} } var v; try { v = sessionStorage.getItem('aqb-ny-contest'); } catch (e) {} if (v) document.documentElement.dataset.contest = v; if (document.documentElement.dataset.contest === 'on') document.addEventListener('DOMContentLoaded', function () { var t = document.querySelector('meta[name="x-contest-title"]'); if (t) document.title = t.content; }); })();</script>   <!-- the giveaway switch (contest.css): ?contest=on brings it back -->
   <meta charset="utf-8" />
-  <!-- /ugc opens on the iPhone Duo start screen first (owner, 3 Dec 2026): its «Մասնակցի՛ր» comes back here with ?from=duo -->
+  <!-- /ugc.html opens the NEW YEAR start screen (owner, 7 Dec 2026: the live link shows the New Year version; was iphone-duo.html). /ugc opens on the start screen first (owner, 3 Dec 2026): its «Մասնակցի՛ր» comes back here with ?from=duo -->
   <!-- ?reset clears the day's picture first (testing), then the redirect: /ugc?reset and iphone-duo.html?reset both work.
        A reload goes back to the start page too (owner, 3 Dec 2026): the flow always starts at iphone-duo.html.
        ?prompt=live / ?prompt=v2 are left from the comic (Dec 4): they set a flag that nothing reads since the picture card
        replaced the comic (Dec 5) -->
-  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('iphone-duo.html'); })();</script>
+  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('iphone-duo-newyear.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Քո պատմությունը — AI քեզ բան</title>
   <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի, թե ինչպես կհեշտացնի քո օրը։" />
