@@ -1,24 +1,26 @@
 <!doctype html>
-<html lang="hy">
+<html lang="hy" data-contest="off">   <!-- the iPhone Duo giveaway is switched off (owner, 7 Dec 2026), hidden not deleted: ?contest=on shows it again (contest.css) -->
 <head>
+  <script>(function () { var c = new URLSearchParams(location.search).get('contest'); if (c === 'on' || c === 'off') { try { sessionStorage.setItem('aqb-ny-contest', c); } catch (e) {} } var v; try { v = sessionStorage.getItem('aqb-ny-contest'); } catch (e) {} if (v) document.documentElement.dataset.contest = v; if (document.documentElement.dataset.contest === 'on') document.addEventListener('DOMContentLoaded', function () { var t = document.querySelector('meta[name="x-contest-title"]'); if (t) document.title = t.content; }); })();</script>   <!-- the giveaway switch (contest.css): ?contest=on brings it back -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- ?reset clears the day's picture (testing: one a day per browser, ugc.html · dayLimit) -->
   <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } })();</script>   <!-- ?prompt=live: the earlier comic, see ugc.html -->
-  <title>iPhone Duo — AI քեզ բան</title>
-  <meta name="description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
+  <title>AI քեզ բան</title>
+  <meta name="x-contest-title" content="iPhone Duo — AI քեզ բան" />   <!-- the giveaway's title, put back by the switch; its link-preview words were «AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր» and alt «AI քեզ բան · Շահի՛ր iPhone Duo» -->
+  <meta name="description" content="AI-ի մասին ընկերներիդ պատմի՛ր։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
   <meta name="robots" content="noindex" />   <!-- the contest's start page, a draft (Dec 2026) -->
-  <meta property="og:title" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր" />
+  <meta property="og:title" content="AI-ի մասին ընկերներիդ պատմի՛ր։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aiqb-prototype.vercel.app/iphone-duo.html" />
-  <meta property="og:description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
+  <meta property="og:description" content="AI-ի մասին ընկերներիդ պատմի՛ր։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="AI քեզ բան · Շահի՛ր iPhone Duo" />
+  <meta property="og:image:alt" content="AI քեզ բան" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր" />
-  <meta name="twitter:description" content="AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր։" />
+  <meta name="twitter:title" content="AI-ի մասին ընկերներիդ պատմի՛ր։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր" />
+  <meta name="twitter:description" content="AI-ի մասին ընկերներիդ պատմի՛ր։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
@@ -47,7 +49,7 @@
       --w: min(100vw, 100svh * 9 / 16);   /* the frame's width (cqw can't size the frame's own padding) */
       width: var(--w); aspect-ratio: 9 / 16; overflow: hidden;
       display: flex; flex-direction: column; align-items: center; text-align: center;
-      padding: calc(var(--w) * .07) calc(var(--w) * .05) calc(var(--w) * .09);
+      padding: calc(var(--w) * .11) calc(var(--w) * .04) calc(var(--w) * .09);
     }
     .duo__photo {   /* the prize: the attached iPhone Duo image, 941 × 1672 (9:16); its top third is empty Black for the words */
       position: absolute !important; top: 13%; left: 0; width: 100%; height: 100%; object-fit: cover;   /* lowered by 13% of the frame (owner, 3 Dec 2026): room for the words; the reflection runs off the bottom */
@@ -72,11 +74,11 @@
     /* The line: white ExtraBold Italic, the prize on one tilted Feed Yellow band in Black (as the /28-day marker) */
     .duo__title {
       font-weight: 800; font-style: italic; line-height: 1.18; letter-spacing: -0.024em;
-      font-size: 8.4cqw; text-wrap: balance;
+      font-size: 9.6cqw; text-wrap: balance;
     }
     .duo__title > span { display: block; }
     .duo__mark {
-      display: inline-block !important; margin-top: .6em; padding: .1em .35em .14em; line-height: 1.02;
+      display: inline-block !important; margin-top: .75em; padding: .1em .35em .14em; line-height: 1.02;
       background: var(--yellow); color: var(--black); rotate: -2.5deg;
     }
 
@@ -99,7 +101,19 @@
     @keyframes rise { from { opacity: 0; translate: 0 24px; } }
     @keyframes mark { from { opacity: 0; scale: .6; rotate: 4deg; } }
     @keyframes fade { from { opacity: 0; scale: 1.04; } }
+
+    /* Giveaway off: a sample picture card in the middle, tilted, with the #AIՔեզԲան band, as a shared post looks */
+    .duo__stage { flex: 1 1 0; min-height: 0; width: 100%; margin: 6cqw 0 6cqw; display: grid; place-items: center; position: relative; container-type: size; }
+    .duo__card { position: relative !important; width: min(66cqw, 68cqh); rotate: -4deg; margin: 0; }
+    .duo__card::before { content: ""; position: absolute; inset: 0; background: var(--blue); border-radius: 4cqw; rotate: 9deg; }
+    .duo__card img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1.4cqw solid var(--white); border-radius: 4cqw; }
+    .duo__tag-band { position: absolute; left: 50%; bottom: -3.5cqw; translate: -50%; rotate: 3deg; white-space: nowrap;
+      background: var(--yellow); color: var(--black); font-weight: 800; font-style: italic; font-size: 7cqw; padding: .1em .4em .14em; }
+    .duo__title[data-share-only] .duo__mark { font-size: .8em; }
+    @media (prefers-reduced-motion: no-preference) { .duo__card { animation: card .8s cubic-bezier(.34, 1.56, .64, 1) .45s both; } }
+    @keyframes card { from { opacity: 0; scale: .8; rotate: 6deg; } }
   </style>
+  <link rel="stylesheet" href="contest.css?v=1" />
 </head>
 <body>
   <main class="duo">
@@ -113,14 +127,26 @@
       </svg>
     </div>
 
-    <h1 class="duo__title">
+    <h1 class="duo__title" data-contest-only>
       <span>AI-ի մասին ընկերներիդ պատմի՛ր,</span>
       <span class="duo__mark">iPhone Duo շահի՛ր</span>
     </h1>
 
-    <a class="duo__cta" href="ugc.html?from=duo">Մասնակցի՛ր</a>
+    <!-- Giveaway off: the line, a sample card, the action -->
+    <h1 class="duo__title" data-share-only>
+      <span>AI-ի մասին ընկերներիդ պատմի՛ր,</span>
+      <span class="duo__mark">Ստեղծի՛ր քո պատկերը</span>
+    </h1>
+    <div class="duo__stage" data-share-only>
+      <figure class="duo__card">
+        <img src="assets/style-portrait/ex-pop.jpg" width="720" height="900" alt="AI-ով ստեղծված պատկերի օրինակ" />
+        <span class="duo__tag-band">#AIՔեզԲան</span>
+      </figure>
+    </div>
 
-    <img class="duo__photo" src="assets/iphone-duo/iphone-duo.webp" width="941" height="1672" alt="iPhone Duo" />
+    <a class="duo__cta" href="ugc.html?from=duo"><span data-contest-only>Մասնակցի՛ր</span><span data-share-only>Ստեղծի՛ր</span></a>
+
+    <img class="duo__photo" data-contest-only src="assets/iphone-duo/iphone-duo.webp" width="941" height="1672" alt="iPhone Duo" />
   </main>
 
   <script>

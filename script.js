@@ -3206,6 +3206,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function request({ photo, who, time }) {
     const form = new FormData();
     form.append('photo', await shrink(photo));
+    if (document.documentElement.dataset.theme) form.append('theme', document.documentElement.dataset.theme);   // ugc-newyear.html: data-theme="winter" → the winter prompt (api/ugc.js)
     form.append('who', who); form.append('time', time); history.slice(-6).forEach((h) => form.append('history', h));   // exclusion only (api/ugc.js)
     const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
     const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });

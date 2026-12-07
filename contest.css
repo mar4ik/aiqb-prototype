@@ -1,0 +1,5 @@
+/* The giveaway switch (owner, 7 Dec 2026: the iPhone Duo giveaway isn't running, maybe later; hide it, never delete it).
+   html[data-contest="off"] (the default) hides every [data-contest-only] part and shows its [data-share-only] stand-in;
+   "on" the other way round. Open a page with ?contest=on to bring the giveaway back (kept for the tab's session),
+   ?contest=off to hide it again. The New Year pages carry the same rule in newyear.css */
+[data-contest="off"] [data-contest-only], [data-contest="on"] [data-share-only] { display: none !important; }

@@ -13,7 +13,7 @@
 // (assets/ugc/comic.jpg, the old comic) comes back with a sample question.
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
-import { IMAGE_PROMPT, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
+import { imagePromptFor, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
 import { newSeed, directionsEnabled, makeDirections, recentHistory, remember, exclusionText, variationBlock } from '../lib/ugc-diversity.mjs';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
@@ -34,10 +34,10 @@ const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
 // The photo + the prompt → the picture. The images API has no 6:5: it makes 1536 × 1024 (3:2) and the server trims the sides to 6:5 (below)
-async function makeImage(photo, vars, variation) {
+async function makeImage(photo, vars, variation, prompt) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);
-  form.append('prompt', fill(IMAGE_PROMPT, vars) + variation);   // the approved prompt as is + this request's variation block
+  form.append('prompt', fill(prompt, vars) + variation);   // the approved prompt (or its winter version) as is + this request's variation block
   // No seed parameter: the images API has none, so the UUID seed only travels as text in the prompt
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
   form.append('size', '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900)
@@ -157,6 +157,8 @@ export async function POST(request) {
   const photo = form.get('photo');
   const who = String(form.get('who') || '').slice(0, 120).trim();
   const time = String(form.get('time') || '').slice(0, 400).trim();
+  const theme = form.get('theme') === 'winter' ? 'winter' : '';   // the New Year pages send theme=winter: the winter prompt (lib/ugc-prompts.mjs)
+  const prompt = imagePromptFor(theme);
   const clientHistory = form.getAll('history').map(String).slice(-6).map((h) => h.slice(0, 4000));   // the page's own recent entries (JSON; a longer one is cut and ignored)
   if (!who) return reply(400, { error: MSG.who });
   if (!photo || typeof photo === 'string' || !/^image\/(jpeg|png|webp|heic|heif)$/.test(photo.type)) return reply(400, { error: MSG.photo });
@@ -180,14 +182,14 @@ export async function POST(request) {
     const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
-      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(IMAGE_PROMPT, vars), profession: who, challenge: time, seed, recent });
+      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge: time, seed, recent });
       directions = made.directions;
-      console.log('ugc directions', JSON.stringify({ seed, recent: recent.length, ...made.log, directions }));
+      console.log('ugc directions', JSON.stringify({ seed, theme, recent: recent.length, ...made.log, directions }));
     } catch (err) {
       console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
     }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion))).rotate();
+    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt)).rotate();
     const { width: rw, height: rh } = await raw.metadata();
     const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();

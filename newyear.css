@@ -1,0 +1,40 @@
+/* =========================================================
+   NEW YEAR · the festive layer over the contest pages (iphone-duo-newyear.html, ugc-newyear.html), Dec 2026.
+   The pages themselves are copies of iphone-duo.html and ugc.html; everything new-year lives here and in newyear.js,
+   so the originals stay as they are. On-brand: Black ground, the brand's own colours as the lights (Blue, Orange,
+   Yellow, Teal, Pink), white snow, Adelle Sans ARM; no gradients on the brand colours, the eyes untouched
+   ========================================================= */
+
+/* The garland: a thin wire with bulbs in the brand colours, each glowing in its own colour and twinkling on its own beat.
+   Drawn by newyear.js into every [data-ny-garland] */
+.ny-garland { position: absolute; left: 0; right: 0; top: 0; height: 44px; pointer-events: none; z-index: 5; }
+.ny-garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ny-garland__wire { fill: none; stroke: #3a3a40; stroke-width: 1.5; }
+.ny-garland__cap { fill: #3a3a40; }
+.ny-garland__bulb { transform-box: fill-box; transform-origin: 50% 0; filter: drop-shadow(0 0 5px var(--c)); fill: var(--c); }
+@media (prefers-reduced-motion: no-preference) {
+  .ny-garland__bulb { animation: ny-twinkle var(--t, 2.4s) ease-in-out var(--d, 0s) infinite; }
+}
+@keyframes ny-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; filter: none; } }
+
+/* The snow: one canvas over the page, under the controls' clicks (newyear.js). White only */
+.ny-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+/* The tag: «Ամանորյա մրցույթ», a small Sky pill with Black words (BRAND.md: Black on Sky), a white star on each side */
+.ny-tag {
+  display: inline-flex; align-items: center; gap: .45em; padding: .32em .9em .38em; border-radius: 999px;
+  background: #A2D4FF; color: #000; font-weight: 600; font-style: normal; line-height: 1.1; white-space: nowrap;
+}
+.ny-tag svg { width: .85em; height: .85em; fill: currentColor; flex: none; }
+
+/* A four-point sparkle, the brand's ✦, in Feed Yellow; twinkles */
+.ny-spark { position: absolute; fill: #FFCA53; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ny-spark { animation: ny-spark 2.6s ease-in-out var(--d, 0s) infinite; }
+}
+@keyframes ny-spark { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .45; opacity: .5; } }
+
+/* The giveaway switch (owner, 7 Dec 2026): html[data-contest="off"] hides every [data-contest-only] part (iPhone Duo,
+   «մրցույթ», likes-to-win) and shows its [data-share-only] stand-in; "on" the other way round. Nothing is deleted:
+   open a page with ?contest=on to see the giveaway again (kept for the tab's session), ?contest=off to hide it */
+[data-contest="off"] [data-contest-only], [data-contest="on"] [data-share-only] { display: none !important; }
