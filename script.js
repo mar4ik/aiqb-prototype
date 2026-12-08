@@ -3309,6 +3309,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // A phone (touch first): a web page can't write into the photo gallery itself, only the share sheet can, where iOS
   // has «Save Image» and Android «Save to device» / Gallery. A plain download there lands in Files / Downloads
   const isPhone = window.matchMedia('(pointer: coarse)').matches;
+  // Android puts a plain download in Downloads, which the Gallery / Google Photos shows: Download saves straight there
+  // (owner, 8 Dec 2026). iPhone keeps the share sheet: its «Save Image» is the only way into Photos
+  const isAndroid = /Android/i.test(navigator.userAgent);
   // Share (owner, 8 Dec 2026: «share is downloading, not sharing»): the picture through the share sheet where the browser
   // can share files; else the page's link through the share sheet (desktop, in-app browsers); else the link is copied.
   // Never a download: that's the other button. The link is the start page (data-ugc-share-url), not this step
@@ -3324,7 +3327,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     catch { toast(link); return false; }
   }
   async function saveImage() {
-    if (isPhone) {
+    if (isPhone && !isAndroid) {
       try {
         const file = await fileNow();
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); await settle(); confirmSaved(); return; }
