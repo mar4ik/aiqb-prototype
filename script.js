@@ -2958,7 +2958,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     };
     test.onerror = () => {
       URL.revokeObjectURL(url);
-      hint.textContent = 'Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG նկար';
+      hint.textContent = 'Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG նկար։';
       hint.hidden = false;
       clearTimeout(hintTimer);
       hintTimer = setTimeout(() => { hint.hidden = true; }, 4500);
@@ -3174,15 +3174,20 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     }
     // top right, inside the black: the eyes (trademark.svg, eyes and ™) and the site under them
     const k = 0.9, ew = 138 * k, ex = W - m - ew;
-    // the fixed big line: the eyes and the site sit bottom right, the site on the last line's baseline, clear of the big words
-    const ey = fixed ? top + Math.max(...lines.map((l) => l.y)) - (62 * k + 72) : IH + (H - IH - 20 - height) / 2;
+    // the fixed big line (owner, 8 Dec 2026: «logo position is off»): the block lines up with the two lines of text, the
+    // eyes level with the first line (their middle on its middle), the site on the second line's baseline, both on the
+    // right margin (m, as the text's left)
+    const y1 = top + Math.min(...lines.map((l) => l.y)), y2 = top + Math.max(...lines.map((l) => l.y));
+    const ey = fixed ? y1 - size * 0.36 - 31 * k : IH + (H - IH - 20 - height) / 2;
     g.save(); g.translate(ex, ey); g.scale(k, k); g.translate(-61, -64);
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
     // under the eyes, after a clear gap: aiqezban.ai, right-aligned (owner, 8 Dec 2026: no #AIՔեզԲան, the site bigger)
     g.font = 'italic 700 34px "Adelle Sans ARM Card", sans-serif'; g.textAlign = 'right';
-    g.fillStyle = '#fff'; g.fillText('aiqezban.ai', W - m, ey + 62 * k + 72);
+    g.fillStyle = '#fff';
+    const site = g.measureText('aiqezban.ai'), lean = Math.max(0, site.actualBoundingBoxRight - site.width);   // the italic's lean past its box: kept inside the margin
+    g.fillText('aiqezban.ai', W - m - lean, fixed ? y2 : ey + 62 * k + 72);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
@@ -3236,7 +3241,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.image) throw Object.assign(new Error(data.error || 'failed'), { photo: res.status === 400 || res.status === 413 });   // 400 / 413: the photo itself (api/ugc.js · MSG)
     if (data.history) history.push(data.history);
-    if (data.mock) setTimeout(() => toast('Նմուշ նկար․ AI-ը միացված չէ'), 1200);   // no AI key on this server: the sample, said plainly
+    if (data.mock) setTimeout(() => toast('Նմուշ նկար։ AI-ն միացված չէ'), 1200);   // no AI key on this server: the sample, said plainly
     state.question = data.question;
     return data.image;
   }
