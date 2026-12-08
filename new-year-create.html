@@ -79,7 +79,7 @@
        its top, back always bottom left, forward always bottom right). tailwind.css · .ugc
        The picture and the question come from api/ugc.js (OpenAI + Gemini); the page draws the card. ?mock=1: the sample
        ========================================================= -->
-  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo result" data-ugc-about-title="Պատմի՛ր, թե ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ" data-ugc-hat data-ugc-frame="polaroid" data-ugc-again="same" data-ugc-cap="3" data-ugc-share-url="/happy-new-year">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
+  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo result" data-ugc-about-title="Պատմի՛ր, թե ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ" data-ugc-hat data-ugc-frame="polaroid" data-ugc-again="photo" data-ugc-cap="3" data-ugc-share-url="/happy-new-year">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
     <div class="ny-garland" data-ny-garland aria-hidden="true"></div>
 
     <header class="portrait__head">
@@ -280,7 +280,7 @@
         <!-- Back to «Պատմի՛ր քո մասին» to make it again (owner, 3 Dec 2026), and start again (asks first) -->
         <div class="ugc__mid">
           <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-          <button type="button" class="btn btn--ghost btn--md ugc__again" data-ugc-new><i class="ic ic--rotate" aria-hidden="true"></i><span class="ugc__again-label">Էլի մեկը</span><span class="ugc__again-left" data-ugc-left hidden></span></button>   <!-- one more from the same photo (data-ugc-again="same"; owner's copy, 8 Dec 2026) -->
+          <button type="button" class="btn btn--ghost btn--md ugc__again" data-ugc-new><i class="ic ic--rotate" aria-hidden="true"></i><span class="ugc__again-label">Էլի մեկը</span><span class="ugc__again-left" data-ugc-left hidden></span></button>   <!-- one more from the same photo (data-ugc-again="photo"; owner's copy, 8 Dec 2026) -->
         </div>
         <div class="ugc__mid">   <!-- download and share together on the right, both Orange (owner's call, Dec 2026) -->
           <button type="button" class="ugc__btn ugc__btn--accent" data-ugc-download aria-label="Ներբեռնել"><i class="ic ic--lg ic--download" aria-hidden="true"></i></button>
@@ -311,7 +311,7 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-55"></script>
+  <script src="script.js?v=ugc-57"></script>
   <script src="newyear.js?v=ny-7"></script>
 </body>
 </html>

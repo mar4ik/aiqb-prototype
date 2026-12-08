@@ -3341,7 +3341,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   let savedTimer = 0;
   function confirmSaved() {
     toast('Նկարը պահված է');
-    if (state.step !== 'result') return;
+    if (state.step !== 'result' || root.dataset.ugcFrame) return;   // the New Year page: the toast only, the bubbles stay as they are (owner, 8 Dec 2026: the height jumped)
     setCopy(COPY.saved);
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => { if (state.step === 'result') setCopy(COPY.done); }, 3000);
@@ -3403,7 +3403,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
 
   const again = document.getElementById('ugc-new');
-  $('[data-ugc-new]').addEventListener('click', () => { if (root.dataset.ugcAgain === 'same') generate(); else again.showModal(); });   // data-ugc-again="same" (new-year-create.html, «Էլի մեկը»): one more from the same photo
+  $('[data-ugc-new]').addEventListener('click', () => { const a = root.dataset.ugcAgain; if (a === 'same') generate(); else if (a === 'photo') go('photo'); else again.showModal(); });   // data-ugc-again: "same" = one more from the same photo; "photo" = back to the photo step to keep it or pick another (new-year-create.html, owner, 8 Dec 2026)
   again.addEventListener('close', () => {
     if (again.returnValue !== 'new') return;
     state.who = ''; state.text = ''; state.time = ''; time.value = ''; state.picks = []; suggestFor = null;
