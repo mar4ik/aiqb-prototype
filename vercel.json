@@ -77,7 +77,7 @@
     },
     "api/ugc.js": {
       "maxDuration": 120,
-      "includeFiles": "assets/ugc/comic.jpg"
+      "includeFiles": "assets/ugc/{comic,winter-sample}.jpg"
     }
   }
 }

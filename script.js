@@ -2941,13 +2941,27 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $$('[data-ugc-file]').forEach((input) => input.addEventListener('change', () => {
     const file = input.files && input.files[0];
     input.value = '';
-    if (!file || !file.type.startsWith('image/')) return;
-    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
-    state.photoFile = file;
-    state.photoUrl = URL.createObjectURL(file);
-    photo.src = state.photoUrl;
-    hint.hidden = true;
-    refresh();
+    if (!file) return;
+    // A photo the browser can't open (HEIC on a computer's Chrome, a non-image) is refused with a clear word, not taken
+    // silently (owner, 8 Dec 2026). An iPhone turns HEIC into JPEG by itself, as the page asks for JPG/PNG/WebP
+    const url = URL.createObjectURL(file);
+    const test = new Image();
+    test.onload = () => {
+      if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+      state.photoFile = file;
+      state.photoUrl = url;
+      photo.src = url;
+      hint.hidden = true;
+      refresh();
+    };
+    test.onerror = () => {
+      URL.revokeObjectURL(url);
+      hint.textContent = 'Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG նկար';
+      hint.hidden = false;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { hint.hidden = true; }, 4500);
+    };
+    test.src = url;
   }));
   remove.addEventListener('click', () => {
     if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
@@ -3217,6 +3231,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.image) throw Object.assign(new Error(data.error || 'failed'), { photo: res.status === 400 || res.status === 413 });   // 400 / 413: the photo itself (api/ugc.js · MSG)
     if (data.history) history.push(data.history);
+    if (data.mock) setTimeout(() => toast('Նմուշ նկար․ AI-ը միացված չէ'), 1200);   // no AI key on this server: the sample, said plainly
     state.question = data.question;
     return data.image;
   }

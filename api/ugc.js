@@ -20,7 +20,8 @@ const MAX_PHOTO = 8 * 1024 * 1024;
 const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-sunburst';   // the comic's model (api/generate-comic.js); 'gpt-image-1' no longer exists (OpenAI 400, 5 Dec 2026)
 const GEMINI_TEXT = process.env.GEMINI_TEXT_MODEL || 'gemini-flash-latest';
 const OPENAI_TEXT = process.env.OPENAI_TEXT_MODEL || 'gpt-6-luna';   // as api/suggest-pains.js; only used without GEMINI_API_KEY
-const SAMPLE = new URL('../assets/ugc/comic.jpg', import.meta.url);   // shipped with the function (vercel.json → includeFiles)
+const SAMPLE = new URL('../assets/ugc/comic.jpg', import.meta.url);
+const WINTER_SAMPLE = new URL('../assets/ugc/winter-sample.jpg', import.meta.url);   // the New Year pages' sample (owner, 8 Dec 2026: the pop-art comic read as the wrong prompt)   // shipped with the function (vercel.json → includeFiles)
 const MSG = {
   photo: 'Նկարը չհաջողվեց կարդալ։ Ընտրիր ուրիշ նկար։',
   big: 'Նկարը շատ մեծ է։ Ընտրիր ավելի փոքր նկար։',
@@ -169,7 +170,7 @@ export async function POST(request) {
   try {
     if (mock) {
       await new Promise((resolve) => setTimeout(resolve, 2800));
-      return reply(200, { image: dataUrl(await readFile(SAMPLE)), question: 'նոր ուտեստի գաղափա՞ր ես փնտրում։', concept: 'mock', mock: true });
+      return reply(200, { image: dataUrl(await readFile(theme === 'winter' ? WINTER_SAMPLE : SAMPLE)), question: 'նոր ուտեստի գաղափա՞ր ես փնտրում։', concept: 'mock', mock: true });
     }
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
