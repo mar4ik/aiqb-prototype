@@ -1,14 +1,13 @@
 <!doctype html>
-<html lang="hy" data-contest="off" data-theme="winter">   <!-- the giveaway is switched off (owner, 7 Dec 2026); its parts are kept, hidden: ?contest=on on the start page shows them again -->
+<html lang="hy" data-contest="off" data-theme="winter">   <!-- no giveaway in the New Year campaign (owner, 8 Dec 2026): the iPhone, the gift box, the contest tab and sheet are removed -->
 <head>
-  <script>(function () { var c = new URLSearchParams(location.search).get('contest'); if (c === 'on' || c === 'off') { try { sessionStorage.setItem('aqb-ny-contest', c); } catch (e) {} } var v; try { v = sessionStorage.getItem('aqb-ny-contest'); } catch (e) {} if (v) document.documentElement.dataset.contest = v; })();</script>
   <meta charset="utf-8" />
-  <!-- /ugc opens on the iPhone Duo start screen first (owner, 3 Dec 2026): its «Մասնակցի՛ր» comes back here with ?from=duo -->
-  <!-- ?reset clears the day's picture first (testing), then the redirect: /ugc?reset and iphone-duo.html?reset both work.
-       A reload goes back to the start page too (owner, 3 Dec 2026): the flow always starts at iphone-duo.html.
+  <!-- the flow opens on the New Year start page first (/new-year): its «Ստեղծի՛ր» comes back here with ?from=start -->
+  <!-- ?reset clears the day's picture first (testing), then the redirect: new-year.html?reset works.
+       A reload goes back to the start page too (owner, 3 Dec 2026): the flow always starts at new-year.html.
        ?prompt=live / ?prompt=v2 are left from the comic (Dec 4): they set a flag that nothing reads since the picture card
        replaced the comic (Dec 5) -->
-  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('iphone-duo-newyear.html'); })();</script>
+  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('new-year.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ամանոր · Քո պատմությունը — AI քեզ բան</title>
   <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի, թե ինչպես կհեշտացնի քո օրը։" />
@@ -20,7 +19,7 @@
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="AI քեզ բան"   data-giveaway-alt="AI քեզ բան · Շահի՛ր iPhone Duo" />
+  <meta property="og:image:alt" content="AI քեզ բան" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
@@ -32,7 +31,6 @@
     .ugc.portrait { position: relative; padding-top: 40px; }
     .ugc > .ny-garland { height: 34px; }
     .ugc__frame .ny-snow { z-index: 3; opacity: .85; }
-    a.contest[hidden] { display: none !important; }
     [data-ny-off] { display: none !important; }   /* the snow globe, kept but switched off (owner, 7 Dec 2026: the eyes in a hat instead); drop data-ny-off to bring it back */
     /* The eyes in a hat: the logo tile as it is, the hat over it; happy (^ ^) and hopping while it shakes, blinking and glancing between */
     .ny-mascot { overflow: visible; }
@@ -61,22 +59,21 @@
     .ny-cap--shade { fill: #D1D1D1; }   /* the snow's front edge a touch grey (Neutral/Grey), so the drips read */
     .ny-snowcap { transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .25s ease, transform .25s ease;
       opacity: calc(.25 + .75 * var(--snow, 1)); transform: scaleY(calc(.55 + .45 * var(--snow, 1))); }
-    /* Giveaway off: step 1's story ends on the brand's eyes (the phone's body hidden, its eyes kept), and the foot tab links the site */
-    [data-contest="off"] .ugc-story__phone-body, [data-contest="off"] .ugc-story__phone-screen, [data-contest="off"] .ugc-story__phone-notch { display: none; }
-    [data-contest="off"] .ugc-story__phone { width: 40%; max-width: 220px; }
-    a.contest { text-decoration: none; color: inherit; }
+    /* Step 1 (owner, 8 Dec 2026): no words in the frame, only the logo in its hat, shaking happy with hearts rising; it no
+       longer sinks at the end of the loop (no closing line or phone comes up), it just keeps shaking */
+    @media (prefers-reduced-motion: no-preference) { .ugc-story__box { animation: story-shake 12s infinite; } }
   </style>
 </head>
 <body>
 
   <!-- =========================================================
        UGC STORY · «AI քեզ բան»: the visitor's photo, who they are and what takes their time become a picture of them with
-       AI and a question under it (a 4:5 card), to share for the likes contest. Four steps in one page (data-step: photo · about · time · result), switched by
+       AI and a question under it (a 4:5 card), to share. Three steps in one page (data-step: photo · about · result; the time step is kept in the HTML, unused), switched by
        script.js · 17, so the photo survives between them. The skeleton never moves: the head, the frame (the step bar at
-       its top, back always bottom left, forward always bottom right), the contest tab. tailwind.css · .ugc
+       its top, back always bottom left, forward always bottom right). tailwind.css · .ugc
        The picture and the question come from api/ugc.js (OpenAI + Gemini); the page draws the card. ?mock=1: the sample
        ========================================================= -->
-  <main class="portrait ugc" data-ugc data-step="photo">
+  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր քո մասին" data-ugc-likes="hearts" data-ugc-line="էս ե՞ս եմ">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
     <div class="ny-garland" data-ny-garland aria-hidden="true"></div>
 
     <header class="portrait__head">
@@ -99,15 +96,15 @@
     <div class="ugc__frame">
       <canvas class="ny-snow" data-ny-snow aria-hidden="true"></canvas>
       <!-- The step bar (photo · about you · result; one style for the MVP, so no style step): done White, now Blue, next dim, on a black pill so it reads on the box and on photos -->
-      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" data-ugc-progress>
-        <span></span><span></span><span></span><span></span>
+      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" data-ugc-progress>
+        <span></span><span></span><span></span>
       </div>
 
       <!-- The gift box: on step 1 before a photo (with its story), and on the result step while the picture is made (no text then) -->
-      <div class="mystery-box" data-ugc-box role="img" aria-label="Ստեղծիր քո պատկերը, կիսվիր սոցցանցերում, հավաքիր լայքեր ու շահիր" data-share-label="Ձնագունդ AI քեզ բան-ի աչքերով․ ստեղծիր քո պատկերը, կիսվիր ընկերներիդ հետ, նշիր #AIՔեզԲան">
+      <div class="mystery-box" data-ugc-box role="img" aria-label="AI քեզ բան-ի աչքերը ամանորյա գլխարկով">
         <div class="mystery-box__rays"></div>
         <div class="mystery-box__dots"></div>
-        <div class="ugc-likes" aria-hidden="true" data-ugc-likes></div>   <!-- step 1: hearts and thumbs-up rising over the gift, as likes on a post (script.js · 17) -->
+        <div class="ugc-likes" aria-hidden="true" data-ugc-likes></div>   <!-- step 1: hearts rising over the logo (script.js · 17; hearts only here) -->
         <!-- Step 1's story (owner's call, Dec 2026): the box stays shut and shakes; each line rises out from behind it, one at a
              time; then the box sinks and the prize phone comes up. A 12 s loop; with reduced motion, the box and the three
              lines stand still. The loading box (step 3) is the plain gift below -->
@@ -126,7 +123,7 @@
                 <path d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z" fill="white" />
                 <path d="M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" fill="white" />
               </g>
-              <g class="ny-mascot__hat" data-ny-hat transform="translate(158 108) rotate(-14) scale(.78) translate(-129 -95)">   <!-- the hat: an overlay on the logo, Orange with a white trim and pompom -->
+              <g class="ny-mascot__hat" data-ny-hat transform="translate(152 124) rotate(-9) scale(.8) translate(-129 -95)">   <!-- the hat: an overlay on the logo, Orange with a white trim and pompom -->
                 <path d="M52 92 C62 36 124 10 204 30 C180 44 184 68 206 92 Z" fill="#FF5E16" />
                 <rect x="38" y="80" width="182" height="30" rx="15" fill="#fff" />
                 <circle cx="210" cy="30" r="15" fill="#fff" />
@@ -148,33 +145,6 @@
             <path class="ny-globe__band" d="M68 250 L232 250 L238 266 L62 266 Z" />
             <text class="ny-globe__year" x="150" y="263.5" text-anchor="middle">2027</text>
           </svg>
-          <svg class="ugc-story__box" viewBox="0 0 300 300" data-contest-only>
-            <path class="mystery-box__body" d="M42 115 L150 154 L258 115 L258 239 L150 280 L42 239 Z" />
-            <path class="mystery-box__side" d="M150 154 L258 115 L258 239 L150 280 Z" />
-            <path class="mystery-box__ribbon" d="M78 128 L105 138 L105 263 L78 253 Z M195 138 L222 128 L222 253 L195 263 Z" />
-            <path class="mystery-box__line" d="M150 154 V280" />
-            <path class="mystery-box__lid" d="M36 95 L150 55 L264 95 L150 137 Z" />
-            <path class="mystery-box__body" d="M36 95 V126 L150 168 L264 126 V95 L150 137 Z" />
-            <path class="mystery-box__ribbon" d="M78 80 L105 70 L222 111 V142 L195 152 V121 Z" />
-            <path class="mystery-box__ribbon" d="M195 70 L222 80 L105 121 V152 L78 142 V111 Z" />
-            <g class="ny-snowcap" data-ny-snowcap><path class="ny-cap" d="M40 95 L150 56 L260 95 L236 105 Q232 119 226 109 L200 119 Q195 135 189 123 L166 131 Q162 144 157 134 L150 137 L128 129 Q124 145 119 126 L96 117 Q91 132 86 113 L64 105 Q60 116 56 102 Z" /><path class="ny-cap ny-cap--shade" d="M150 137 L128 129 Q124 145 119 126 L96 117 Q91 132 86 113 L64 105 Q60 116 56 102 L40 95 L52 97 L150 133 L250 97 L260 95 L236 105 Q232 119 226 109 L200 119 Q195 135 189 123 L166 131 Q162 144 157 134 Z" /></g>
-            <path class="mystery-box__ribbon mystery-box__ribbon--bow" d="M150 91 C125 49 92 23 84 48 C58 79 91 100 150 91 C175 49 208 23 216 48 C242 79 209 100 150 91 Z" />
-            <path class="mystery-box__ribbon" d="M142 84 L100 119 L118 136 L153 100 L182 136 L200 119 L158 84 Z" />
-            <rect class="mystery-box__ribbon" x="138" y="76" width="24" height="30" rx="6" transform="rotate(-12 150 91)" />
-            <g class="ny-snowcap" data-ny-snowcap><ellipse class="ny-cap" cx="149" cy="75" rx="13" ry="5" /><ellipse class="ny-cap" cx="93" cy="35" rx="11" ry="4.5" /><ellipse class="ny-cap" cx="207" cy="35" rx="11" ry="4.5" /></g>
-            <path class="ny-cap ny-drift" d="M14 276 Q40 254 74 262 Q104 270 128 280 Q150 288 172 280 Q196 270 226 262 Q260 254 286 276 Q290 292 270 296 L30 296 Q10 292 14 276 Z" />
-          </svg>
-          <p class="ugc-story__line">Ստեղծիր քո պատկերը</p>
-          <p class="ugc-story__line" data-share-text="Կիսվիր ընկերներիդ հետ">Կիսվիր սոցցանցերում</p>
-          <p class="ugc-story__line" data-share-text="Նշիր #AIՔեզԲան">Հավաքիր լայքեր ու շահիր</p>
-          <p class="ugc-story__prize" data-share-text="Շնորհավոր Ամանոր">Շահի՛ր iPhone Duo</p>   <!-- comes up with the phone, at the end of the loop (owner, 3 Dec 2026) -->
-          <svg class="ugc-story__phone" viewBox="0 0 120 240" aria-hidden="true">   <!-- a generic phone with the brand's eyes: no maker's design or logo -->
-            <rect class="ugc-story__phone-body" x="3" y="3" width="114" height="234" rx="24" />
-            <rect class="ugc-story__phone-screen" x="11" y="11" width="98" height="218" rx="17" />
-            <rect class="ugc-story__phone-notch" x="44" y="19" width="32" height="9" rx="4.5" />
-            <ellipse class="eyes__white" cx="45" cy="112" rx="13" ry="14" /><ellipse class="eyes__white" cx="75" cy="112" rx="13" ry="14" />
-            <circle class="eyes__pupil" cx="48" cy="115" r="6" /><circle class="eyes__pupil" cx="72" cy="115" r="6" />
-          </svg>
         </div>
         <svg class="mystery-box__gift ny-mascot" viewBox="0 0 300 300" data-ny-mascot data-share-only role="img" aria-label="AI քեզ բան">   <!-- the brand's eye logo (assets/logos/trademark.svg, unchanged) in a New Year hat; shakes happy, sheds snow (newyear.js) -->
           <g class="ny-mascot__body">
@@ -190,7 +160,7 @@
               <path d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z" fill="white" />
               <path d="M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" fill="white" />
             </g>
-            <g class="ny-mascot__hat" data-ny-hat transform="translate(158 108) rotate(-14) scale(.78) translate(-129 -95)">   <!-- the hat: an overlay on the logo, Orange with a white trim and pompom -->
+            <g class="ny-mascot__hat" data-ny-hat transform="translate(152 124) rotate(-9) scale(.8) translate(-129 -95)">   <!-- the hat: an overlay on the logo, Orange with a white trim and pompom -->
               <path d="M52 92 C62 36 124 10 204 30 C180 44 184 68 206 92 Z" fill="#FF5E16" />
               <rect x="38" y="80" width="182" height="30" rx="15" fill="#fff" />
               <circle cx="210" cy="30" r="15" fill="#fff" />
@@ -212,22 +182,6 @@
           <path class="ny-globe__band" d="M68 250 L232 250 L238 266 L62 266 Z" />
           <text class="ny-globe__year" x="150" y="263.5" text-anchor="middle">2027</text>
           </svg>
-        <svg class="mystery-box__gift" viewBox="0 0 300 300" data-contest-only>
-          <path class="mystery-box__body" d="M42 115 L150 154 L258 115 L258 239 L150 280 L42 239 Z" />
-          <path class="mystery-box__side" d="M150 154 L258 115 L258 239 L150 280 Z" />
-          <path class="mystery-box__ribbon" d="M78 128 L105 138 L105 263 L78 253 Z M195 138 L222 128 L222 253 L195 263 Z" />
-          <path class="mystery-box__line" d="M150 154 V280" />
-          <path class="mystery-box__lid" d="M36 95 L150 55 L264 95 L150 137 Z" />
-          <path class="mystery-box__body" d="M36 95 V126 L150 168 L264 126 V95 L150 137 Z" />
-          <path class="mystery-box__ribbon" d="M78 80 L105 70 L222 111 V142 L195 152 V121 Z" />
-          <path class="mystery-box__ribbon" d="M195 70 L222 80 L105 121 V152 L78 142 V111 Z" />
-          <g class="ny-snowcap" data-ny-snowcap><path class="ny-cap" d="M40 95 L150 56 L260 95 L236 105 Q232 119 226 109 L200 119 Q195 135 189 123 L166 131 Q162 144 157 134 L150 137 L128 129 Q124 145 119 126 L96 117 Q91 132 86 113 L64 105 Q60 116 56 102 Z" /><path class="ny-cap ny-cap--shade" d="M150 137 L128 129 Q124 145 119 126 L96 117 Q91 132 86 113 L64 105 Q60 116 56 102 L40 95 L52 97 L150 133 L250 97 L260 95 L236 105 Q232 119 226 109 L200 119 Q195 135 189 123 L166 131 Q162 144 157 134 Z" /></g>
-          <path class="mystery-box__ribbon mystery-box__ribbon--bow" d="M150 91 C125 49 92 23 84 48 C58 79 91 100 150 91 C175 49 208 23 216 48 C242 79 209 100 150 91 Z" />
-          <path class="mystery-box__ribbon" d="M142 84 L100 119 L118 136 L153 100 L182 136 L200 119 L158 84 Z" />
-          <rect class="mystery-box__ribbon" x="138" y="76" width="24" height="30" rx="6" transform="rotate(-12 150 91)" />
-            <g class="ny-snowcap" data-ny-snowcap><ellipse class="ny-cap" cx="149" cy="75" rx="13" ry="5" /><ellipse class="ny-cap" cx="93" cy="35" rx="11" ry="4.5" /><ellipse class="ny-cap" cx="207" cy="35" rx="11" ry="4.5" /></g>
-            <path class="ny-cap ny-drift" d="M14 276 Q40 254 74 262 Q104 270 128 280 Q150 288 172 280 Q196 270 226 262 Q260 254 286 276 Q290 292 270 296 L30 296 Q10 292 14 276 Z" />
-        </svg>
       </div>
 
       <!-- 1 · Photo -->
@@ -288,7 +242,7 @@
 
       <!-- The arrows: back bottom left, forward bottom right, other actions in the middle; one row per step -->
       <div class="ugc__nav" data-ugc-nav="photo">
-        <a class="ugc__btn" href="iphone-duo-newyear.html" aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></a>   <!-- back to the start page (owner, 3 Dec 2026) -->
+        <a class="ugc__btn" href="new-year.html" aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></a>   <!-- back to the start page (owner, 3 Dec 2026) -->
         <div class="ugc__mid">
           <!-- One button: no capture attribute, so a phone shows its own menu (iPhone: Photo Library / Take Photo /
                Choose File; Android: camera, gallery, files), a computer its file dialog -->
@@ -298,15 +252,11 @@
       </div>
       <div class="ugc__nav" data-ugc-nav="about" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true">Շարունակել<i class="ic ic--arrow-right" aria-hidden="true"></i></button>
-      </div>
-      <div class="ugc__nav" data-ugc-nav="time" hidden>
-        <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>   <!-- the moment it's made: a Blue button with its word (owner's call, Dec 2026) -->
+        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>   <!-- «Ստեղծել» on «Պատմի՛ր քո մասին» (owner, 8 Dec 2026) -->
         <button type="button" class="ugc__btn ugc__btn--primary" data-ugc-forward aria-label="Իմ նկարը" hidden><i class="ic ic--lg ic--arrow-right" aria-hidden="true"></i></button>   <!-- one picture a day: back to it, «Ստեղծել» stays off -->
       </div>
       <div class="ugc__nav" data-ugc-nav="result" hidden>
-        <!-- Back to step 3 to change what takes the time and make it again (owner, 3 Dec 2026), and start again (asks first) -->
+        <!-- Back to «Պատմի՛ր քո մասին» to make it again (owner, 3 Dec 2026), and start again (asks first) -->
         <div class="ugc__mid">
           <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
           <button type="button" class="ugc__btn" data-ugc-new aria-label="Սկսել նորից"><i class="ic ic--lg ic--rotate" aria-hidden="true"></i></button>
@@ -322,34 +272,8 @@
          foot and the arrows never move -->
     <p class="portrait__terms ugc__terms" data-ugc-terms>Ստեղծելով՝ համաձայնում ես <a class="text-link" href="#">պայմաններին</a></p>   <!-- TODO: the terms link -->
 
-    <!-- The contest, as on promo.html: a slim Teal tab at the screen's foot that opens its sheet -->
-    <button type="button" class="contest" aria-haspopup="dialog" aria-controls="contest-sheet" data-contest-tab data-contest-only>
-      <span class="contest__grip" aria-hidden="true"></span>
-      <span class="contest__title">Մրցույթի պայմաններ</span>   <!-- the sheet keeps «Հավաքիր լայքեր ու շահիր» as its title -->
-    </button>
-    <!-- Giveaway off: the same tab, to the site, so the page spreads «AI քեզ բան» -->
-    <a class="contest" href="https://aiqezban.ai" target="_blank" rel="noopener" data-share-only hidden>   <!-- hidden too (owner, 7 Dec 2026: no tab at the foot for now); drop «hidden» to bring it back -->
-      <span class="contest__grip" aria-hidden="true"></span>
-      <span class="contest__title">Ծանոթացիր՝ aiqezban.ai</span>
-    </a>
 
   </main>
-
-  <dialog class="modal modal--sheet" id="contest-sheet" aria-labelledby="contest-title">
-    <div class="modal__panel">
-      <div class="modal__head">
-        <span class="contest__grip" aria-hidden="true"></span>   <!-- no «Մրցույթ» kicker here (owner, 4 Dec 2026) -->
-        <h2 class="modal__title" id="contest-title">Հավաքիր լայքեր ու շահիր</h2>
-        <button type="button" class="dismiss" data-close aria-label="Փակել"><i class="ic ic--x" aria-hidden="true"></i></button>
-      </div>
-      <ol class="contest__steps">
-        <li><span class="contest__num">1</span><span class="contest__text"><span>Տեղադրիր <span class="contest__app">Instagram-ում</span>, <span class="contest__app">Facebook-ում</span> կամ <span class="contest__app">TikTok-ում</span></span></span></li>
-        <li><span class="contest__num">2</span><span class="contest__text"><span>Նշիր <span class="contest__app">#AIՔեզԲան-ը</span></span></span></li>
-        <li><span class="contest__num">3</span><span class="contest__text">Կանչիր ընկերներիդ լայքելու</span></li>
-      </ol>
-      <p class="contest__meta">Ավարտ՝ [ԱՄՍԱԹԻՎ] · <a class="text-link" href="#">Պայմաններ</a></p>   <!-- TODO: the end date and the terms link -->
-    </div>
-  </dialog>
 
   <!-- «Սկսել նորից»: the card is lost unless saved, so it asks first -->
   <dialog class="modal" id="ugc-new" aria-labelledby="ugc-new-title">
@@ -366,17 +290,6 @@
     </form>
   </dialog>
 
-  <script>
-    /* The giveaway switch (newyear.css): with it off, the story's lines take their share text (the giveaway's stays in the
-       HTML), and the contest sheet is unhooked before script.js looks for it, so sharing doesn't open the rules */
-    (function () {
-      if (document.documentElement.dataset.contest !== 'off') return;
-      document.querySelectorAll('[data-share-text]').forEach((el) => { el.textContent = el.dataset.shareText; });
-      document.querySelectorAll('[data-share-label]').forEach((el) => el.setAttribute('aria-label', el.dataset.shareLabel));
-      const sheet = document.getElementById('contest-sheet'); if (sheet) sheet.id = 'contest-sheet-off';
-      const phone = document.querySelector('.ugc-story__phone'); if (phone) phone.setAttribute('viewBox', '30 96 60 34');   // only the eyes: the story ends on the brand's eyes
-    })();
-  </script>
   <script src="script.js?v=ugc-30"></script>
   <script src="newyear.js?v=ny-6"></script>
 </body>

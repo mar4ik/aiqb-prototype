@@ -1,26 +1,24 @@
 <!doctype html>
-<html lang="hy" data-contest="off">   <!-- the giveaway is switched off (owner, 7 Dec 2026: spread the word about «AI քեզ բան» instead). Its parts are kept, hidden: ?contest=on shows them again -->
+<html lang="hy" data-contest="off">   <!-- no giveaway in the New Year campaign (owner, 8 Dec 2026): the iPhone, the contest title and tag are removed -->
 <head>
-  <script>(function () { var c = new URLSearchParams(location.search).get('contest'); if (c === 'on' || c === 'off') { try { sessionStorage.setItem('aqb-ny-contest', c); } catch (e) {} } var v; try { v = sessionStorage.getItem('aqb-ny-contest'); } catch (e) {} if (v) document.documentElement.dataset.contest = v; })();</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- ?reset clears the day's picture (testing: one a day per browser, ugc.html · dayLimit) -->
   <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } })();</script>   <!-- ?prompt=live: the earlier comic, see ugc.html -->
   <title>Ամանոր — AI քեզ բան</title>
-  <!-- giveaway off: the link-preview words no longer mention it; the giveaway's were «AI-ի մասին ընկերներիդ պատմի՛ր, iPhone Duo շահի՛ր» and alt «AI քեզ բան · Շահի՛ր iPhone Duo» -->
-  <meta name="description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
+  <meta name="description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերը ու կիսվի՛ր։" />
   <meta name="robots" content="noindex" />   <!-- the New Year copy of the contest's start page (iphone-duo.html), a draft (7 Dec 2026) -->
-  <meta property="og:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր" />
+  <meta property="og:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերը ու կիսվի՛ր" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://aiqb-prototype.vercel.app/newyear" />
-  <meta property="og:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
+  <meta property="og:url" content="https://aiqb-prototype.vercel.app/new-year" />
+  <meta property="og:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերը ու կիսվի՛ր։" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="AI քեզ բան" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր" />
-  <meta name="twitter:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո պատկերը ու կիսվի՛ր։" />
+  <meta name="twitter:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերը ու կիսվի՛ր" />
+  <meta name="twitter:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերը ու կիսվի՛ր։" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
@@ -40,7 +38,7 @@
     body { font-family: "Adelle Sans ARM", system-ui, sans-serif; min-height: 100svh; display: grid; place-items: center; }
 
     /* =========================================================
-       iPHONE DUO · the start page of the share-and-win contest, one 9:16 frame (as a story): the brand's eyes™ on top
+       NEW YEAR · the start page of the winter campaign, one 9:16 frame (as a story): the brand's eyes™ on top
        (blink, glance, follow the pointer), the line, the prize photo filling the frame, the one action at the bottom.
        Everything is sized in the frame's own width (cqw), so it looks the same on any screen
        ========================================================= */
@@ -50,10 +48,6 @@
       width: var(--w); aspect-ratio: 9 / 16; overflow: hidden;
       display: flex; flex-direction: column; align-items: center; text-align: center;
       padding: calc(var(--w) * .11) calc(var(--w) * .04) calc(var(--w) * .09);
-    }
-    .duo__photo {   /* the prize: the attached iPhone Duo image, 941 × 1672 (9:16); its top third is empty Black for the words */
-      position: absolute !important; top: 13%; left: 0; width: 100%; height: 100%; object-fit: cover;   /* lowered by 13% of the frame (owner, 3 Dec 2026): room for the words; the reflection runs off the bottom */
-      z-index: 0 !important; pointer-events: none;
     }
     .duo > * { position: relative; z-index: 1; }
 
@@ -96,7 +90,6 @@
       .duo__title > span:first-child { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .15s both; }
       .duo__mark  { animation: mark .6s cubic-bezier(.34, 1.56, .64, 1) .35s both; }
       .duo__cta   { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .55s both; }
-      .duo__photo { animation: fade 1.2s ease .2s both; translate: none; }
     }
     @keyframes rise { from { opacity: 0; translate: 0 24px; } }
     @keyframes mark { from { opacity: 0; scale: .6; rotate: 4deg; } }
@@ -126,7 +119,7 @@
     .duo__card img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1.4cqw solid #fff; border-radius: 4cqw; }
     .duo__tag-band { position: absolute; left: 50%; bottom: -3.5cqw; translate: -50%; rotate: 3deg; white-space: nowrap;
       background: #FFCA53; color: #000; font-weight: 800; font-style: italic; font-size: 7cqw; padding: .1em .4em .14em; }
-    .duo__title[data-share-only] .duo__mark { font-size: .8em; }
+    .duo__title .duo__mark { font-size: .8em; }
     @media (prefers-reduced-motion: no-preference) {
       .duo__card { animation: card .8s cubic-bezier(.34, 1.56, .64, 1) .45s both; }
     }
@@ -146,25 +139,15 @@
       </svg>
     </div>
 
-    <p class="ny-tag" data-contest-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>Ամանորյա մրցույթ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg></p>
-    <p class="ny-tag" data-share-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>Շնորհավոր Ամանոր<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg></p>
-
-    <h1 class="duo__title" data-contest-only>
-      <span>AI-ի մասին ընկերներիդ պատմի՛ր,</span>
-      <span class="duo__mark">iPhone Duo շահի՛ր</span>
-      <svg class="ny-spark" style="width:6cqw; right:2cqw; bottom:-4cqw; --d:-.4s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
-      <svg class="ny-spark" style="width:4cqw; left:4cqw; bottom:-1cqw; --d:-1.5s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
-      <svg class="ny-spark" style="width:3.2cqw; left:-1cqw; top:-3cqw; --d:-.9s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
-    </h1>
 
     <!-- SHARE: the line, the sample card, the action -->
-    <h1 class="duo__title" data-share-only>
+    <h1 class="duo__title">
       <span>Նոր տարին սկսի՛ր AI-ով</span>
-      <span class="duo__mark">Ստեղծի՛ր քո պատկերը</span>
+      <span class="duo__mark">Ստեղծի՛ր Քո Ամանորյա Պատկերը</span>
     </h1>
-    <div class="duo__stage" data-share-only>
+    <div class="duo__stage">
       <figure class="duo__card">
-        <img src="assets/style-portrait/ex-pop.jpg" width="720" height="900" alt="AI-ով ստեղծված պատկերի օրինակ" />
+        <img src="assets/style-portrait/ex-winter.webp" width="720" height="900" alt="AI-ով ստեղծված պատկերի օրինակ" />
         <span class="duo__tag-band">#AIՔեզԲան</span>
       </figure>
       <svg class="ny-spark" style="width:7cqw; right:8cqw; top:8%; --d:-.3s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
@@ -173,9 +156,8 @@
       <svg class="ny-spark" style="width:3.5cqw; right:12cqw; bottom:24%; --d:-.8s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
     </div>
 
-    <a class="duo__cta" href="ugc-newyear.html?from=duo"><span data-contest-only>Մասնակցի՛ր</span><span data-share-only>Ստեղծի՛ր</span></a>
+    <a class="duo__cta" href="new-year-create.html?from=start">Ստեղծի՛ր</a>
 
-    <img class="duo__photo" data-contest-only src="assets/iphone-duo/iphone-duo.webp" width="941" height="1672" alt="iPhone Duo" />
     <!-- the snowdrift at the frame's foot: soft white hills the button stands on -->
     <svg class="duo__drift" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C30 6 58 8 84 14 C112 22 132 6 168 6 C206 6 226 20 258 18 C290 16 318 4 360 12 V40 H0 Z"/></svg>
     <canvas class="ny-snow" data-ny-snow aria-hidden="true"></canvas>

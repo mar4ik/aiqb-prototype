@@ -2850,7 +2850,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   if (!root) return;
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => [...root.querySelectorAll(sel)];
-  const STEPS = ['photo', 'about', 'time', 'result'];   // who you are and what takes your time: two steps (owner, 3 Dec 2026)   // one style for the MVP: the style step is hidden (add 'style' back for more)
+  const STEPS = root.dataset.ugcSteps ? root.dataset.ugcSteps.split(' ') : ['photo', 'about', 'time', 'result'];   // a page can drop a step: new-year-create.html has data-ugc-steps="photo about result" (owner, 8 Dec 2026: no «what takes your time»)
+  const LAST_ASK = STEPS[STEPS.length - 2];   // the step with «Ստեղծել»   // who you are and what takes your time: two steps (owner, 3 Dec 2026)   // one style for the MVP: the style step is hidden (add 'style' back for more)
   const STYLE = 'pop';   // Retro Pop Art Comic
   const COPY = {
     photo: { title: 'Դիր քո նկարը, որ պատմության հերոսը դու լինես', sub: '' },   // no sub (owner, 3 Dec 2026)
@@ -2864,6 +2865,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     busyMore: [[0, 'Նկարը պատրաստվում է…'], [8, 'Մոտ մեկ րոպե կտևի…'], [18, 'Քեզ դարձնում ենք հերոս…'], [32, 'Համարյա պատրաստ է…'], [50, 'Վերջին շտրիխներն ենք անում…']],   // one line each, even at 320px
     done: { title: 'AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես', sub: '' },   // non-breaking spaces: it breaks after the comma
   };
+  if (root.dataset.ugcAboutTitle) COPY.about.title = root.dataset.ugcAboutTitle;   // new-year-create.html: «Պատմի՛ր քո մասին» (owner, 8 Dec 2026)
   const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
   // Step 3's guesses at what takes the time, per role (until the AI can make them from the role: owner, 3 Dec 2026)
   const SUGGEST = {
@@ -2887,11 +2889,11 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
   const state = { question: '', step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
-  if (new URLSearchParams(location.search).get('from') === 'duo') root.dataset.from = 'duo';   // from the iPhone Duo start page: step 1 without the story (tailwind.css)
+  if (new URLSearchParams(location.search).get('from')) root.dataset.from = 'duo';   // from a start page (?from=start on new-year.html, ?from=duo on iphone-duo.html): step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {
-    if (dayLimit.left() > 0) return step !== 'time';   // the day's picture is made: look back freely, «Ստեղծել» stays off
+    if (dayLimit.left() > 0) return step !== LAST_ASK;   // the day's picture is made: look back freely, «Ստեղծել» stays off
     if (step === 'photo') return !!state.photoUrl;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
     if (step === 'time') return !!state.time.trim() || state.picks.length > 0;
@@ -3072,7 +3074,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       .catch((err) => {   // never wait for ever: say so in the head bubble and go back where a tap tries again
         if (run_ !== state.run || state.step !== 'result') return;
         console.warn('ugc: failed', err && err.message);
-        go(err && err.photo ? 'photo' : 'time');
+        go(err && err.photo ? 'photo' : LAST_ASK);
         setCopy(err && err.photo && err.message !== 'failed' ? { title: err.message, sub: '' } : COPY.failed);   // the photo: the server's own words (too big, unreadable)
       });
   }
@@ -3088,7 +3090,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const load = (u) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = u; });
     const img = await load(src);
     // every word on the card is italic (owner): the orange runs ExtraBold Italic, the question Italic, the signature Bold Italic
-    await Promise.all(['italic 800 62px "Adelle Sans ARM"', 'italic 400 62px "Adelle Sans ARM Card"', 'italic 700 24px "Adelle Sans ARM Card"'].map((f) => document.fonts.load(f).catch(() => {})));
+    await Promise.all(['italic 800 62px "Adelle Sans ARM"', 'italic 400 62px "Adelle Sans ARM Card"', 'italic 700 34px "Adelle Sans ARM Card"'].map((f) => document.fonts.load(f).catch(() => {})));
     const W = 1080, H = 1350, IH = 900, m = 60, textW = 790, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -3101,7 +3103,10 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     // the sentence: words wrapped, each in its run's weight and colour; a size that fits, then centred vertically
     const q = (state.question || '').trim();
     const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `italic 400 ${z}px "Adelle Sans ARM Card", sans-serif`;
-    const paras = [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
+    // new-year-create.html: one fixed line, «AI քեզ բա՜ն, էս ե՞ս եմ», in place of the question and the slogan (owner, 8 Dec 2026)
+    const fixed = root.dataset.ugcLine;
+    const paras = fixed ? [[['AI քեզ բան,', '#FF5E16', BOLD, true], [fixed, '#fff', REG]]]
+      : [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
     // Lay out at a size and a column width; a fit is checked for height, and a lone word on the question's last line
     // (a widow like «ես։») is avoided by trying a narrower column first, then a smaller size
     function layout(size, colW) {
@@ -3156,10 +3161,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
     g.restore();
-    // under the eyes, after a clear gap: #AIՔեզԲան (white) and aiqezban.ai (grey) on two lines, right-aligned
-    g.font = 'italic 700 24px "Adelle Sans ARM Card", sans-serif'; g.textAlign = 'right';
-    g.fillStyle = '#fff'; g.fillText('#AIՔեզԲան', W - m, ey + 62 * k + 62);
-    g.fillStyle = '#D1D1D1'; g.fillText('aiqezban.ai', W - m, ey + 62 * k + 94);
+    // under the eyes, after a clear gap: aiqezban.ai, right-aligned (owner, 8 Dec 2026: no #AIՔեզԲան, the site bigger)
+    g.font = 'italic 700 34px "Adelle Sans ARM Card", sans-serif'; g.textAlign = 'right';
+    g.fillStyle = '#fff'; g.fillText('aiqezban.ai', W - m, ey + 62 * k + 72);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
     return URL.createObjectURL(blob);
   }
@@ -3206,7 +3210,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function request({ photo, who, time }) {
     const form = new FormData();
     form.append('photo', await shrink(photo));
-    if (document.documentElement.dataset.theme) form.append('theme', document.documentElement.dataset.theme);   // ugc-newyear.html: data-theme="winter" → the winter prompt (api/ugc.js)
+    if (document.documentElement.dataset.theme) form.append('theme', document.documentElement.dataset.theme);   // new-year-create.html: data-theme="winter" → the winter prompt (api/ugc.js)
     form.append('who', who); form.append('time', time); history.slice(-6).forEach((h) => form.append('history', h));   // exclusion only (api/ugc.js)
     const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
     const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
@@ -3287,7 +3291,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   if (likes && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const HEART = '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
     const THUMB = '<svg viewBox="0 0 24 24"><path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H8.5V10l3.5-8a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
-    const KINDS = [['heart', HEART], ['thumb', THUMB], ['pink', HEART], ['orange', HEART], ['thumb', THUMB]];
+    const KINDS = [['heart', HEART], ['thumb', THUMB], ['pink', HEART], ['orange', HEART], ['thumb', THUMB]]
+      .filter(([kind]) => root.dataset.ugcLikes !== 'hearts' || kind !== 'thumb');   // new-year-create.html: hearts only (owner, 8 Dec 2026)
     const rnd = (a, b) => a + Math.random() * (b - a);
     const pop = () => {
       const [kind, svg] = KINDS[Math.floor(Math.random() * KINDS.length)];

@@ -98,7 +98,7 @@
   document.querySelectorAll('[data-ny-garland]').forEach(garland);
   document.querySelectorAll('[data-ny-snow]').forEach(snow);
 
-  // The snow globe (ugc-newyear.html, giveaway off): ~30 flakes inside the glass. Step 1's globe is shaken by the story's
+  // The snow globe (new-year-create.html, giveaway off): ~30 flakes inside the glass. Step 1's globe is shaken by the story's
   // own animation (tailwind.css · story-shake, a 12 s loop): at each swing the snow whirls up, then drifts down and settles
   // on the floor. The loading globe (the picture being made) keeps stirring while it shakes. Synced to the CSS animation's
   // clock; only moving flakes are redrawn. With reduced motion the snow lies still, a few flakes hanging in the air
@@ -148,7 +148,7 @@
     requestAnimationFrame(tick);
   });
 
-  // The eyes in a hat (ugc-newyear.html): the brand's logo tile wearing a New Year hat. Calm, it blinks and glances; when
+  // The eyes in a hat (new-year-create.html): the brand's logo tile wearing a New Year hat. Calm, it blinks and glances; when
   // step 1's story shakes it (tailwind.css · story-shake, a 12 s loop) it turns happy (^ ^), hops, and snow flies off its
   // hat into the frame's snow; then it calms down again. The loading one (the picture being made) stays happy and sheds
   // a little snow now and then. Synced to the CSS animation's clock. Reduced motion: still, calm, no snow thrown

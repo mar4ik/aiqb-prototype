@@ -30,12 +30,17 @@
       "source": "/level-up",
       "destination": "/ai-grager.html",
       "permanent": true
+    },
+    {
+      "source": "/newyear",
+      "destination": "/new-year",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/newyear",
-      "destination": "/iphone-duo-newyear.html"
+      "source": "/new-year",
+      "destination": "/new-year.html"
     },
     {
       "source": "/aigraget",

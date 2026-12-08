@@ -122,12 +122,13 @@ const tidy = (q) => {
   return q.charAt(0).toLocaleLowerCase('hy') + q.slice(1);   // it follows «AI քեզ բա՜ն,»
 };
 
-async function makeQuestion(picture, vars) {
+async function makeQuestion(picture, vars, { ask = true } = {}) {
   let seen = {};
   try {
     const raw = await chat(fill(DESCRIBE_PROMPT, vars), picture);
     try { seen = JSON.parse(raw.replace(/^```(json)?|```$/g, '').trim()); } catch { seen = { concept: raw.slice(0, 300) }; }
     const concept = [seen.concept, seen.ai_task && `AI helps with: ${seen.ai_task}`].filter(Boolean).join(' ');
+    if (!ask) return { question: '', concept, seen };   // the New Year card has its fixed line (script.js · watermark): no question to write
     const prompt = fill(FOOTER_PROMPT, { ...vars, image_concept: concept });
     // Up to three tries: a rejected question goes back with the reason, so the fallback is rare
     let q = '', why = '';
@@ -179,10 +180,11 @@ export async function POST(request) {
     const recent = recentHistory(clientHistory);
     const exclusion = exclusionText(recent);
     // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
-    const vars = { profession: who, challenges: time, user_challenge: time, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
+    const challenge = time || (theme === 'winter' ? 'not asked: use an everyday task of this profession that AI makes easier' : '');   // the New Year pages don't ask it (owner, 8 Dec 2026)
+    const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
-      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge: time, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
+      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
       directions = made.directions;
       console.log('ugc directions', JSON.stringify({ seed, theme, recent: recent.length, ...made.log, directions }));
     } catch (err) {
@@ -193,7 +195,7 @@ export async function POST(request) {
     const { width: rw, height: rh } = await raw.metadata();
     const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-    const { question, concept, seen } = await makeQuestion(picture, vars);
+    const { question, concept, seen } = await makeQuestion(picture, vars, { ask: theme !== 'winter' });
     const entry = { seed, directions, seen: { concept: seen.concept, camera: seen.camera, pose: seen.pose, background: seen.background, wardrobe: seen.wardrobe, palette: seen.palette } };
     remember(entry);
     return reply(200, { image: dataUrl(picture), question, concept, history: JSON.stringify(entry) });
