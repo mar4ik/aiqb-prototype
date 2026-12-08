@@ -83,6 +83,9 @@
     }
     .duo__cta:hover { translate: 0 -2px; }
     .duo__cta:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+    .duo__spent { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.6cqw; margin: 0; font-size: 3.8cqw; line-height: 1.2; font-weight: 600; color: var(--black); }   /* all 3 pictures made: one short line at the foot, on the snow (owner, 8 Dec 2026: keep all the text) */
+    .duo__spent[hidden] { display: none; }
+    .duo__done { margin: auto 0 0; max-width: 84cqw; min-height: 14cqw; display: flex; align-items: center; font-size: 4.8cqw; line-height: 1.3; font-weight: 600; color: var(--white); text-wrap: balance; }   /* in the button's place when none are left */
 
     /* The entrance: the eyes pop up, the line and the band follow */
     @media (prefers-reduced-motion: no-preference) {
@@ -159,6 +162,8 @@
     </div>
 
     <a class="duo__cta" href="new-year-create.html?from=start">Նկարվել Ձմեռ պապի հետ</a>
+    <p class="duo__spent" data-duo-spent hidden>Մնաց 0 նկար</p>
+    <script>(function () { var made = 0; try { made = Number(localStorage.getItem('aqb-ugc-made')) || 0; } catch (e) {} if (made < 3) return; document.querySelector('[data-duo-spent]').hidden = false; var cta = document.querySelector('.duo__cta'), p = document.createElement('p'); p.className = 'duo__done'; p.textContent = 'Ձմեռ պապն արդեն 3 անգամ նկարվեց քեզ հետ։ Շնորհավո՜ր Ամանոր'; cta.replaceWith(p); })();   // none left: the owner's words in the button's place</script>   <!-- counted by new-year-create.html -->
 
     <!-- the snowdrift at the frame's foot: soft white hills the button stands on -->
     <svg class="duo__drift" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C30 6 58 8 84 14 C112 22 132 6 168 6 C206 6 226 20 258 18 C290 16 318 4 360 12 V40 H0 Z"/></svg>

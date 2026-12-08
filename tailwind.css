@@ -1258,6 +1258,9 @@ body:has(.portrait) {
    8 Dec 2026: «we need max of the image») */
 .ugc[data-ugc-frame] .ugc__result { inset: 0; }   /* the Story fills the whole frame, the toolbar floats over its foot (owner, 8 Dec 2026: «needs to fit the container») */
 .ugc[data-ugc-frame] .ugc__result-img { width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: cover; object-position: 50% 40%; border-radius: inherit; }
+@media (min-aspect-ratio: 3 / 4) { .ugc[data-ugc-frame] .ugc__result-img { object-fit: contain; } }   /* a wide screen (desktop): the frame is far wider than 9:16, so the whole Story shows, centred, instead of losing the head */
+/* The result's bar: no «Հետ» (owner, 8 Dec 2026), only the picture's actions */
+.ugc[data-ugc-frame] [data-ugc-nav="result"] [data-ugc-back] { display: none; }
 .ugc__run {   /* while the picture is made: a bar that keeps running (no fixed length: it stops when the request does) */
   position: absolute; z-index: 4; left: --spacing(22); right: --spacing(22); bottom: --spacing(10.5);
   height: --spacing(1); border-radius: var(--radius-full); overflow: hidden; background: color-mix(in oklab, var(--color-white) 30%, var(--color-primary));
@@ -1324,15 +1327,23 @@ body:has(.portrait) {
 .ugc.is-spent[data-step="photo"] .ugc__progress { display: none; }
 /* None left (.is-spent): the photo step keeps only «Հետ» (its bubble says why), the result loses «Էլի մեկը» */
 .ugc.is-spent [data-ugc-photo], .ugc.is-spent .ugc__nav--photo .ugc__btn--shutter, .ugc.is-spent .ugc__nav--photo .ugc__create, .ugc.is-spent [data-ugc-new], .ugc.is-spent [data-ugc-remove] { display: none; }
+/* None left on the New Year page (owner, 8 Dec 2026): «Եվս…» goes, «Հետ» comes back, and a banner on the picture says «Մնաց 0 նկար» */
+.ugc__spent-band { display: none; }
+.ugc.is-spent[data-step="result"] .ugc__spent-band {
+  display: block; position: absolute; z-index: 2; top: --spacing(4); left: 50%; translate: -50% 0; margin: 0; white-space: nowrap;
+  padding: --spacing(2) --spacing(5); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-white);
+  @apply text-aqb-label; font-weight: var(--font-weight-detail);
+}
+.ugc.is-spent[data-ugc-frame] [data-ugc-nav="result"] [data-ugc-back] { display: inline-flex; }
 /* «Էլի մեկը» on the result (one more from the same photo): a ghost pill in the bar; under 360px only its icon */
-.ugc__again { padding-inline: --spacing(4); }
+.ugc__again { padding-inline: --spacing(4); background: color-mix(in oklab, var(--color-white) 14%, transparent); }   /* a soft fill, so it reads as a button and not a line of text (owner, 8 Dec 2026) */
+@media (hover: none) { .ugc[data-ugc-frame] .ugc__nav .ugc__again:hover { background: color-mix(in oklab, var(--color-white) 14%, transparent); } }
 @media (width < 360px) {
   .ugc:not(.has-again-count) .ugc__again { width: --spacing(12); padding-inline: 0; }
   .ugc:not(.has-again-count) .ugc__again-label { @apply sr-only; }
   /* «Եվս երկու նկար» keeps its words: the bar takes the row, the label may wrap to two lines inside the 48px pill */
   .ugc.has-again-count:not(.is-spent) .ugc__nav[data-ugc-nav="result"] { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
-  .ugc.has-again-count .ugc__again { flex: 1; min-width: 0; padding-inline: --spacing(2); white-space: normal; @apply text-aqb-caption; font-weight: var(--font-weight-detail); }
-  .ugc.has-again-count .ugc__again .ic { display: none; }
+  .ugc.has-again-count .ugc__again { flex: 1; min-width: 0; padding-inline: --spacing(3); white-space: normal; line-height: var(--text-aqb-label--line-height); }
 }
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */

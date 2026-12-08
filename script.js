@@ -3443,8 +3443,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     quota.left = Math.max(0, Math.min(quota.cap, n));
     try { localStorage.setItem('aqb-ugc-made', String(quota.cap - quota.left)); } catch (e) {}
     const againLabel = root.querySelector('.ugc__again-label');
-    if (TEXT.again && againLabel && quota.left > 0) {   // the button says it all: «Եվս երկու նկար» (owner, 8 Dec 2026: the round «2» was confusing)
-      againLabel.textContent = TEXT.again.replace('{left}', (TEXT.againWords || [])[quota.left] || quota.left);
+    if (TEXT.again && againLabel) {   // the button says it all: «Եվս երկու նկար» (owner, 8 Dec 2026: the round «2» was confusing); none left: the button goes, a banner on the picture says so
+      if (quota.left > 0) againLabel.textContent = TEXT.again.replace('{left}', (TEXT.againWords || [])[quota.left] || quota.left);
       root.classList.add('has-again-count'); if (leftChip) leftChip.hidden = true;
     } else if (leftChip) { leftChip.textContent = TEXT.left.replace('{left}', quota.left).replace('{cap}', quota.cap); leftChip.hidden = quota.left === quota.cap; leftChip.setAttribute('aria-label', TEXT.leftLabel.replace('{left}', quota.left)); }   // on «Էլի մեկը»: how many more (owner: not on the picture, not «3/3» while it's made)
     root.classList.toggle('is-spent', quota.left === 0);
