@@ -3182,6 +3182,14 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     g.save(); g.translate(ex, ey); g.scale(k, k); g.translate(-61, -64);
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
+    // New Year pages (data-ugc-hat): the mascot's hat on the eyes, so the saved and shared card wears it too (owner,
+    // 8 Dec 2026); the same drawing as new-year-create.html's hat, a little smaller to sit on the eyes alone
+    if (root.dataset.ugcHat !== undefined) {
+      g.translate(122, 47); g.rotate(-8 * Math.PI / 180); g.scale(0.72, 0.72); g.translate(-129, -95);
+      g.fillStyle = '#FF5E16'; g.fill(new Path2D('M52 92 C62 36 124 10 204 30 C180 44 184 68 206 92 Z'));
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(38, 80, 182, 30, 15); g.fill();
+      g.beginPath(); g.arc(210, 30, 15, 0, Math.PI * 2); g.fill();
+    }
     g.restore();
     // under the eyes, after a clear gap: aiqezban.ai, right-aligned (owner, 8 Dec 2026: no #AIՔեզԲան, the site bigger)
     g.font = 'italic 700 34px "Adelle Sans ARM Card", sans-serif'; g.textAlign = 'right';
