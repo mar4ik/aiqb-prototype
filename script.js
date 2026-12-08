@@ -2891,7 +2891,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const panels = Object.fromEntries($$('[data-ugc-panel]').map((p) => [p.dataset.ugcPanel, p]));
   const other = $('[data-ugc-other]'), about = $('[data-ugc-about]'), time = $('[data-ugc-time]'), suggest = $('[data-ugc-suggest]');
   const state = { question: '', step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
-  if (new URLSearchParams(location.search).get('from')) root.dataset.from = 'duo';   // from a start page (?from=start on new-year.html, ?from=duo on iphone-duo.html): step 1 without the story (tailwind.css)
+  if (new URLSearchParams(location.search).get('from')) root.dataset.from = 'duo';   // from a start page (?from=start on happy-new-year.html, ?from=duo on iphone-duo.html): step 1 without the story (tailwind.css)
 
   function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
   function ready(step) {

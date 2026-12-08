@@ -33,15 +33,21 @@
     },
     {
       "source": "/newyear",
-      "destination": "/new-year",
-      "permanent": true
+      "destination": "/happy-new-year.html",
+      "permanent": false
+    },
+    {
+      "source": "/new-year",
+      "destination": "/happy-new-year.html",
+      "permanent": false
+    },
+    {
+      "source": "/new-year.html",
+      "destination": "/happy-new-year.html",
+      "permanent": false
     }
   ],
   "rewrites": [
-    {
-      "source": "/new-year",
-      "destination": "/new-year.html"
-    },
     {
       "source": "/aigraget",
       "destination": "/aigraget.html"
@@ -65,6 +71,10 @@
     {
       "source": "/ugc",
       "destination": "/ugc.html"
+    },
+    {
+      "source": "/happy-new-year",
+      "destination": "/happy-new-year.html"
     }
   ],
   "functions": {

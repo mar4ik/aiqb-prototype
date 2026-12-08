@@ -2,12 +2,12 @@
 <html lang="hy" data-contest="off" data-theme="winter">   <!-- no giveaway in the New Year campaign (owner, 8 Dec 2026): the iPhone, the gift box, the contest tab and sheet are removed -->
 <head>
   <meta charset="utf-8" />
-  <!-- the flow opens on the New Year start page first (/new-year): its «Ստեղծի՛ր» comes back here with ?from=start -->
-  <!-- ?reset clears the day's picture first (testing), then the redirect: new-year.html?reset works.
-       A reload goes back to the start page too (owner, 3 Dec 2026): the flow always starts at new-year.html.
+  <!-- the flow opens on the New Year start page first (/happy-new-year.html): its «Ստեղծի՛ր» comes back here with ?from=start -->
+  <!-- ?reset clears the day's picture first (testing), then the redirect: happy-new-year.html?reset works.
+       A reload goes back to the start page too (owner, 3 Dec 2026): the flow always starts at happy-new-year.html.
        ?prompt=live / ?prompt=v2 are left from the comic (Dec 4): they set a flag that nothing reads since the picture card
        replaced the comic (Dec 5) -->
-  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('new-year.html'); })();</script>
+  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('happy-new-year.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ամանոր · Քո պատմությունը — AI քեզ բան</title>
   <meta name="description" content="Դիր նկարդ, պատմիր քո մասին, ու AI-ն կնկարի, թե ինչպես կհեշտացնի քո օրը։" />
@@ -73,7 +73,7 @@
        its top, back always bottom left, forward always bottom right). tailwind.css · .ugc
        The picture and the question come from api/ugc.js (OpenAI + Gemini); the page draws the card. ?mock=1: the sample
        ========================================================= -->
-  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր՝ ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
+  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր, թե ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
     <div class="ny-garland" data-ny-garland aria-hidden="true"></div>
 
     <header class="portrait__head">
@@ -243,7 +243,7 @@
 
       <!-- The arrows: back bottom left, forward bottom right, other actions in the middle; one row per step -->
       <div class="ugc__nav" data-ugc-nav="photo">
-        <a class="ugc__btn" href="new-year.html" aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></a>   <!-- back to the start page (owner, 3 Dec 2026) -->
+        <a class="ugc__btn" href="happy-new-year.html" aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></a>   <!-- back to the start page (owner, 3 Dec 2026) -->
         <div class="ugc__mid">
           <!-- One button: no capture attribute, so a phone shows its own menu (iPhone: Photo Library / Take Photo /
                Choose File; Android: camera, gallery, files), a computer its file dialog -->

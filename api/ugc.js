@@ -182,7 +182,7 @@ export async function POST(request) {
     const exclusion = exclusionText(recent);
     // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
     const challenge = time || (theme === 'winter' ? 'doing it a year from now, in 2027: the wish come true' : '');   // the New Year pages ask only what the person wants to do next year (owner, 8 Dec 2026)
-    const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
+    const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph', user_aspiration: who };   // user_aspiration: the New Year prompt's name for the wish
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
       const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
@@ -192,7 +192,7 @@ export async function POST(request) {
       console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
     }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion) + (theme === 'winter' ? WINTER_FINAL : ''), prompt)).rotate();
+    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt)).rotate();
     const { width: rw, height: rh } = await raw.metadata();
     const cw = Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
