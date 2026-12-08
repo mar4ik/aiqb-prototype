@@ -1108,7 +1108,7 @@ body:has(.portrait) {
 }
 .ugc__note[hidden], .ugc:not([data-step="result"]) .ugc__note { display: none; }   /* only on the result, while the day runs */
 .ugc__note::before { content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4); background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%); }
-.ugc.is-waiting[data-step="result"] [data-ugc-title]::before { display: none; }
+.ugc.is-waiting[data-step="result"] [data-ugc-title]::before, .ugc.has-tip[data-step="result"] [data-ugc-title]::before { display: none; }   /* a second bubble under it carries the tail */
 .ugc [data-ugc-title]::before {   /* the tail: from the bubble's left side, down and out toward the eyes */
   content: ""; position: absolute; left: calc(--spacing(3) * -1); bottom: 0; width: --spacing(4); height: --spacing(4);
   background: inherit; clip-path: polygon(100% 0, 100% 75%, 0 100%);
@@ -1187,6 +1187,8 @@ body:has(.portrait) {
    browser's bars accounted for), the frame takes all of it but 16px over and under it */
 .ugc.portrait { min-height: 100dvh; gap: 0; }
 .ugc .ugc__frame { margin-block: --spacing(4); }
+.ugc[data-ugc-frame] { padding-bottom: env(safe-area-inset-bottom); }   /* the New Year page: no gap under the frame (owner, 8 Dec 2026) */
+.ugc[data-ugc-frame] .ugc__frame { margin-bottom: 0; }
 @media (max-height: 640px) { .ugc .ugc__frame { min-height: --spacing(66); } }   /* a short phone (iPhone SE, 568px): the frame gives way so the page does not scroll */   /* 16px from the head and 16px from what's under it: the contest tab, or the terms line on step 3 */
 .ugc .ugc__terms { margin: 0 0 --spacing(4); }
 .ugc:not([data-step="time"]) .ugc__terms { display: none; }   /* no empty row for it on the other steps: the frame takes that room (owner, 3 Dec 2026) */
@@ -1252,6 +1254,10 @@ body:has(.portrait) {
 .ugc__result { position: absolute; inset: 0 0 --spacing(22); z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }   /* the 4:5 card, centred in the room above the arrows */
 .ugc__result-img { display: block; width: 100%; max-height: 100%; aspect-ratio: 4 / 5; object-fit: contain; opacity: 0; }
 .ugc__result-img.is-in { opacity: 1; }
+/* The New Year page: the preview is the 9:16 story file itself, as tall as the frame allows above the toolbar (owner,
+   8 Dec 2026: «we need max of the image») */
+.ugc[data-ugc-frame] .ugc__result { inset: 0 0 --spacing(20); }
+.ugc[data-ugc-frame] .ugc__result-img { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; }
 .ugc__run {   /* while the picture is made: a bar that keeps running (no fixed length: it stops when the request does) */
   position: absolute; z-index: 4; left: --spacing(22); right: --spacing(22); bottom: --spacing(10.5);
   height: --spacing(1); border-radius: var(--radius-full); overflow: hidden; background: color-mix(in oklab, var(--color-white) 30%, var(--color-primary));
@@ -1281,13 +1287,50 @@ body:has(.portrait) {
 }
 .ugc__nav { position: absolute; z-index: 4; left: --spacing(4); right: --spacing(4); bottom: --spacing(4); display: flex; align-items: center; justify-content: space-between; }
 .ugc__mid { display: flex; gap: --spacing(4); }
-/* The New Year photo step (new-year-create.html, owner 8 Dec 2026): «Հետ» left; camera on the right; «Ստեղծել» in the middle
-   only once a photo is in (.has-photo, script.js · 17) */
-.ugc__nav--photo { display: grid; grid-template-columns: --spacing(14) 1fr --spacing(14); }
+/* The New Year page's actions (new-year-create.html, owner 8 Dec 2026: «make this style», a screenshot of a dark
+   toolbar): one dark glass bar centred at the frame's foot, every action in it a 48px icon with no fill of its own; the one
+   labelled action (the Blue «Նկարվել Ձմեռ պապի հետ») sits in the bar as a 48px pill, «Էլի մեկը» as a ghost pill.
+   Photo step: «Հետ» + the camera; with a photo, «Հետ» + «Նկարվել…» (the ✕ on the photo changes it). Result: «Հետ»,
+   «Էլի մեկը», download, share */
+.ugc[data-ugc-frame] .ugc__nav {
+  left: 50%; right: auto; translate: -50% 0; max-width: calc(100% - --spacing(8));
+  display: flex; justify-content: center; gap: --spacing(1); padding: --spacing(1.5);
+  border-radius: var(--radius-full); border: 1px solid color-mix(in oklab, var(--color-white) 14%, transparent);
+  background: color-mix(in oklab, var(--color-ink-900) 88%, transparent); backdrop-filter: blur(12px);
+}
+.ugc[data-ugc-frame] .ugc__mid { display: contents; }
+.ugc[data-ugc-frame] .ugc__nav .ugc__btn, .ugc[data-ugc-frame] .ugc__nav .ugc__btn--accent, .ugc[data-ugc-frame] .ugc__nav .ugc__btn--shutter {
+  width: --spacing(12); height: --spacing(12); background: transparent; box-shadow: none;
+}
+.ugc[data-ugc-frame] .ugc__nav .ugc__btn:hover { transform: none; }
+@media (hover: hover) { .ugc[data-ugc-frame] .ugc__nav .ugc__btn:hover { background: color-mix(in oklab, var(--color-white) 10%, transparent); } }   /* a mouse only: a phone keeps :hover after a tap */
+@media (hover: none) { .ugc[data-ugc-frame] .ugc__nav .btn--ghost:hover { background: transparent; } }
+.ugc[data-ugc-frame] .ugc__nav .ugc__btn .ic--xl { width: --spacing(6); height: --spacing(6); }   /* the camera: the same 24px icon as the rest */
+.ugc[data-ugc-frame] .ugc__nav .btn { height: --spacing(12); padding-block: 0; }
 .ugc__nav--photo .ugc__create { display: none; }   /* hidden until a photo is in (owner: a dimmed one still invites a tap) */
-.ugc__nav--photo.has-photo .ugc__create { display: inline-flex; grid-column: 2; grid-row: 1; justify-self: center; }
-.ugc__nav--photo .ugc__btn--shutter { grid-column: 3; grid-row: 1; width: --spacing(14); height: --spacing(14); box-shadow: inset 0 0 0 2px var(--color-white); }   /* camera on the right in both states (owner, 8 Dec) */
-.ugc__nav--photo .ugc__btn--shutter .ic--xl { width: --spacing(6); height: --spacing(6); }
+.ugc__nav--photo.has-photo .ugc__create { display: inline-flex; padding-inline: --spacing(4); }
+.ugc__nav--photo.has-photo .ugc__btn--shutter { display: none; }
+@media (width < 360px) {   /* a small phone: the bar takes the row, the long words may wrap to two lines inside the 48px pill */
+  .ugc[data-ugc-frame]:not(.is-spent) .ugc__nav--photo.has-photo { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
+  .ugc__nav--photo.has-photo .ugc__create { flex: 1; min-width: 0; padding-inline: --spacing(3); text-align: center; white-space: normal; line-height: var(--text-aqb-label--line-height); }
+  .ugc__nav--photo.has-photo .ugc__create .ic { display: none; }
+}
+/* Pictures left (three per person, script.js · 17 quota): a small round count on «Էլի մեկը», how many more it can make
+   (owner, 8 Dec 2026: not on the picture) */
+.ugc__again-left {
+  display: inline-flex; align-items: center; justify-content: center; min-width: --spacing(5); height: --spacing(5); padding-inline: --spacing(1);
+  border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-white); @apply text-aqb-caption; font-weight: var(--font-weight-detail);
+}
+.ugc__again-left[hidden] { display: none; }
+.ugc.is-spent[data-step="photo"] .ugc__progress { display: none; }
+/* None left (.is-spent): the photo step keeps only «Հետ» (its bubble says why), the result loses «Էլի մեկը» */
+.ugc.is-spent [data-ugc-photo], .ugc.is-spent .ugc__nav--photo .ugc__btn--shutter, .ugc.is-spent .ugc__nav--photo .ugc__create, .ugc.is-spent [data-ugc-new], .ugc.is-spent [data-ugc-remove] { display: none; }
+/* «Էլի մեկը» on the result (one more from the same photo): a ghost pill in the bar; under 360px only its icon */
+.ugc__again { padding-inline: --spacing(4); }
+@media (width < 360px) {
+  .ugc__again { width: --spacing(12); padding-inline: 0; }
+  .ugc__again-label { @apply sr-only; }
+}
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
   position: relative; flex: none; width: --spacing(14); height: --spacing(14);

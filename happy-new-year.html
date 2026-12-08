@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- ?reset clears the day's picture (testing: one a day per browser, ugc.html · dayLimit) -->
-  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); } catch (e) {} } })();</script>   <!-- ?prompt=live: the earlier comic, see ugc.html -->
-  <title>Ամանոր — AI քեզ բան</title>
-  <meta name="description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերն ու կիսվի՛ր։" />
+  <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); localStorage.removeItem('aqb-ugc-made'); } catch (e) {} } })();</script>   <!-- ?prompt=live: the earlier comic, see ugc.html -->
+  <title>AI քեզ բան — AI քեզ Ձմեռ պապ</title>
+  <meta name="description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ պապի հետ և կիսվիր։" />
   <meta name="robots" content="noindex" />   <!-- the New Year copy of the contest's start page (iphone-duo.html), a draft (7 Dec 2026) -->
-  <meta property="og:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերն ու կիսվի՛ր" />
+  <meta property="og:title" content="AI քեզ բան — AI քեզ Ձմեռ պապ" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aiqb-prototype.vercel.app/happy-new-year.html" />
-  <meta property="og:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերն ու կիսվի՛ր։" />
+  <meta property="og:description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ պապի հետ և կիսվիր։" />
   <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />   <!-- the link preview: the eye logo with its ™, centred on Black, 1200 × 630, so a chat app's small square crop still shows the eyes (owner, 4 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="AI քեզ բան" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերն ու կիսվի՛ր" />
-  <meta name="twitter:description" content="Նոր տարին սկսի՛ր AI-ով։ Ստեղծի՛ր քո ամանորյա պատկերն ու կիսվի՛ր։" />
+  <meta name="twitter:title" content="AI քեզ բան — AI քեզ Ձմեռ պապ" />
+  <meta name="twitter:description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ պապի հետ և կիսվիր։" />
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
@@ -145,9 +145,9 @@
 
     <!-- SHARE: the line, the sample card, the action -->
     <h1 class="duo__title">
-      <span>Ի՞նչ ես ուզում իրականացնել 2027-ին։</span>   <!-- one white line, no yellow band (owner, 8 Dec 2026: the owner's words, exactly) -->
+      <span>AI քեզ Ձմեռ պապ</span>   <!-- the owner's copy (PDF, 8 Dec 2026) -->
     </h1>
-    <p class="duo__sub">Պատմի՛ր քո երազանքի մասին, իսկ AI-ն կօգնի պատկերացնել այն։</p>
+    <p class="duo__sub">Վերբեռնիր սելֆիդ և AI-ն 1&nbsp;րոպեում կնկարի քեզ Ձմեռ պապի հետ։</p>
     <div class="duo__stage">
       <figure class="duo__card">
         <img src="assets/style-portrait/ex-winter.webp" width="720" height="900" alt="AI-ով ստեղծված պատկերի օրինակ" />
@@ -158,7 +158,7 @@
       <svg class="ny-spark" style="width:3.5cqw; right:12cqw; bottom:24%; --d:-.8s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
     </div>
 
-    <a class="duo__cta" href="new-year-create.html?from=start">Ստեղծի՛ր քո ապագայի պատկերը</a>
+    <a class="duo__cta" href="new-year-create.html?from=start">Նկարվել Ձմեռ պապի հետ</a>
 
     <!-- the snowdrift at the frame's foot: soft white hills the button stands on -->
     <svg class="duo__drift" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C30 6 58 8 84 14 C112 22 132 6 168 6 C206 6 226 20 258 18 C290 16 318 4 360 12 V40 H0 Z"/></svg>

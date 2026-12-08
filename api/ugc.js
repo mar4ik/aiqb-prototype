@@ -11,6 +11,7 @@
 // Env (Vercel → Settings → Environment Variables; never in git): OPENAI_API_KEY (the image); GEMINI_API_KEY (the text,
 // the same key /promo uses); optional OPENAI_IMAGE_MODEL, GEMINI_TEXT_MODEL, OPENAI_TEXT_MODEL (check the current IDs). No key, or ?mock=1: after 2.8 s the sample picture
 // (assets/ugc/comic.jpg, the old comic) comes back with a sample question.
+import { identify, takeSlot, picturesLeft, DEVICE_CAP, LIMIT_MSG } from '../lib/ugc-limit.mjs';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { imagePromptFor, WINTER_DIRECTIONS_RULE, WINTER_FINAL, DESCRIBE_PROMPT, FOOTER_PROMPT, FALLBACK_QUESTION, fill } from '../lib/ugc-prompts.mjs';
@@ -27,25 +28,26 @@ const MSG = {
   big: 'Նկարը շատ մեծ է։ Ընտրիր ավելի փոքր նկար։',
   who: 'Գրիր, թե ինչով ես զբաղվում։',
   failed: 'Չստացվեց։ Փորձիր նորից։',
+  noFace: 'Դեմքդ չերևաց. ընտրիր սելֆի, որտեղ լավ երևում ես։',   // the Santa selfie: no face found in the photo (owner's copy, 8 Dec 2026)
 };
 
-const reply = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+const reply = (status, body, cookie = '') => Response.json(body, { status, headers: { 'cache-control': 'no-store', ...(cookie ? { 'set-cookie': cookie } : {}) } });
 const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
 // The photo + the prompt → the picture. The images API has no 6:5: it makes 1536 × 1024 (3:2) and the server trims the sides to 6:5 (below)
-async function makeImage(photo, vars, variation, prompt, square = false) {
+async function makeImage(photo, vars, variation, prompt, tall = false, signal) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);
   form.append('prompt', fill(prompt, vars) + variation);   // the approved prompt (or its winter version) as is + this request's variation block
   // No seed parameter: the images API has none, so the UUID seed only travels as text in the prompt
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
-  form.append('size', square ? '1024x1024' : '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900); the New Year Polaroid's window is square
+  form.append('size', tall ? '1024x1536' : '1536x1024');   // the Santa selfie: tall 2:3 (its prompt says so); the others: wide, trimmed to the card's 6:5
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
   form.append('output_compression', '85');
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');   // web sharing: medium is faster; set high in env to compare
-  const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: AUTH(), body: form, signal: AbortSignal.timeout(70_000) });   // ~25 s usually; 70 keeps directions (≤ 40) + image inside maxDuration 120
+  const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: AUTH(), body: form, signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(70_000)]) : AbortSignal.timeout(70_000) });   // ~25 s usually; 70 keeps directions (≤ 40) + image inside maxDuration 120
   if (!res.ok) throw new Error(`openai image ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const b64 = (await res.json()).data?.[0]?.b64_json;
   if (!b64) throw new Error('openai: no image');
@@ -101,6 +103,18 @@ async function openaiText(text, picture, { json = false, timeout = 20_000 } = {}
   });
   if (!res.ok) throw new Error(`openai chat ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return ((await res.json()).choices?.[0]?.message?.content || '').trim();
+}
+
+// Is there a person's face in the photo? true / false, or null when the check itself fails (then the picture goes ahead)
+async function hasFace(picture) {
+  try {
+    const out = await chat('Look at this photo. Is at least one human face visible in it (a real person, the face not hidden)? Be generous: a small, side-on or partly covered face still counts. Answer only JSON: {"face": true} or {"face": false}.', picture, { json: true, timeout: 12_000 });
+    const face = JSON.parse(out.replace(/^```(json)?|```$/g, '').trim()).face;
+    return typeof face === 'boolean' ? face : null;
+  } catch (err) {
+    console.warn('ugc face check skipped', err.message.slice(0, 200));
+    return null;
+  }
 }
 
 // A question that breaks the footer's rules (too long, no ՞, a banned word) falls back rather than spoil the card
@@ -167,6 +181,7 @@ export async function POST(request) {
   if (photo.size > MAX_PHOTO) return reply(413, { error: MSG.big });
 
   const mock = !process.env.OPENAI_API_KEY || new URL(request.url).searchParams.get('mock') === '1';
+  let slot = null, cookie = '';   // the visitor's slot of three (not taken for the mock: it costs nothing) and the id cookie to set
   try {
     if (mock) {
       await new Promise((resolve) => setTimeout(resolve, 2800));
@@ -175,6 +190,12 @@ export async function POST(request) {
     const clean = await sharp(Buffer.from(await photo.arrayBuffer())).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()
       .catch(() => null);
     if (!clean) return reply(400, { error: MSG.photo });
+    // Three pictures per person (lib/ugc-limit.mjs): a slot is taken here, before anything is paid for, and given back
+    // below if making it fails. 429: none left; `left` goes back with the picture so the page can show «2/3»
+    const who_ = identify(request);
+    cookie = who_.cookie;
+    slot = await takeSlot(who_);
+    if (!slot.ok) return reply(429, { error: LIMIT_MSG[slot.reason], left: 0, cap: DEVICE_CAP, limit: slot.reason }, cookie);
     // Every request is a new creative project: a fresh seed, an exclusion list of recent work, and directions invented
     // and checked against it before the image model sees them (lib/ugc-diversity.mjs)
     const seed = newSeed();
@@ -194,16 +215,33 @@ export async function POST(request) {
       console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
     }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt, theme === 'winter')).rotate();
+    // The Santa selfie: a quick look for a face runs beside the picture; no face → stop the picture, say so (422).
+    // Any doubt or error lets the picture through (never block a real selfie on a hiccup)
+    const stop = new AbortController();
+    const imageJob = makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt, theme === 'winter', stop.signal);
+    if (theme === 'winter') {
+      const face = await hasFace(clean);
+      if (face === false) { stop.abort(); imageJob.catch(() => {}); console.log('ugc no face'); await slot.release(); return reply(422, { error: MSG.noFace, left: slot.left === null ? null : slot.left + 1, cap: DEVICE_CAP }, cookie); }
+    }
+    const raw = sharp(await imageJob).rotate();
     const { width: rw, height: rh } = await raw.metadata();
-    const cw = theme === 'winter' ? rw : Math.min(rw, Math.round(rh * 6 / 5));   // the winter Polaroid keeps the square as it comes
+    // the Santa selfie: the tall 2:3 as it comes (the story's picture, owner 8 Dec 2026); the others: trimmed to 6:5
+    const cw = theme === 'winter' ? rw : Math.min(rw, Math.round(rh * 6 / 5));
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
     const { question, concept, seen } = await makeQuestion(picture, vars, { ask: theme !== 'winter' });
     const entry = { seed, directions, seen: { concept: seen.concept, camera: seen.camera, pose: seen.pose, background: seen.background, wardrobe: seen.wardrobe, palette: seen.palette } };
     remember(entry);
-    return reply(200, { image: dataUrl(picture), question, concept, history: JSON.stringify(entry) });
+    return reply(200, { image: dataUrl(picture), question, concept, history: JSON.stringify(entry), left: slot.left, cap: DEVICE_CAP }, cookie);
   } catch (err) {
     console.error('ugc failed', err.message);   // never logs the photo
-    return reply(502, { error: MSG.failed });
+    if (slot) await slot.release();   // no picture: the slot goes back, so trying again works
+    return reply(502, { error: MSG.failed, left: slot && slot.left !== null ? slot.left + 1 : null, cap: DEVICE_CAP }, cookie);
   }
+}
+
+// GET /api/ugc → { left, cap }: how many pictures this browser has left (left null when the server limit is off: the page
+// then counts on its own). The page asks once when it opens, so «2/3» is right even in a new tab
+export async function GET(request) {
+  const who = identify(request);
+  return reply(200, { left: await picturesLeft(who), cap: DEVICE_CAP }, who.cookie);
 }

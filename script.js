@@ -2869,6 +2869,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
   if (root.dataset.ugcAboutHint) HINTS.about = root.dataset.ugcAboutHint;   // new-year-create.html: the 2027 wish (owner, 8 Dec 2026)
   if (root.dataset.ugcAboutOtherHint) HINTS.aboutOther = root.dataset.ugcAboutOtherHint;
+  // Lines said outside the bubble: the unreadable file, the share caption
+  const TEXT = { badFile: 'Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG նկար։', shareText: '#AIՔեզԲան', left: '{left}/{cap}', leftLabel: 'մնաց {left}', limit: 'Նկարներդ պատրաստ են' };   // left / limit: the picture limit (quota, below)
+  // A page's own words override the ones above: <script type="application/json" data-ugc-copy> with { copy, hints, text }
+  // (new-year-create.html: the Santa copy, owner's PDF of 8 Dec 2026)
+  try {
+    const own = JSON.parse(root.querySelector('[data-ugc-copy]')?.textContent || '{}');
+    Object.entries(own.copy || {}).forEach(([k, v]) => { COPY[k] = Array.isArray(v) ? v : { ...COPY[k], ...v }; });
+    Object.assign(HINTS, own.hints); Object.assign(TEXT, own.text);
+  } catch (e) { console.warn('ugc: page copy unreadable', e); }
   // Step 3's guesses at what takes the time, per role (until the AI can make them from the role: owner, 3 Dec 2026)
   const SUGGEST = {
     'Ուսուցիչ': ['Դասի պլաններ ու նյութեր պատրաստելը', 'Տնայիններն ու թեստերը ստուգելը', 'Ծնողներին նամակներ ու հաշվետվություններ գրելը'],
@@ -2893,10 +2902,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const state = { question: '', step: 'photo', photoUrl: '', photoFile: null, who: '', text: '', time: '', picks: [], style: STYLE, resultUrl: '', storyUrl: '', file: null, run: 0 };
   if (new URLSearchParams(location.search).get('from')) root.dataset.from = 'duo';   // from a start page (?from=start on happy-new-year.html, ?from=duo on iphone-duo.html): step 1 without the story (tailwind.css)
 
-  function setCopy(c) { title.textContent = c.title; sub.textContent = c.sub; sub.hidden = !c.sub; }
+  const tip = $('[data-ugc-tip]');   // new-year-create.html: the sub as a second bubble under the title («Դիր Story-ում…», owner's copy, 8 Dec 2026)
+  function setCopy(c) {
+    title.textContent = c.title;
+    if (tip) { tip.textContent = c.sub || ''; tip.hidden = !c.sub; root.classList.toggle('has-tip', !!c.sub); sub.hidden = true; return; }
+    sub.textContent = c.sub; sub.hidden = !c.sub;
+  }
   function ready(step) {
     if (dayLimit.left() > 0) return step !== LAST_ASK;   // the day's picture is made: look back freely, «Ստեղծել» stays off
-    if (step === 'photo') return !!state.photoUrl;
+    if (step === 'photo') return !!state.photoUrl && quota.left !== 0;
     if (step === 'about') return !!state.who && (state.who !== 'other' || !!state.text.trim());
     if (step === 'time') return !!state.time.trim() || state.picks.length > 0;
     return true;
@@ -2907,7 +2921,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const i = STEPS.indexOf(s);
     [...bar.children].forEach((seg, k) => { seg.classList.toggle('is-done', k < i); seg.classList.toggle('is-now', k === i); });
     bar.setAttribute('aria-valuenow', String(i + 1));
-    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'time' || (s === 'result' && !root.classList.contains('is-busy')));
+    box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl && !root.classList.contains('is-spent')) || s === 'about' || s === 'time' || (s === 'result' && !root.classList.contains('is-busy')));
     box.hidden = s === 'about' || s === 'time';
     photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
     if (navs.photo) navs.photo.classList.toggle('has-photo', !!state.photoUrl);   // new-year-create.html: «Ստեղծել» shows once there's a photo (tailwind.css .ugc__nav--photo)
@@ -2959,7 +2973,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     };
     test.onerror = () => {
       URL.revokeObjectURL(url);
-      hint.textContent = 'Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG նկար։';
+      hint.textContent = TEXT.badFile;
       hint.hidden = false;
       clearTimeout(hintTimer);
       hintTimer = setTimeout(() => { hint.hidden = true; }, 4500);
@@ -3060,6 +3074,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
 
   // 3 · Result. The request carries everything the master prompt needs; for now it answers with the sample
   function generate() {
+    if (quota.cap && quota.left === 0) { go(STEPS[0]); return; }   // none left: the photo step says so
     const run_ = ++state.run;
     root.classList.add('is-busy');
     setCopy(COPY.busy);
@@ -3092,7 +3107,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         if (run_ !== state.run || state.step !== 'result') return;
         console.warn('ugc: failed', err && err.message);
         go(err && err.photo ? 'photo' : LAST_ASK);
-        setCopy(err && err.photo && err.message !== 'failed' ? { title: err.message, sub: '' } : COPY.failed);   // the photo: the server's own words (too big, unreadable)
+        setCopy(err && err.limit ? COPY.photo : err && err.photo && err.message !== 'failed' ? { title: err.message, sub: '' } : COPY.failed);   // 429: none left (setLeft put the page's words in COPY.photo)   // the photo: the server's own words (too big, unreadable)
       });
   }
   // The file (owner, 5 Dec 2026, claude/ugc-footer-copy.md): 4:5, 1080 × 1350. The picture fills the top 900, the text
@@ -3202,27 +3217,19 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     return URL.createObjectURL(blob);
   }
 
-  // The New Year card as an instant photo (owner, 8 Dec 2026): a fixed frame, the same on every card (owner: «lock the
-  // frame, the text and the logo, no dynamic text»), assets/ugc/polaroid-frame.webp, 1080 × 1350: warm paper, «AI Քեզ
-  // Ամանո՜ր», the owner's own handwritten «Շնորհավո՜ր 2027 թ.», the round logo in its red hat, aiqezban.ai; a clear
-  // square window at 62, 62, 956 × 956. Only the picture changes: cropped square into the window with a film look, then
-  // the frame on top. The frame's source (layout script, handwriting) is kept outside the site
-  const POLAROID = { src: 'assets/ugc/polaroid-frame.webp', x: 62, y: 62, size: 956 };
+  // The New Year card, a 9:16 Instagram story (owner, 8 Dec 2026), assets/ugc/story-frame.webp, 1080 × 1920, locked
+  // (no dynamic text): the picture fills the whole card; the frame is transparent but for a see-through black box
+  // (48,1150, 984 × 400, padding 56) holding «AI Քեզ Ամանո՜ր» in Orange, the owner's own handwritten «Շնորհավո՜ր 2027 թ.»
+  // in white and the round logo in its red hat over aiqezban.ai. The box sits clear of Instagram's top bar (~250px) and
+  // reply bar (~340px). The same file is the on-screen preview and the download. Source (layout script, handwriting): kept outside the site
+  const POLAROID = { src: 'assets/ugc/story-frame.webp?v=6', x: 0, y: 0, w: 1080, h: 1920 };
   async function polaroid(img) {
     const frame = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = POLAROID.src; });
-    const { x, y, size: P } = POLAROID, W = frame.naturalWidth, H = frame.naturalHeight;
+    const { x, y, w: PW, h: PH } = POLAROID, W = frame.naturalWidth, H = frame.naturalHeight;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const iw = img.naturalWidth, ih = img.naturalHeight, sz = Math.min(iw, ih);
-    g.save(); g.beginPath(); g.rect(x, y, P, P); g.clip();
-    g.filter = 'sepia(.18) saturate(1.08) contrast(1.04) brightness(1.02)';   // film: a little warm, a little contrast
-    g.drawImage(img, (iw - sz) / 2, Math.round((ih - sz) * 0.38), sz, sz, x, y, P, P);   // a tall picture keeps its upper part (the faces)
-    g.filter = 'none';
-    g.fillStyle = 'rgba(255,170,90,.06)'; g.fillRect(x, y, P, P);
-    const v = g.createRadialGradient(x + P / 2, y + P / 2, P * 0.35, x + P / 2, y + P / 2, P * 0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = v; g.fillRect(x, y, P, P);
-    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, y, P, 2); g.fillRect(x, y, 2, P);   // the print's inner edge
-    g.restore();
+    const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.max(PW / iw, PH / ih), sw = PW / k, sh = PH / k;
+    g.drawImage(img, (iw - sw) / 2, (ih - sh) * 0.38, sw, sh, x, y, PW, PH);   // the picture filling the whole 9:16 card; a taller one keeps its upper part (the faces)
     g.drawImage(frame, 0, 0);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
     return URL.createObjectURL(blob);
@@ -3275,7 +3282,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const mock = new URLSearchParams(location.search).get('mock') === '1' ? '?mock=1' : '';
     const res = await fetch('/api/ugc' + mock, { method: 'POST', body: form });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.image) throw Object.assign(new Error(data.error || 'failed'), { photo: res.status === 400 || res.status === 413 });   // 400 / 413: the photo itself (api/ugc.js · MSG)
+    if (typeof data.left === 'number') setLeft(data.left);   // the server's count (lib/ugc-limit.mjs)
+    else if (res.ok && data.image && quota.cap) setLeft(quota.left - 1);   // no server count (no Redis, the sample): the page's own
+    if (!res.ok || !data.image) throw Object.assign(new Error(data.error || 'failed'), { photo: res.status === 400 || res.status === 413 || res.status === 422 || res.status === 429, limit: res.status === 429 });   // 400 / 413 / 422 (no face): the photo itself (api/ugc.js · MSG)
     if (data.history) history.push(data.history);
     if (data.mock) setTimeout(() => toast('Նմուշ նկար։ AI-ն միացված չէ'), 1200);   // no AI key on this server: the sample, said plainly
     state.question = data.question;
@@ -3303,7 +3312,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   async function shareImage() {
     try {
       const file = await fileNow();
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); toast('Կիսվեցիր'); return true; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: TEXT.shareText }); toast('Կիսվեցիր'); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
     if (!(await download())) return false;
     toast('Նկարը պահված է');
@@ -3389,7 +3398,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   $('[data-ugc-share]').addEventListener('click', async () => { if (await shareImage() && sheet && !sheet.open) sheet.showModal(); });   // after sharing: the contest rules
 
   const again = document.getElementById('ugc-new');
-  $('[data-ugc-new]').addEventListener('click', () => again.showModal());
+  $('[data-ugc-new]').addEventListener('click', () => { if (root.dataset.ugcAgain === 'same') generate(); else again.showModal(); });   // data-ugc-again="same" (new-year-create.html, «Էլի մեկը»): one more from the same photo
   again.addEventListener('close', () => {
     if (again.returnValue !== 'new') return;
     state.who = ''; state.text = ''; state.time = ''; time.value = ''; state.picks = []; suggestFor = null;
@@ -3417,6 +3426,30 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   const DAY = 24 * 60 * 60 * 1000, KEY = 'aqb-ugc-day';
   const note = $('[data-ugc-note]'), waitTime = $('[data-ugc-wait-time]'), again_ = $('[data-ugc-new]'), forward = $('[data-ugc-forward]');
   forward.addEventListener('click', () => go('result'));
+  // Three pictures per person (owner, 8 Dec 2026; data-ugc-cap="3" on new-year-create.html). The server counts for real
+  // (lib/ugc-limit.mjs, with Redis); the page keeps its own count too, so the count on «Էլի մեկը» works without it (the
+  // sample, staging). The server's number wins whenever it sends one. ?reset clears the page's count (testing).
+  // None left: the photo step says so in its bubble, the camera and the create button go, «Էլի մեկը» goes (.is-spent)
+  const quota = { cap: Number(root.dataset.ugcCap) || 0, left: null };
+  const leftChip = $('[data-ugc-left]');
+  const PHOTO_TITLE = COPY.photo.title;
+  function setLeft(n) {
+    if (!quota.cap) return;
+    quota.left = Math.max(0, Math.min(quota.cap, n));
+    try { localStorage.setItem('aqb-ugc-made', String(quota.cap - quota.left)); } catch (e) {}
+    if (leftChip) { leftChip.textContent = TEXT.left.replace('{left}', quota.left).replace('{cap}', quota.cap); leftChip.hidden = quota.left === quota.cap; leftChip.setAttribute('aria-label', TEXT.leftLabel.replace('{left}', quota.left)); }   // on «Էլի մեկը»: how many more (owner: not on the picture, not «3/3» while it's made)
+    root.classList.toggle('is-spent', quota.left === 0);
+    COPY.photo.title = quota.left === 0 ? TEXT.limit : PHOTO_TITLE;
+    if (state.step === 'photo' && !root.classList.contains('is-busy')) setCopy(COPY.photo);
+    refresh();
+  }
+  if (quota.cap) {
+    let made = 0;
+    try { made = Number(localStorage.getItem('aqb-ugc-made')) || 0; } catch (e) {}
+    queueMicrotask(() => setLeft(quota.cap - made));   // after the rest of this block has run (refresh() needs dayLimit)
+    fetch('/api/ugc', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (typeof d.left === 'number') setLeft(d.left); }).catch(() => {});
+  }
+
   const dayLimit = {
     read() { if (!DAILY_LIMIT_ENABLED) return null; try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
     left() { const d = this.read(); return d ? Math.max(0, d.at + DAY - Date.now()) : 0; },
