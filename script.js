@@ -2867,6 +2867,8 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   };
   if (root.dataset.ugcAboutTitle) COPY.about.title = root.dataset.ugcAboutTitle;   // new-year-create.html: «Պատմի՛ր քո մասին» (owner, 8 Dec 2026)
   const HINTS = { photo: 'Նախ ընտրիր նկարդ', about: 'Ընտրիր, թե ինչով ես զբաղվում', aboutOther: 'Գրիր, թե ինչով ես զբաղվում', time: 'Գրիր, թե ինչն է խլում ժամանակդ' };
+  if (root.dataset.ugcAboutHint) HINTS.about = root.dataset.ugcAboutHint;   // new-year-create.html: the 2027 wish (owner, 8 Dec 2026)
+  if (root.dataset.ugcAboutOtherHint) HINTS.aboutOther = root.dataset.ugcAboutOtherHint;
   // Step 3's guesses at what takes the time, per role (until the AI can make them from the role: owner, 3 Dec 2026)
   const SUGGEST = {
     'Ուսուցիչ': ['Դասի պլաններ ու նյութեր պատրաստելը', 'Տնայիններն ու թեստերը ստուգելը', 'Ծնողներին նամակներ ու հաշվետվություններ գրելը'],
@@ -3117,7 +3119,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     // the sentence: words wrapped, each in its run's weight and colour; a size that fits, then centred vertically
     const q = (state.question || '').trim();
     const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `italic 400 ${z}px "Adelle Sans ARM Card", sans-serif`;
-    // new-year-create.html: one fixed line, «AI քեզ բա՜ն, էս ե՞ս եմ», in place of the question and the slogan (owner, 8 Dec 2026)
+    // new-year-create.html: one fixed line, «AI քեզ բա՜ն, սա ես եմ», in place of the question and the slogan (owner, 8 Dec 2026)
     const fixed = root.dataset.ugcLine;
     const paras = fixed ? [[['AI քեզ բան,', '#FF5E16', BOLD, true]], [[fixed, '#fff', REG]]]   // two lines, big (owner, 8 Dec 2026)
       : [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];

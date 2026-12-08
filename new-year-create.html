@@ -73,7 +73,7 @@
        its top, back always bottom left, forward always bottom right). tailwind.css · .ugc
        The picture and the question come from api/ugc.js (OpenAI + Gemini); the page draws the card. ?mock=1: the sample
        ========================================================= -->
-  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր քո մասին" data-ugc-likes="hearts" data-ugc-line="էս ե՞ս եմ">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
+  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր՝ ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
     <div class="ny-garland" data-ny-garland aria-hidden="true"></div>
 
     <header class="portrait__head">
@@ -190,20 +190,21 @@
 
       <!-- 2 · Who you are: the headline asks (owner, 3 Dec 2026: no other words), the chips answer; «+ Այլ» opens a box to write it -->
       <div class="ugc__panel" data-ugc-panel="about" hidden>
-        <div class="chips" role="radiogroup" aria-label="Ինչո՞վ ես զբաղվում">
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Ուսուցիչ" />Ուսուցիչ</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Մարքեթոլոգ" />Մարքեթոլոգ</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Հաշվապահ" />Հաշվապահ</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Ուսանող" />Ուսանող</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Ծնող" />Ծնող</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Դիզայներ" />Դիզայներ</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Վաճառող" />Վաճառող</label>
-          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Բժիշկ" />Բժիշկ</label>
+        <!-- New Year (owner, 8 Dec 2026): what you want to do next year; the picture shows you in 2027 doing it -->
+        <div class="chips" role="radiogroup" aria-label="Ինչով ես ուզում զբաղվել հաջորդ տարում">
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Սովորել AI" />Սովորել AI</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Սկսել իմ բիզնեսը" />Սկսել իմ բիզնեսը</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Ճանապարհորդել" />Ճանապարհորդել</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Գիրք գրել" />Գիրք գրել</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Սովորել նոր լեզու" />Սովորել նոր լեզու</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Զբաղվել սպորտով" />Զբաղվել սպորտով</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Նկարել" />Նկարել</label>
+          <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="Երաժշտություն" />Երաժշտություն</label>
           <label class="chip chip--dark chip--lg"><input class="dock__input" type="radio" name="ugc-who" value="other" />+ Այլ</label>
         </div>
         <div class="ugc__other" data-ugc-other hidden>
-          <label class="ugc__label" for="ugc-about">Գրիր, թե ինչով ես զբաղվում</label>
-          <textarea class="ugc__textarea" id="ugc-about" rows="2" maxlength="120" placeholder="Օրինակ՝ լուսանկարիչ" data-ugc-about></textarea>
+          <label class="ugc__label" for="ugc-about">Գրիր, թե ինչով ես ուզում զբաղվել</label>
+          <textarea class="ugc__textarea" id="ugc-about" rows="2" maxlength="120" placeholder="Օրինակ՝ սովորել դաշնամուր նվագել" data-ugc-about></textarea>
         </div>
       </div>
 

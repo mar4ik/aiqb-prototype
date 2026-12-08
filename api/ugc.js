@@ -181,7 +181,7 @@ export async function POST(request) {
     const recent = recentHistory(clientHistory);
     const exclusion = exclusionText(recent);
     // the image prompt's inputs ({{user_challenge}}, {{creative_seed}}, {{generation_history}}) and the text prompts' ({{challenges}}, {{seed}})
-    const challenge = time || (theme === 'winter' ? 'not asked: use an everyday task of this profession that AI makes easier' : '');   // the New Year pages don't ask it (owner, 8 Dec 2026)
+    const challenge = time || (theme === 'winter' ? 'doing it a year from now, in 2027: the wish come true' : '');   // the New Year pages ask only what the person wants to do next year (owner, 8 Dec 2026)
     const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph' };
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
