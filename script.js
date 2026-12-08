@@ -3218,11 +3218,11 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   }
 
   // The New Year card, a 9:16 Instagram story (owner, 8 Dec 2026), assets/ugc/story-frame.webp, 1080 × 1920, locked
-  // (no dynamic text): the picture fills the whole card; the frame is transparent but for a see-through black box
-  // (48,1150, 984 × 400, padding 56) holding «AI Քեզ Ամանո՜ր» in Orange, the owner's own handwritten «Շնորհավո՜ր 2027 թ.»
-  // in white and the round logo in its red hat over aiqezban.ai. The box sits clear of Instagram's top bar (~250px) and
+  // (no dynamic text): the picture fills the whole card; the frame is transparent but for, with no box (owner, 8 Dec 2026:
+  // «leave the text only», with a dark shadow so it reads on any picture), «AI Քեզ Ամանո՜ր» in Orange with a white outline, the owner's own
+  // handwritten «Շնորհավո՜ր 2027 թ.» in white and the round logo in its red hat over aiqezban.ai. The text sits clear of Instagram's top bar (~250px) and
   // reply bar (~340px). The same file is the on-screen preview and the download. Source (layout script, handwriting): kept outside the site
-  const POLAROID = { src: 'assets/ugc/story-frame.webp?v=7', x: 0, y: 0, w: 1080, h: 1920 };
+  const POLAROID = { src: 'assets/ugc/story-frame.webp?v=8', x: 0, y: 0, w: 1080, h: 1920 };
   async function polaroid(img) {
     const frame = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = POLAROID.src; });
     const { x, y, w: PW, h: PH } = POLAROID, W = frame.naturalWidth, H = frame.naturalHeight;
