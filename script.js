@@ -3119,7 +3119,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const BOLD = (z) => `italic 800 ${z}px "Adelle Sans ARM", sans-serif`, REG = (z) => `italic 400 ${z}px "Adelle Sans ARM Card", sans-serif`;
     // new-year-create.html: one fixed line, «AI քեզ բա՜ն, էս ե՞ս եմ», in place of the question and the slogan (owner, 8 Dec 2026)
     const fixed = root.dataset.ugcLine;
-    const paras = fixed ? [[['AI քեզ բան,', '#FF5E16', BOLD, true], [fixed, '#fff', REG]]]
+    const paras = fixed ? [[['AI քեզ բան,', '#FF5E16', BOLD, true]], [[fixed, '#fff', REG]]]   // two lines, big (owner, 8 Dec 2026)
       : [[['AI քեզ բան,', '#FF5E16', BOLD, true], [q, '#fff', REG]], [['Դրա համար AI կա։', '#FF5E16', BOLD]]];
     // Lay out at a size and a column width; a fit is checked for height, and a lone word on the question's last line
     // (a widow like «ես։») is avoided by trying a narrower column first, then a smaller size
@@ -3148,8 +3148,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       });
       return { lines: out, height: y - size * LH + size * 1.1, widow };
     }
-    let size = 62, lines, height;
-    search: for (; size >= 44; size -= 2) {
+    const MAX = fixed ? 150 : 62, MIN = fixed ? 100 : 44;
+    let size = MAX, lines, height;
+    search: for (; size >= MIN; size -= 2) {
       let fallback = null;
       for (let colW = textW; colW >= textW - 200; colW -= 40) {
         const r = layout(size, colW);
@@ -3158,7 +3159,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
         if (!r.widow) { ({ lines, height } = r); break search; }
       }
       if (fallback && size <= 50) { ({ lines, height } = fallback); break; }
-      if (size === 44) { const r = fallback || layout(size, textW); ({ lines, height } = r); }
+      if (size === MIN) { const r = fallback || layout(size, textW); ({ lines, height } = r); }
     }
     const top = IH + (H - IH - 20 - height) / 2 + size * 0.85;   // centred, nudged up a little from the signature
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -3170,7 +3171,9 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       }
     }
     // top right, inside the black: the eyes (trademark.svg, eyes and ™) and the site under them
-    const k = 0.9, ew = 138 * k, ex = W - m - ew, ey = IH + (H - IH - 20 - height) / 2;
+    const k = 0.9, ew = 138 * k, ex = W - m - ew;
+    // the fixed big line: the eyes and the site sit bottom right, the site on the last line's baseline, clear of the big words
+    const ey = fixed ? top + Math.max(...lines.map((l) => l.y)) - (62 * k + 72) : IH + (H - IH - 20 - height) / 2;
     g.save(); g.translate(ex, ey); g.scale(k, k); g.translate(-61, -64);
     g.fillStyle = '#fff'; g.fill(new Path2D(EYES)); g.fill(new Path2D(TM_MARK));
     g.fillStyle = '#000'; g.fill(new Path2D(PUPILS));
