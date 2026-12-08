@@ -3222,7 +3222,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // (48,1150, 984 × 400, padding 56) holding «AI Քեզ Ամանո՜ր» in Orange, the owner's own handwritten «Շնորհավո՜ր 2027 թ.»
   // in white and the round logo in its red hat over aiqezban.ai. The box sits clear of Instagram's top bar (~250px) and
   // reply bar (~340px). The same file is the on-screen preview and the download. Source (layout script, handwriting): kept outside the site
-  const POLAROID = { src: 'assets/ugc/story-frame.webp?v=6', x: 0, y: 0, w: 1080, h: 1920 };
+  const POLAROID = { src: 'assets/ugc/story-frame.webp?v=7', x: 0, y: 0, w: 1080, h: 1920 };
   async function polaroid(img) {
     const frame = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = POLAROID.src; });
     const { x, y, w: PW, h: PH } = POLAROID, W = frame.naturalWidth, H = frame.naturalHeight;

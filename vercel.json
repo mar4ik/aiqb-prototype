@@ -75,6 +75,10 @@
     {
       "source": "/happy-new-year",
       "destination": "/happy-new-year.html"
+    },
+    {
+      "source": "/new-year-create",
+      "destination": "/new-year-create.html"
     }
   ],
   "functions": {
