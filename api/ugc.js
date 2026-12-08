@@ -35,13 +35,13 @@ const dataUrl = (buf) => `data:image/jpeg;base64,${buf.toString('base64')}`;
 const AUTH = () => ({ authorization: `Bearer ${process.env.OPENAI_API_KEY}` });
 
 // The photo + the prompt → the picture. The images API has no 6:5: it makes 1536 × 1024 (3:2) and the server trims the sides to 6:5 (below)
-async function makeImage(photo, vars, variation, prompt) {
+async function makeImage(photo, vars, variation, prompt, square = false) {
   const form = new FormData();
   form.append('model', IMAGE_MODEL);
   form.append('prompt', fill(prompt, vars) + variation);   // the approved prompt (or its winter version) as is + this request's variation block
   // No seed parameter: the images API has none, so the UUID seed only travels as text in the prompt
   form.append('image', new Blob([photo], { type: 'image/jpeg' }), 'photo.jpg');
-  form.append('size', '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900)
+  form.append('size', square ? '1024x1024' : '1536x1024');   // wide: the card's picture area is 6:5 (1080 × 900); the New Year Polaroid's window is square
   form.append('output_format', 'jpeg');   // smaller than PNG: a faster answer, and the card is a JPEG anyway
   form.append('output_compression', '85');
   form.append('quality', process.env.OPENAI_IMAGE_QUALITY || 'medium');   // web sharing: medium is faster; set high in env to compare
@@ -184,7 +184,9 @@ export async function POST(request) {
     const challenge = time || (theme === 'winter' ? 'doing it a year from now, in 2027: the wish come true' : '');   // the New Year pages ask only what the person wants to do next year (owner, 8 Dec 2026)
     const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph', user_aspiration: who };   // user_aspiration: the New Year prompt's name for the wish
     let directions = {};
-    if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
+    // the winter pages (the Santa selfie, owner 8 Dec 2026): no invented directions, they are built around a profession
+    // and avant-garde fashion; the prompt alone drives the picture, with the seed and the exclusion list
+    if (directionsEnabled && theme !== 'winter') try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
       const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
       directions = made.directions;
       console.log('ugc directions', JSON.stringify({ seed, theme, recent: recent.length, ...made.log, directions }));
@@ -192,9 +194,9 @@ export async function POST(request) {
       console.warn('ugc directions skipped', err.message.slice(0, 200));   // the image model invents them, as before
     }
     // The card's picture area is 1080 × 900 (6:5). OpenAI's closest size is 1536 × 1024 (3:2): trim the sides to 6:5
-    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt)).rotate();
+    const raw = sharp(await makeImage(clean, vars, variationBlock(seed, directions, exclusion), prompt, theme === 'winter')).rotate();
     const { width: rw, height: rh } = await raw.metadata();
-    const cw = Math.min(rw, Math.round(rh * 6 / 5));
+    const cw = theme === 'winter' ? rw : Math.min(rw, Math.round(rh * 6 / 5));   // the winter Polaroid keeps the square as it comes
     const picture = await raw.extract({ left: Math.round((rw - cw) / 2), top: 0, width: cw, height: rh }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
     const { question, concept, seen } = await makeQuestion(picture, vars, { ask: theme !== 'winter' });
     const entry = { seed, directions, seen: { concept: seen.concept, camera: seen.camera, pose: seen.pose, background: seen.background, wardrobe: seen.wardrobe, palette: seen.palette } };

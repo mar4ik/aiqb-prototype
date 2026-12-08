@@ -3107,6 +3107,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const img = await load(src);
     // every word on the card is italic (owner): the orange runs ExtraBold Italic, the question Italic, the signature Bold Italic
     await Promise.all(['italic 800 62px "Adelle Sans ARM"', 'italic 400 62px "Adelle Sans ARM Card"', 'italic 700 34px "Adelle Sans ARM Card"'].map((f) => document.fonts.load(f).catch(() => {})));
+    if (root.dataset.ugcFrame === 'polaroid') return polaroid(img);
     const W = 1080, H = 1350, IH = 900, m = 60, textW = 790, LH = 1.22, GAP = 0;   // the slogan follows on the next line, no extra gap (owner)
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -3197,6 +3198,32 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     const site = g.measureText('aiqezban.ai'), lean = Math.max(0, site.actualBoundingBoxRight - site.width);   // the italic's lean past its box: kept inside the margin
     g.fillText('aiqezban.ai', W - m - lean, fixed ? y2 : ey + 62 * k + 72);
     const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.85));
+    return URL.createObjectURL(blob);
+  }
+
+  // The New Year card as an instant photo (owner, 8 Dec 2026): a fixed frame, the same on every card (owner: «lock the
+  // frame, the text and the logo, no dynamic text»), assets/ugc/polaroid-frame.webp, 1080 × 1350: warm paper, «AI Քեզ
+  // Ամանո՜ր», the owner's own handwritten «Շնորհավո՜ր 2027 թ.», the round logo in its red hat, aiqezban.ai; a clear
+  // square window at 62, 62, 956 × 956. Only the picture changes: cropped square into the window with a film look, then
+  // the frame on top. The frame's source (layout script, handwriting) is kept outside the site
+  const POLAROID = { src: 'assets/ugc/polaroid-frame.webp', x: 62, y: 62, size: 956 };
+  async function polaroid(img) {
+    const frame = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = POLAROID.src; });
+    const { x, y, size: P } = POLAROID, W = frame.naturalWidth, H = frame.naturalHeight;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const iw = img.naturalWidth, ih = img.naturalHeight, sz = Math.min(iw, ih);
+    g.save(); g.beginPath(); g.rect(x, y, P, P); g.clip();
+    g.filter = 'sepia(.18) saturate(1.08) contrast(1.04) brightness(1.02)';   // film: a little warm, a little contrast
+    g.drawImage(img, (iw - sz) / 2, Math.round((ih - sz) * 0.38), sz, sz, x, y, P, P);   // a tall picture keeps its upper part (the faces)
+    g.filter = 'none';
+    g.fillStyle = 'rgba(255,170,90,.06)'; g.fillRect(x, y, P, P);
+    const v = g.createRadialGradient(x + P / 2, y + P / 2, P * 0.35, x + P / 2, y + P / 2, P * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = v; g.fillRect(x, y, P, P);
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, y, P, 2); g.fillRect(x, y, 2, P);   // the print's inner edge
+    g.restore();
+    g.drawImage(frame, 0, 0);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
     return URL.createObjectURL(blob);
   }
 
