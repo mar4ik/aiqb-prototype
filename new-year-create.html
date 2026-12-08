@@ -9,19 +9,19 @@
        replaced the comic (Dec 5) -->
   <script>(function () { var q = new URLSearchParams(location.search); var pv = q.get('prompt'); if (pv) { try { if (pv === 'live') sessionStorage.setItem('aqb-ugc-prompt', 'live'); else sessionStorage.removeItem('aqb-ugc-prompt'); } catch (e) {} } if (q.has('reset')) { try { localStorage.removeItem('aqb-ugc-day'); localStorage.removeItem('aqb-ugc-made'); } catch (e) {} } var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!q.has('from') || (nav && nav.type === 'reload')) location.replace('happy-new-year.html'); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI քեզ բան — AI քեզ Ձմեռ պապ</title>
-  <meta name="description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ պապի հետ և կիսվիր։" />
+  <title>AI քեզ բան — AI քեզ Ձմեռ Պապ</title>
+  <meta name="description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ Պապի հետ և կիսվիր։" />
   <meta name="robots" content="noindex" />   <!-- the New Year copy of ugc.html (7 Dec 2026): festive layer in newyear.css / newyear.js -->
-  <meta property="og:title" content="AI քեզ բան — AI քեզ Ձմեռ պապ" />
-  <meta property="og:description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ պապի հետ և կիսվիր։" />
+  <meta property="og:title" content="AI քեզ բան — AI քեզ Ձմեռ Պապ" />
+  <meta property="og:description" content="Վերբեռնիր սելֆիդ, նկարվիր Ձմեռ Պապի հետ և կիսվիր։" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aiqb-prototype.vercel.app/happy-new-year.html" />
-  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/new-year.jpg" />   <!-- the link preview: the eye logo in its red hat, «AI քեզ Ձմեռ պապ» and the Story card (sample picture), 1200 × 630, the logo inside the middle square a chat app crops to (8 Dec 2026) -->
+  <meta property="og:image" content="https://aiqb-prototype.vercel.app/assets/og/new-year.jpg?v=2" />   <!-- the link preview: the eye logo in its red hat, «AI քեզ Ձմեռ Պապ» and the Story card (sample picture), 1200 × 630, the logo inside the middle square a chat app crops to (8 Dec 2026) -->
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="AI քեզ Ձմեռ պապ" />
+  <meta property="og:image:alt" content="AI քեզ Ձմեռ Պապ" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/new-year.jpg" />
+  <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/new-year.jpg?v=2" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css?v=ugc-46" />
@@ -92,7 +92,7 @@
           <path class="eyes__tm" transform="matrix(0.81531 0 0 0.81531 -49.837 -52.879)" d="M186.51 65.7559V68.0741H183.971V75.072H181.4V68.0741H178.873V65.7559H186.51Z M199.153 75.072H196.57L195.839 69.7098L193.379 75.0843H192.623L190.145 69.7098L189.425 75.072H186.83L188.238 65.7559H190.796L192.992 70.8228L195.199 65.7559H197.77L199.153 75.072Z" />
         </svg>
         <span class="ugc__bubbles">   <!-- one bubble, or two stacked like a chat (the result while the day runs); the tail on the last -->
-          <span data-ugc-title>Դի՛ր սելֆիդ. Ձմեռ պապն արդեն սպասում է</span>
+          <span data-ugc-title>Դի՛ր սելֆիդ. Ձմեռ Պապն արդեն սպասում է</span>
           <span class="ugc__note" data-ugc-note hidden><span class="ugc__note-time"><i class="ic ic--clock" aria-hidden="true"></i><b data-ugc-wait-time></b></span>Վաղը նորից արի՛, նոր պատմություն կնկարենք</span>   <!-- one picture a day: shown on the result while the day runs, with a countdown (HH:MM:SS); script.js · dayLimit -->
           <span class="ugc__note" data-ugc-tip hidden></span>   <!-- the result's second bubble (script.js · 17 setCopy, COPY.done.sub) -->
         </span>
@@ -248,18 +248,18 @@
       <div class="ugc__run" data-ugc-run aria-hidden="true" hidden><span></span></div>
 
       <p class="ugc__hint" role="status" data-ugc-hint hidden></p>
-      <!-- The Santa copy (owner's PDF «Ձմեռ պապի նկար. տեքստերը», 8 Dec 2026): read by script.js · 17 over its defaults -->
+      <!-- The Santa copy (owner's PDF «Ձմեռ Պապի նկար. տեքստերը», 8 Dec 2026): read by script.js · 17 over its defaults -->
       <script type="application/json" data-ugc-copy>
       {
         "copy": {
-          "photo": { "title": "Դի՛ր սելֆիդ. Ձմեռ պապն արդեն սպասում է" },
-          "busy": { "title": "Ձմեռ պապը պատրաստվում է նկարվել…" },
-          "busyMore": [[0, "Ձմեռ պապին կանչում ենք…"], [8, "Մոտ մեկ րոպե կտևի. նա մորուքն է կարգի բերում…"], [18, "Ձմեռ պապն արդեն կողքիդ է կանգնել…"], [32, "Համարյա պատրաստ է. գրկվում եք…"], [50, "Վերջին շտրիխներ. ձյուն ենք ավելացնում…"], [70, "Ձմեռ պապը մի քիչ ուշանում է, դեռ սպասիր…"]],
-          "done": { "title": "AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես Ձմեռ\u00a0պապի հետ", "sub": "Հրապարակի՛ր նկարդ և կիսվի՛ր ընկերներիդ հետ" },
-          "failed": { "title": "Ձմեռ պապի սահնակը ձյան մեջ խրվեց, կրկին փորձիր" }
+          "photo": { "title": "Դի՛ր սելֆիդ. Ձմեռ Պապն արդեն սպասում է" },
+          "busy": { "title": "Ձմեռ Պապը պատրաստվում է նկարվել…" },
+          "busyMore": [[0, "Ձմեռ Պապին կանչում ենք…"], [8, "Մոտ մեկ րոպե կտևի. նա մորուքն է կարգի բերում…"], [18, "Ձմեռ Պապն արդեն կողքիդ է կանգնել…"], [32, "Համարյա պատրաստ է. գրկվում եք…"], [50, "Վերջին շտրիխներ. ձյուն ենք ավելացնում…"], [70, "Ձմեռ Պապը մի քիչ ուշանում է, դեռ սպասիր…"]],
+          "done": { "title": "AI քեզ բան, էս\u00a0դո՞ւ\u00a0ես Ձմեռ\u00a0Պապի հետ", "sub": "Հրապարակի՛ր նկարդ և կիսվի՛ր ընկերներիդ հետ" },
+          "failed": { "title": "Ձմեռ Պապի սահնակը ձյան մեջ խրվեց, կրկին փորձիր" }
         },
         "hints": { "photo": "Նախ ընտրիր սելֆիդ" },
-        "text": { "badFile": "Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG սելֆի։", "shareText": "AI քեզ բան, նկարվեցի Ձմեռ պապի հետ #AIՔեզԲան", "left": "{left}", "again": "Եվս {left} նկար", "againWords": ["", "մեկ", "երկու", "երեք"], "limit": "Ձմեռ պապն արդեն 3 անգամ նկարվեց քեզ հետ։ Շնորհավո՜ր Ամանոր" }
+        "text": { "badFile": "Այս նկարը չի բացվում։ Ընտրիր JPG կամ PNG սելֆի։", "shareText": "AI քեզ բան, նկարվեցի Ձմեռ Պապի հետ #AIՔեզԲան", "left": "{left}", "again": "Եվս {left} նկար", "againWords": ["", "մեկ", "երկու", "երեք"], "limit": "Ձմեռ Պապն արդեն 3 անգամ նկարվեց քեզ հետ։ Շնորհավո՜ր Ամանոր" }
       }
       </script>
 
@@ -269,7 +269,7 @@
         <!-- One button: no capture attribute, so a phone shows its own menu (iPhone: Photo Library / Take Photo /
              Choose File; Android: camera, gallery, files), a computer its file dialog -->
         <label class="ugc__btn ugc__btn--shutter"><input class="dock__input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ավելացնել նկար" data-ugc-file /><i class="ic ic--xl ic--camera" aria-hidden="true"></i></label>
-        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Նկարվել Ձմեռ պապի հետ</button>
+        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Նկարվել Ձմեռ Պապի հետ</button>
       </div>
       <div class="ugc__nav" data-ugc-nav="about" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
