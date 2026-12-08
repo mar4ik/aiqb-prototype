@@ -2910,6 +2910,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     box.classList.toggle('is-out', (s === 'photo' && !!state.photoUrl) || s === 'about' || s === 'time' || (s === 'result' && !root.classList.contains('is-busy')));
     box.hidden = s === 'about' || s === 'time';
     photo.hidden = remove.hidden = !(s === 'photo' && state.photoUrl);
+    if (navs.photo) navs.photo.classList.toggle('has-photo', !!state.photoUrl);   // new-year-create.html: «Ստեղծել» shows once there's a photo (tailwind.css .ugc__nav--photo)
   }
   function go(step) {
     state.step = step;

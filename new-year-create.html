@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="https://aiqb-prototype.vercel.app/assets/og/ugc-eyes.jpg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=ugc-28" />
+  <link rel="stylesheet" href="styles.css?v=ugc-29" />
   <link rel="stylesheet" href="newyear.css?v=ny-2" />
   <style>
     /* NEW YEAR: the garland over the head, snow in the frame, a snow cap on the gift box's lid */
@@ -248,14 +248,12 @@
       <p class="ugc__hint" role="status" data-ugc-hint hidden></p>
 
       <!-- The arrows: back bottom left, forward bottom right, other actions in the middle; one row per step -->
-      <div class="ugc__nav" data-ugc-nav="photo">
+      <div class="ugc__nav ugc__nav--photo" data-ugc-nav="photo">   <!-- before a photo: only the camera, centred; with a photo: a labelled «Ստեղծել» in the middle, the camera smaller on the right to change it (owner, 8 Dec 2026) -->
         <a class="ugc__btn" href="happy-new-year.html" aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></a>   <!-- back to the start page (owner, 3 Dec 2026) -->
-        <div class="ugc__mid">
-          <!-- One button: no capture attribute, so a phone shows its own menu (iPhone: Photo Library / Take Photo /
-               Choose File; Android: camera, gallery, files), a computer its file dialog -->
-          <label class="ugc__btn ugc__btn--shutter"><input class="dock__input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ավելացնել նկար" data-ugc-file /><i class="ic ic--xl ic--camera" aria-hidden="true"></i></label>
-        </div>
-        <button type="button" class="ugc__btn ugc__btn--primary" data-ugc-next aria-disabled="true" aria-label="Ստեղծել"><i class="ic ic--lg ic--sparkles" aria-hidden="true"></i></button>   <!-- the Santa selfie needs only the photo: «Ստեղծել» right here, a round button like «Հետ» so the camera stays centred (owner, 8 Dec 2026) -->
+        <!-- One button: no capture attribute, so a phone shows its own menu (iPhone: Photo Library / Take Photo /
+             Choose File; Android: camera, gallery, files), a computer its file dialog -->
+        <label class="ugc__btn ugc__btn--shutter"><input class="dock__input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ավելացնել նկար" data-ugc-file /><i class="ic ic--xl ic--camera" aria-hidden="true"></i></label>
+        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>
       </div>
       <div class="ugc__nav" data-ugc-nav="about" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
@@ -297,7 +295,7 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-36"></script>
+  <script src="script.js?v=ugc-37"></script>
   <script src="newyear.js?v=ny-7"></script>
 </body>
 </html>
