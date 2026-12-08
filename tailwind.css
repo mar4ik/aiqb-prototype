@@ -1326,14 +1326,9 @@ body:has(.portrait) {
 .ugc__again-left[hidden] { display: none; }
 .ugc.is-spent[data-step="photo"] .ugc__progress { display: none; }
 /* None left (.is-spent): the photo step keeps only «Հետ» (its bubble says why), the result loses «Էլի մեկը» */
-.ugc.is-spent [data-ugc-photo], .ugc.is-spent .ugc__nav--photo .ugc__btn--shutter, .ugc.is-spent .ugc__nav--photo .ugc__create, .ugc.is-spent [data-ugc-new], .ugc.is-spent [data-ugc-remove] { display: none; }
-/* None left on the New Year page (owner, 8 Dec 2026): «Եվս…» goes, «Հետ» comes back, and a banner on the picture says «Մնաց 0 նկար» */
-.ugc__spent-band { display: none; }
-.ugc.is-spent[data-step="result"] .ugc__spent-band {
-  display: block; position: absolute; z-index: 2; top: --spacing(4); left: 50%; translate: -50% 0; margin: 0; white-space: nowrap;
-  padding: --spacing(2) --spacing(5); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-white);
-  @apply text-aqb-label; font-weight: var(--font-weight-detail);
-}
+.ugc.is-spent [data-ugc-photo], .ugc.is-spent .ugc__nav--photo .ugc__btn--shutter, .ugc.is-spent .ugc__nav--photo .ugc__create, .ugc.is-spent:not(.has-again-count) [data-ugc-new], .ugc.is-spent [data-ugc-remove] { display: none; }
+/* None left on the New Year page (owner, 8 Dec 2026): the button stays in its place as «Մնաց 0 նկար», greyed out and off; «Հետ» comes back */
+.ugc[data-ugc-frame] .ugc__again:disabled { opacity: .5; cursor: default; pointer-events: none; }
 .ugc.is-spent[data-ugc-frame] [data-ugc-nav="result"] [data-ugc-back] { display: inline-flex; }
 /* «Էլի մեկը» on the result (one more from the same photo): a ghost pill in the bar; under 360px only its icon */
 .ugc__again { padding-inline: --spacing(4); background: color-mix(in oklab, var(--color-white) 14%, transparent); }   /* a soft fill, so it reads as a button and not a line of text (owner, 8 Dec 2026) */
@@ -1341,9 +1336,11 @@ body:has(.portrait) {
 @media (width < 360px) {
   .ugc:not(.has-again-count) .ugc__again { width: --spacing(12); padding-inline: 0; }
   .ugc:not(.has-again-count) .ugc__again-label { @apply sr-only; }
-  /* «Եվս երկու նկար» keeps its words: the bar takes the row, the label may wrap to two lines inside the 48px pill */
-  .ugc.has-again-count:not(.is-spent) .ugc__nav[data-ugc-nav="result"] { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
-  .ugc.has-again-count .ugc__again { flex: 1; min-width: 0; padding-inline: --spacing(3); white-space: normal; line-height: var(--text-aqb-label--line-height); }
+  /* «Եվս 2 նկար» / «Մնաց 0 նկար» keep their words on one line: the bar takes the frame's width, the icon goes, the round buttons are 44px */
+  .ugc.has-again-count:not(.is-spent) .ugc__nav[data-ugc-nav="result"], .ugc.is-spent[data-ugc-frame] .ugc__nav[data-ugc-nav="result"] { left: --spacing(2); right: --spacing(2); translate: none; max-width: none; gap: 0; }
+  .ugc.has-again-count .ugc__again { flex: 1; min-width: 0; white-space: nowrap; padding-inline: --spacing(1); @apply text-aqb-caption; font-weight: var(--font-weight-detail); }
+  .ugc.has-again-count .ugc__again .ic { display: none; }
+  .ugc.has-again-count[data-ugc-frame] .ugc__nav[data-ugc-nav="result"] .ugc__btn { width: --spacing(11); }
 }
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
