@@ -3264,7 +3264,7 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
       const file = await fileNow();
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '#AIՔեզԲան' }); toast('Կիսվեցիր'); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
-    download();
+    if (!(await download())) return false;
     toast('Նկարը պահված է');
     return true;
   }
@@ -3272,12 +3272,15 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     if (isPhone) {
       try {
         const file = await fileNow();
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); confirmSaved(); return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); await settle(); confirmSaved(); return; }
       } catch (e) { if (e && e.name === 'AbortError') return; }   // the menu closed with nothing picked: no message
     }
-    download();
-    confirmSaved();   // every screen now, not phones only (owner, 7 Dec 2026)
+    if (await download()) confirmSaved();   // every screen now, not phones only (owner, 7 Dec 2026); only once it's handed over
   }
+  // A moment for the browser or the phone to write the file after it took it (owner, 8 Dec 2026: «saved» came too early).
+  // No browser reports when a plain download has finished, so the confirmation waits for the file to be built and handed
+  // over, then this beat
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 900));
   // «Նկարը պահված է» once the phone's share menu closes with something picked (the page can't tell Save Image from a chat
   // app) or the plain download went: 3 s in the head bubble, then the result's own line again
   let savedTimer = 0;
@@ -3300,10 +3303,17 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2500);
   }
-  function download() {
+  // The finished file itself (built first, never a half-made card), as its own blob URL → true once handed to the browser
+  async function download() {
+    let file;
+    try { file = await fileNow(); } catch { return false; }
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
-    a.href = state.storyUrl || state.resultUrl; a.download = 'aiqezban.jpg';
+    a.href = url; a.download = 'aiqezban.jpg';
     document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    await settle();
+    return true;
   }
   // Step 1's likes: every so often a heart or a thumbs-up pops up over the gift and drifts up (tailwind.css · .like); only
   // while the gift shows (step 1, no photo yet), never with reduced motion or in a hidden tab

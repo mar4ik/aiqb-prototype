@@ -150,10 +150,13 @@
 
   // The eyes in a hat (new-year-create.html): the brand's logo tile wearing a New Year hat. Calm, it blinks and glances; when
   // step 1's story shakes it (tailwind.css · story-shake, a 12 s loop) it turns happy (^ ^), hops, and snow flies off its
-  // hat into the frame's snow; then it calms down again. The loading one (the picture being made) stays happy and sheds
-  // a little snow now and then. Synced to the CSS animation's clock. Reduced motion: still, calm, no snow thrown
+  // hat into the frame's snow; then it calms down again. The loading one (the picture being made, ~45 s) cycles its moods
+  // (owner, 8 Dec 2026: not always ^ ^): happy for a moment, then eyes open, looking around the brand's directions, at
+  // rest at you, blinking, then happy again (LOAD_HAPPY, an 8 s loop), shedding a little snow now and then.
+  // Synced to the CSS animation's clock. Reduced motion: still, calm, no snow thrown
   const HAPPY = [[0, 1300], [1650, 1950], [4150, 4750], [6650, 7250], [8780, 9500]];
-  const LOOKS = [[0, 0], [-9, 0], [9, 0], [-6, -7], [6, -7], [0, 9], [0, 0]];
+  const LOOKS = [[0, 0], [-9, 0], [9, 0], [-6, -7], [6, -7], [0, 9], [0, 0], 'you', 'you'];   // 'you': at rest, both pupils lean in (BRAND.md → Eyes: 3.78 of the 96 × 50 drawing ≈ 4.6 here)
+  const LOAD_HAPPY = [[0, 1400], [4200, 5000]], LOAD_LOOP = 8000;   // the loading mascot's happy moments in its 8 s loop
   document.querySelectorAll('[data-ny-mascot]').forEach((m) => {
     const pupils = m.querySelectorAll('.ny-mascot__pupil'), hat = m.querySelector('[data-ny-hat]');
     const loading = m.classList.contains('mystery-box__gift');
@@ -172,16 +175,22 @@
     })();
     (function glance() {
       setTimeout(() => {
-        const [x, y] = LOOKS[Math.floor(Math.random() * LOOKS.length)];
-        pupils.forEach((p) => { p.style.setProperty('--px', `${x}px`); p.style.setProperty('--py', `${y}px`); });
+        const look = LOOKS[Math.floor(Math.random() * LOOKS.length)];
+        pupils.forEach((p, i) => {   // the first pupil is the right eye's, the second the left's
+          const [x, y] = look === 'you' ? [i ? 4.6 : -4.6, 0] : look;
+          p.style.setProperty('--px', `${x}px`); p.style.setProperty('--py', `${y}px`);
+        });
         glance();
       }, 1200 + Math.random() * 1800);
     })();
-    let last = -1, lastShed = 0;
+    let last = -1, lastShed = 0, start = 0;
     const tick = (now) => {
-      if (m.getBoundingClientRect().width) {
+      if (!m.getBoundingClientRect().width) start = 0;   // hidden: the next wait starts happy again
+      else {
         if (loading) {
-          m.classList.add('is-happy');
+          if (!start) start = now;
+          const t = (now - start) % LOAD_LOOP;
+          m.classList.toggle('is-happy', LOAD_HAPPY.some(([a, b]) => t >= a && t < b));
           if (now - lastShed > 900) { shed(5); lastShed = now; }
         } else {
           const anim = m.getAnimations().find((a) => a.animationName === 'story-shake');

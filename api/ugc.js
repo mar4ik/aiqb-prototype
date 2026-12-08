@@ -185,7 +185,7 @@ export async function POST(request) {
     const vars = { profession: who, challenges: time, user_challenge: challenge, seed, creative_seed: seed, generation_history: exclusion, user_image: 'the attached photograph', user_aspiration: who };   // user_aspiration: the New Year prompt's name for the wish
     let directions = {};
     if (directionsEnabled) try {   // lib/ugc-seed-config.mjs: enabled, mode "dynamic"
-      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge, seed, recent, extraRules: theme === 'winter' ? WINTER_DIRECTIONS_RULE : '' });
+      const made = await makeDirections({ ask: (text, opts) => chat(text, null, opts), brief: fill(prompt, vars), profession: who, challenge, seed, recent, extraRules: '' });
       directions = made.directions;
       console.log('ugc directions', JSON.stringify({ seed, theme, recent: recent.length, ...made.log, directions }));
     } catch (err) {

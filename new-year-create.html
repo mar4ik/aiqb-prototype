@@ -62,6 +62,11 @@
     /* Step 1 (owner, 8 Dec 2026): no words in the frame, only the logo in its hat, shaking happy with hearts rising; it no
        longer sinks at the end of the loop (no closing line or phone comes up), it just keeps shaking */
     @media (prefers-reduced-motion: no-preference) { .ugc-story__box { animation: story-shake 12s infinite; } }
+    /* The logo in its hat, centred in the frame both ways (owner, 8 Dec 2026), measured as one shape: hat top to face bottom
+       spans y 48.8–292 of the 300 viewBox, so its centre sits 20.4 units (6.8% of the SVG) under the viewBox's centre;
+       the extra -6.8% lifts it back. Same lift for the loading step's copy, which the frame's grid already centres */
+    .ugc-story__box.ny-mascot { top: 50%; bottom: auto; translate: -50% calc(-50% - 6.8%); transform-origin: 50% 50%; }
+    .mystery-box__gift.ny-mascot { translate: 0 -6.8%; }
   </style>
 </head>
 <body>
@@ -291,7 +296,7 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-30"></script>
-  <script src="newyear.js?v=ny-6"></script>
+  <script src="script.js?v=ugc-31"></script>
+  <script src="newyear.js?v=ny-7"></script>
 </body>
 </html>

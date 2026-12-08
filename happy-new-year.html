@@ -89,6 +89,7 @@
       .duo__eyes  { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) both; }
       .duo__title > span:first-child { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .15s both; }
       .duo__mark  { animation: mark .6s cubic-bezier(.34, 1.56, .64, 1) .35s both; }
+      .duo__sub   { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .3s both; }
       .duo__cta   { animation: rise .6s cubic-bezier(.34, 1.56, .64, 1) .55s both; }
     }
     @keyframes rise { from { opacity: 0; translate: 0 24px; } }
@@ -119,7 +120,8 @@
     .duo__card img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1.4cqw solid #fff; border-radius: 4cqw; }
     .duo__tag-band { position: absolute; left: 50%; bottom: -3.5cqw; translate: -50%; rotate: 3deg; white-space: nowrap;
       background: #FFCA53; color: #000; font-weight: 800; font-style: italic; font-size: 7cqw; padding: .1em .4em .14em; }
-    .duo__title { font-size: 8.4cqw; }   /* «Ստեղծի՛ր Քո Անակնկալ Պատկերը» on two lines */
+    .duo__title { font-size: 8.4cqw; }   /* «Ի՞նչ ես ուզում իրականացնել 2027-ին։» on two lines */
+    .duo__sub { margin-top: 3cqw; max-width: 84cqw; font-size: 4.4cqw; line-height: 1.35; font-weight: 400; color: var(--white); text-wrap: balance; }   /* the dream line under the title (owner, 8 Dec 2026) */
     .duo__eyes { margin-left: 4.2cqw; }   /* the eyes themselves in the middle: the ™ on their right is left out of the centring (owner, 8 Dec 2026) */
     @media (prefers-reduced-motion: no-preference) {
       .duo__card { animation: card .8s cubic-bezier(.34, 1.56, .64, 1) .45s both; }
@@ -143,8 +145,9 @@
 
     <!-- SHARE: the line, the sample card, the action -->
     <h1 class="duo__title">
-      <span>Ստեղծի՛ր Քո Անակնկալ Պատկերը</span>   <!-- one white line, no yellow band (owner, 8 Dec 2026) -->
+      <span>Ի՞նչ ես ուզում իրականացնել 2027-ին։</span>   <!-- one white line, no yellow band (owner, 8 Dec 2026: the owner's words, exactly) -->
     </h1>
+    <p class="duo__sub">Պատմիր քո երազանքի մասին, իսկ AI-ը կօգնի պատկերացնել այն։</p>
     <div class="duo__stage">
       <figure class="duo__card">
         <img src="assets/style-portrait/ex-winter.webp" width="720" height="900" alt="AI-ով ստեղծված պատկերի օրինակ" />
@@ -155,7 +158,7 @@
       <svg class="ny-spark" style="width:3.5cqw; right:12cqw; bottom:24%; --d:-.8s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.4 10.6 12 12-7.6 1.4-11.1 5.4-12 12-.9-6.6-4.4-10.6-12-12C7.6 10.6 11.1 6.6 12 0z"/></svg>
     </div>
 
-    <a class="duo__cta" href="new-year-create.html?from=start">Ստեղծի՛ր</a>
+    <a class="duo__cta" href="new-year-create.html?from=start">Ստեղծի՛ր քո ապագայի պատկերը</a>
 
     <!-- the snowdrift at the frame's foot: soft white hills the button stands on -->
     <svg class="duo__drift" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C30 6 58 8 84 14 C112 22 132 6 168 6 C206 6 226 20 258 18 C290 16 318 4 360 12 V40 H0 Z"/></svg>
@@ -199,6 +202,6 @@
       });
     })();
   </script>
-  <script src="newyear.js?v=ny-2"></script>
+  <script src="newyear.js?v=ny-7"></script>
 </body>
 </html>
