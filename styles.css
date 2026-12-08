@@ -3618,8 +3618,13 @@
   }
 
   .ugc__nav--photo .ugc__create {
+    display: none;
+  }
+
+  .ugc__nav--photo.has-photo .ugc__create {
     grid-area: 1 / 2;
     justify-self: center;
+    display: inline-flex;
   }
 
   .ugc__nav--photo .ugc__btn--shutter {
