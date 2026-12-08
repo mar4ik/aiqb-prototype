@@ -162,7 +162,7 @@ export async function POST(request) {
   const theme = form.get('theme') === 'winter' ? 'winter' : '';   // the New Year pages send theme=winter: the winter prompt (lib/ugc-prompts.mjs)
   const prompt = imagePromptFor(theme);
   const clientHistory = form.getAll('history').map(String).slice(-6).map((h) => h.slice(0, 4000));   // the page's own recent entries (JSON; a longer one is cut and ignored)
-  if (!who) return reply(400, { error: MSG.who });
+  if (!who && theme !== 'winter') return reply(400, { error: MSG.who });   // the Santa selfie asks only for the photo (owner, 8 Dec 2026)
   if (!photo || typeof photo === 'string' || !/^image\/(jpeg|png|webp|heic|heif)$/.test(photo.type)) return reply(400, { error: MSG.photo });
   if (photo.size > MAX_PHOTO) return reply(413, { error: MSG.big });
 

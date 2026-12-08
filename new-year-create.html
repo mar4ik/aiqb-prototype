@@ -79,7 +79,7 @@
        its top, back always bottom left, forward always bottom right). tailwind.css · .ugc
        The picture and the question come from api/ugc.js (OpenAI + Gemini); the page draws the card. ?mock=1: the sample
        ========================================================= -->
-  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo about result" data-ugc-about-title="Պատմի՛ր, թե ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ" data-ugc-hat data-ugc-frame="polaroid">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
+  <main class="portrait ugc" data-ugc data-step="photo" data-ugc-steps="photo result" data-ugc-about-title="Պատմի՛ր, թե ինչով ես ուզում զբաղվել հաջորդ տարում" data-ugc-about-hint="Ընտրիր կամ գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-about-other-hint="Գրիր, թե ինչով ես ուզում զբաղվել" data-ugc-likes="hearts" data-ugc-line="սա ես եմ" data-ugc-hat data-ugc-frame="polaroid">   <!-- three steps: photo · about you · the picture (owner, 8 Dec 2026: no «what takes your time»); script.js · 17 -->
     <div class="ny-garland" data-ny-garland aria-hidden="true"></div>
 
     <header class="portrait__head">
@@ -102,8 +102,8 @@
     <div class="ugc__frame">
       <canvas class="ny-snow" data-ny-snow aria-hidden="true"></canvas>
       <!-- The step bar (photo · about you · result; one style for the MVP, so no style step): done White, now Blue, next dim, on a black pill so it reads on the box and on photos -->
-      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" data-ugc-progress>
-        <span></span><span></span><span></span>
+      <div class="ugc__progress" role="progressbar" aria-label="Քայլ" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1" data-ugc-progress>
+        <span></span><span></span>
       </div>
 
       <!-- The gift box: on step 1 before a photo (with its story), and on the result step while the picture is made (no text then) -->
@@ -255,7 +255,7 @@
                Choose File; Android: camera, gallery, files), a computer its file dialog -->
           <label class="ugc__btn ugc__btn--shutter"><input class="dock__input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ավելացնել նկար" data-ugc-file /><i class="ic ic--xl ic--camera" aria-hidden="true"></i></label>
         </div>
-        <button type="button" class="ugc__btn ugc__btn--primary" data-ugc-next aria-disabled="true" aria-label="Շարունակել"><i class="ic ic--lg ic--arrow-right" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn--primary btn--md ugc__create" data-ugc-next aria-disabled="true"><i class="ic ic--sparkles" aria-hidden="true"></i>Ստեղծել</button>   <!-- the Santa selfie needs only the photo: «Ստեղծել» right here (owner, 8 Dec 2026: no wish step) -->
       </div>
       <div class="ugc__nav" data-ugc-nav="about" hidden>
         <button type="button" class="ugc__btn" data-ugc-back aria-label="Հետ"><i class="ic ic--lg ic--arrow-left" aria-hidden="true"></i></button>
@@ -297,7 +297,7 @@
     </form>
   </dialog>
 
-  <script src="script.js?v=ugc-35"></script>
+  <script src="script.js?v=ugc-36"></script>
   <script src="newyear.js?v=ny-7"></script>
 </body>
 </html>
