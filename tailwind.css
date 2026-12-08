@@ -1317,6 +1317,17 @@ body:has(.portrait) {
 .ugc[data-ugc-frame]:not(.is-spent) .ugc__nav--photo.has-photo { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
 .ugc__nav--photo.has-photo .ugc__create { display: inline-flex; flex: 1; min-width: 0; padding-inline: --spacing(3); justify-content: center; text-align: center; white-space: normal; line-height: var(--text-aqb-label--line-height); }
 @media (width < 360px) { .ugc__nav--photo.has-photo .ugc__create .ic { display: none; } }
+/* Short phones (≤700px tall: iPhone SE, small Androids; owner, 8 Dec 2026): the head takes less room so the picture gets it.
+   The bubble steps down to Body S, the second bubble («Հրապարակի՛ր…») leaves the result, and «Նկարվել Ձմեռ պապի հետ» stays on one line */
+@media (max-height: 700px) {
+  .ugc[data-ugc-frame] .portrait__title { @apply text-aqb-body-s; }
+  .ugc[data-ugc-frame][data-step="result"] [data-ugc-tip] { display: none; }
+  .ugc[data-ugc-frame][data-step="result"] [data-ugc-title]::before { display: block; }   /* the title keeps its own tail when the second bubble is gone */
+  .ugc[data-ugc-frame] .ugc__result-img { object-fit: contain; }   /* the whole Story shows, so its words clear the bar */
+  .ugc[data-ugc-frame] .ugc__nav--photo.has-photo .ugc__create { white-space: nowrap; padding-inline: --spacing(2); }
+  .ugc[data-ugc-frame] .ugc__nav--photo.has-photo .ugc__create .ic { display: none; }
+}
+@media (max-height: 700px) and (width < 360px) { .ugc[data-ugc-frame] .ugc__nav--photo.has-photo .ugc__create { @apply text-aqb-caption; font-weight: var(--font-weight-detail); } }
 /* Pictures left (three per person, script.js · 17 quota): a small round count on «Էլի մեկը», how many more it can make
    (owner, 8 Dec 2026: not on the picture) */
 .ugc__again-left {
