@@ -3309,14 +3309,19 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
   // A phone (touch first): a web page can't write into the photo gallery itself, only the share sheet can, where iOS
   // has «Save Image» and Android «Save to device» / Gallery. A plain download there lands in Files / Downloads
   const isPhone = window.matchMedia('(pointer: coarse)').matches;
+  // Share (owner, 8 Dec 2026: «share is downloading, not sharing»): the picture through the share sheet where the browser
+  // can share files; else the page's link through the share sheet (desktop, in-app browsers); else the link is copied.
+  // Never a download: that's the other button. The link is the start page (data-ugc-share-url), not this step
+  const shareLink = () => new URL(root.dataset.ugcShareUrl || location.pathname, location.origin).href;
   async function shareImage() {
+    const link = shareLink();
     try {
       const file = await fileNow();
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: TEXT.shareText }); toast('Կիսվեցիր'); return true; }
-    } catch (e) { if (e && e.name === 'AbortError') return false; }
-    if (!(await download())) return false;
-    toast('Նկարը պահված է');
-    return true;
+      if (navigator.share) { await navigator.share({ url: link, text: TEXT.shareText }); toast('Կիսվեցիր'); return true; }
+    } catch (e) { if (e && e.name === 'AbortError') return false; console.warn('ugc: share', e && e.name); }
+    try { await navigator.clipboard.writeText(`${TEXT.shareText} ${link}`); toast('Հղումը պատճենվեց'); return true; }
+    catch { toast(link); return false; }
   }
   async function saveImage() {
     if (isPhone) {
@@ -3437,7 +3442,11 @@ function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes =
     if (!quota.cap) return;
     quota.left = Math.max(0, Math.min(quota.cap, n));
     try { localStorage.setItem('aqb-ugc-made', String(quota.cap - quota.left)); } catch (e) {}
-    if (leftChip) { leftChip.textContent = TEXT.left.replace('{left}', quota.left).replace('{cap}', quota.cap); leftChip.hidden = quota.left === quota.cap; leftChip.setAttribute('aria-label', TEXT.leftLabel.replace('{left}', quota.left)); }   // on «Էլի մեկը»: how many more (owner: not on the picture, not «3/3» while it's made)
+    const againLabel = root.querySelector('.ugc__again-label');
+    if (TEXT.again && againLabel && quota.left > 0) {   // the button says it all: «Եվս երկու նկար» (owner, 8 Dec 2026: the round «2» was confusing)
+      againLabel.textContent = TEXT.again.replace('{left}', (TEXT.againWords || [])[quota.left] || quota.left);
+      root.classList.add('has-again-count'); if (leftChip) leftChip.hidden = true;
+    } else if (leftChip) { leftChip.textContent = TEXT.left.replace('{left}', quota.left).replace('{cap}', quota.cap); leftChip.hidden = quota.left === quota.cap; leftChip.setAttribute('aria-label', TEXT.leftLabel.replace('{left}', quota.left)); }   // on «Էլի մեկը»: how many more (owner: not on the picture, not «3/3» while it's made)
     root.classList.toggle('is-spent', quota.left === 0);
     COPY.photo.title = quota.left === 0 ? TEXT.limit : PHOTO_TITLE;
     if (state.step === 'photo' && !root.classList.contains('is-busy')) setCopy(COPY.photo);

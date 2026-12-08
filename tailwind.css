@@ -1256,8 +1256,8 @@ body:has(.portrait) {
 .ugc__result-img.is-in { opacity: 1; }
 /* The New Year page: the preview is the 9:16 story file itself, as tall as the frame allows above the toolbar (owner,
    8 Dec 2026: «we need max of the image») */
-.ugc[data-ugc-frame] .ugc__result { inset: 0 0 --spacing(20); }
-.ugc[data-ugc-frame] .ugc__result-img { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; }
+.ugc[data-ugc-frame] .ugc__result { inset: 0; }   /* the Story fills the whole frame, the toolbar floats over its foot (owner, 8 Dec 2026: «needs to fit the container») */
+.ugc[data-ugc-frame] .ugc__result-img { width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: cover; object-position: 50% 40%; border-radius: inherit; }
 .ugc__run {   /* while the picture is made: a bar that keeps running (no fixed length: it stops when the request does) */
   position: absolute; z-index: 4; left: --spacing(22); right: --spacing(22); bottom: --spacing(10.5);
   height: --spacing(1); border-radius: var(--radius-full); overflow: hidden; background: color-mix(in oklab, var(--color-white) 30%, var(--color-primary));
@@ -1308,13 +1308,12 @@ body:has(.portrait) {
 .ugc[data-ugc-frame] .ugc__nav .ugc__btn .ic--xl { width: --spacing(6); height: --spacing(6); }   /* the camera: the same 24px icon as the rest */
 .ugc[data-ugc-frame] .ugc__nav .btn { height: --spacing(12); padding-block: 0; }
 .ugc__nav--photo .ugc__create { display: none; }   /* hidden until a photo is in (owner: a dimmed one still invites a tap) */
-.ugc__nav--photo.has-photo .ugc__create { display: inline-flex; padding-inline: --spacing(4); }
 .ugc__nav--photo.has-photo .ugc__btn--shutter { display: none; }
-@media (width < 360px) {   /* a small phone: the bar takes the row, the long words may wrap to two lines inside the 48px pill */
-  .ugc[data-ugc-frame]:not(.is-spent) .ugc__nav--photo.has-photo { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
-  .ugc__nav--photo.has-photo .ugc__create { flex: 1; min-width: 0; padding-inline: --spacing(3); text-align: center; white-space: normal; line-height: var(--text-aqb-label--line-height); }
-  .ugc__nav--photo.has-photo .ugc__create .ic { display: none; }
-}
+/* With a photo in, the bar takes the row and the pill the rest of it, so it never sticks out (owner's iPhone, 8 Dec 2026);
+   the long words may wrap to two lines inside the 48px pill */
+.ugc[data-ugc-frame]:not(.is-spent) .ugc__nav--photo.has-photo { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
+.ugc__nav--photo.has-photo .ugc__create { display: inline-flex; flex: 1; min-width: 0; padding-inline: --spacing(3); justify-content: center; text-align: center; white-space: normal; line-height: var(--text-aqb-label--line-height); }
+@media (width < 360px) { .ugc__nav--photo.has-photo .ugc__create .ic { display: none; } }
 /* Pictures left (three per person, script.js · 17 quota): a small round count on «Էլի մեկը», how many more it can make
    (owner, 8 Dec 2026: not on the picture) */
 .ugc__again-left {
@@ -1328,8 +1327,12 @@ body:has(.portrait) {
 /* «Էլի մեկը» on the result (one more from the same photo): a ghost pill in the bar; under 360px only its icon */
 .ugc__again { padding-inline: --spacing(4); }
 @media (width < 360px) {
-  .ugc__again { width: --spacing(12); padding-inline: 0; }
-  .ugc__again-label { @apply sr-only; }
+  .ugc:not(.has-again-count) .ugc__again { width: --spacing(12); padding-inline: 0; }
+  .ugc:not(.has-again-count) .ugc__again-label { @apply sr-only; }
+  /* «Եվս երկու նկար» keeps its words: the bar takes the row, the label may wrap to two lines inside the 48px pill */
+  .ugc.has-again-count:not(.is-spent) .ugc__nav[data-ugc-nav="result"] { left: --spacing(4); right: --spacing(4); translate: none; max-width: none; }
+  .ugc.has-again-count .ugc__again { flex: 1; min-width: 0; padding-inline: --spacing(2); white-space: normal; @apply text-aqb-caption; font-weight: var(--font-weight-detail); }
+  .ugc.has-again-count .ugc__again .ic { display: none; }
 }
 .ugc__slot { flex: none; width: --spacing(14); }   /* an empty back slot on step 1, so the middle stays put */
 .ugc__btn {   /* the arrows and the step's actions: 56px circles, Black (back, the photo), Ink, Blue (forward) or Orange (create, share) */
