@@ -1049,6 +1049,33 @@ function shuffleIn(letters, { also = [], styles = true, timing = {}, almost = 0,
 })();
 
 /* ============================================================
+   02 · Nav gift button — «Նվեր քարտեր» is Primary (Blue). Over the Blue hero (aigraget.html) that would vanish into the
+   ground, so while the hero is behind it the button takes the page's own white call-to-action look (.btn--white, as the
+   hero's «Ավելին»), and goes back to Primary once the hero has scrolled past the nav
+   ============================================================ */
+(function navGift() {
+  const btn = document.querySelector('.nav-gift');
+  const hero = document.querySelector('.story-hero--blue');
+  const wrap = document.querySelector('.nav-wrap');
+  const pill = document.querySelector('.nav-wrap .nav');
+  if (!btn || !hero || !wrap || !pill) return;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    // the bar's resting middle line (not the button's own position: the bar slides away on scroll)
+    const y = parseFloat(getComputedStyle(wrap).top) + pill.offsetHeight / 2;
+    const { top, bottom } = hero.getBoundingClientRect();
+    const onBlue = top < y && bottom > y;
+    btn.classList.toggle('btn--white', onBlue);
+    btn.classList.toggle('btn--primary', !onBlue);
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
+})();
+
+/* ============================================================
    03c · Hero CTA — a click on the hero's call to action goes to window.dataLayer with the hero the visitor saw (Hero B
    for everyone since the A/B test ended; the <head> script pushes which); a team preview of Hero A (?hero=a) is
    marked hero_preview, to leave out of the results
