@@ -69,6 +69,10 @@
       "destination": "/promo.html"
     },
     {
+      "source": "/gift-cards",
+      "destination": "/gift-cards-prototype/index.html"
+    },
+    {
       "source": "/ugc",
       "destination": "/ugc.html"
     },
