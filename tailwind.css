@@ -550,14 +550,10 @@
 }
 .nav-cta-slot .nav-cta { margin-left: --spacing(2); }
 .is-past-hero-cta .nav-cta-slot { max-width: --spacing(80); visibility: visible; transition: max-width .35s var(--ease-smooth), visibility 0s; }
-/* «Նվեր քարտեր»: a Primary button always beside the pill (no slot: it is there from load). It is a child of the bar, so it
-   goes and comes back with the pill on scroll (.is-nav-away above), and the pill + button pair stays centred. Same gap
-   as the course CTA */
-.nav-gift { grid-column: 3; margin-left: --spacing(2); }
-@media (width < 22.5rem) {   /* 320px phones: the pill and the full button are wider than the column, so the button folds into its 48px circle, the words kept for screen readers (no breakpoint token this small) */
-  .nav-gift { width: --spacing(12); height: --spacing(12); padding: 0; }
-  .nav-gift__label { @apply sr-only; }
-}
+/* «Նվեր քարտեր»: a Primary button at the end of the pill, level with the 40px logo. The pill is light on every page (Black or
+   Blue hero), so Primary always reads: no colour switch. It is part of the pill, so it goes and comes back with it on scroll
+   (.is-nav-away above) and the pill stays centred */
+.nav-gift { flex-shrink: 0; height: --spacing(10); padding-block: 0; }
 .nav__burger {
   display: none;   /* shown below lg */
   place-items: center; align-content: center; gap: 5px;
@@ -4259,7 +4255,6 @@ html[lang="en"] [data-lang="hy"] { display: none; }   /* each piece of copy is w
   .nav-wrap { grid-template-columns: auto auto 1fr; container-type: inline-size; }
   .nav { grid-column: 1; }
   .nav-cta-slot { grid-column: 2; }
-  .nav-gift { grid-column: 2; }
   /* Mobile menu: .nav__links drops down under the pill as a white panel, across the page column. The pill's blur makes
      the pill its containing block, so the panel takes the bar's width (100cqw) from the pill's left edge (−1px: its
      outline) */

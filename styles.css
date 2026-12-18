@@ -1438,28 +1438,9 @@
   }
 
   .nav-gift {
-    margin-left: calc(var(--spacing) * 2);
-    grid-column: 3;
-  }
-
-  @media not all and (min-width: 22.5rem) {
-    .nav-gift {
-      width: calc(var(--spacing) * 12);
-      height: calc(var(--spacing) * 12);
-      padding: 0;
-    }
-
-    .nav-gift__label {
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border-width: 0;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      position: absolute;
-      overflow: hidden;
-    }
+    height: calc(var(--spacing) * 10);
+    flex-shrink: 0;
+    padding-block: 0;
   }
 
   .nav__burger {
@@ -12138,7 +12119,7 @@
       grid-column: 1;
     }
 
-    .nav-cta-slot, .nav-gift {
+    .nav-cta-slot {
       grid-column: 2;
     }
 

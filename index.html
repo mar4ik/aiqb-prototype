@@ -6,7 +6,7 @@
   <title>AI քեզ բան</title>
   <link rel="icon" href="assets/logos/trademark.svg" type="image/svg+xml" />
   <!-- Display fonts for the wordmark shuffle (09b) — each has Armenian + Latin -->
-  <link rel="stylesheet" href="styles.css?v=pages-22" />
+  <link rel="stylesheet" href="styles.css?v=pages-23" />
   <!-- The hero: Hero B (the falling AI tools, with the sales words), always, for every visitor, locally too. Hero A (the eyes'
        walk writing «AI քեզ բան», with the original words) is kept: ?hero=a shows it for the team, this visit only, marked
        hero_preview. Set before the page paints, so the other hero never flashes (tailwind.css: html[data-hero]).
@@ -100,14 +100,14 @@
         <span class="nav__link nav__link--soon">Վեբինար</span>   <!-- the webinar gets a page of its own: no link until it exists -->
         <a href="#teachers" class="nav__link" hidden>Մեր ուսուցիչները</a>
       </div>
+      <!-- «Նվեր քարտեր»: a Primary button at the end of the pill, so it goes and comes back with it (tailwind.css · 02) -->
+      <!-- TODO: real link for the gift cards page -->
+      <a href="/gift-cards" class="btn btn--primary btn--sm nav-gift"><i class="ic ic--gift" aria-hidden="true"></i>Նվեր քարտեր</a>
       <!-- Mobile / tablet only: opens .nav__links as a dropdown panel (script.js) -->
       <button type="button" class="nav__burger" aria-expanded="false" aria-controls="nav-menu" aria-label="Մենյու">
         <span></span><span></span>
       </button>
     </nav>
-    <!-- «Նվեր քարտեր»: always beside the pill, goes and comes back with it on scroll (tailwind.css · 02) -->
-    <!-- TODO: real link for the gift cards page -->
-    <a href="/gift-cards" class="btn btn--primary btn--base nav-gift"><i class="ic ic--gift" aria-hidden="true"></i><span class="nav-gift__label">Նվեր քարտեր</span></a>
   </header>
   <div class="nav-scrim" aria-hidden="true"></div>
 
@@ -1205,6 +1205,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>   <!-- the hero's eyes walk (03) -->
-  <script src="script.js?v=pages-3"></script>
+  <script src="script.js?v=pages-4"></script>
 </body>
 </html>
