@@ -12,7 +12,7 @@ AI քեզ բան gift cards, version 6 (22 Dec 2026): clickable prototype, digit
 Desktop = the split screen (the card on the left, the steps on the right; 1440 x 900). Phone = 390 x 844. The tabs switch.
 Screens: packs, then amount (General card only), then checkout (digital) or inside (physical: pack photo, buyer, delivery, payment), then confirm.
 The selected card shows its info: name, price, Buy, details (EXAMPLE TEXT, see COURSE in each board's logic), tool icons and a link to the course page.
-Course pages: courses/*.html, served at /gift-cards/start, /level-up, /graget, /project-manager and /claude. They link back with ?card=, which selects the card here.
+Course pages: courses/*.html, served at /gift-cards/start, /level-up, /graget, /project-manager and /claude. They link back with ?card=, which selects the card here; their Buy buttons add &buy=1, which opens that card's checkout.
 Prices (AMD): START 19 500 | Level Up 37 500 | AI Քեզ Գրագետ 45 700 | AI Քեզ Project Manager 47 000 | AI Քեզ Claude 77 500 | Գրագետ for 3 friends 52 000 (3 x 17 300, rounded up)
 General card: any amount above 0, no minimum.
 Delivery and printing: change one constant, DELIVERY_PRINT_FEE. It appears once in each board's logic (Desktop and Phone). null shows "X". Yerevan pays it, delivery to the regions is free.
@@ -181,7 +181,7 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <div style="display:flex;align-items:center;gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E66EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>{{ hours }}</span></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;width:100%"><span style="font-weight:600;font-size:20px;line-height:1.4;letter-spacing:0;color:#fff">{{ toolsLabel }}</span>
-<div role="list" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="6"><span role="listitem" title="{{ t.name }}" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:#fff"><img src="{{ t.src }}" alt="{{ t.name }}" style="display:block;width:24px;height:24px;object-fit:contain;border-radius:4px"></span></sc-for></div></div>
+<div role="list" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="6"><span role="listitem" style="display:inline-flex;align-items:center;gap:8px;height:36px;box-sizing:border-box;padding:0 14px 0 8px;border-radius:9999px;background:#fff;color:#000;font-weight:600;font-size:16px;line-height:1.2;letter-spacing:0;white-space:nowrap"><img src="{{ t.src }}" alt="" style="display:block;flex:none;width:22px;height:22px;object-fit:contain;border-radius:4px">{{ t.name }}</span></sc-for></div></div>
 <a href="{{ learnUrl }}" data-learn="1" style="display:flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:9999px;box-shadow:inset 0 0 0 2px #D1D1D1;color:#fff;font-weight:600;font-size:20px;line-height:1.4;letter-spacing:0;width:100%;margin-top:16px;text-align:center">Իմանալ ավելին</a>
 </sc-if>
 </div>
@@ -547,7 +547,7 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <div style="display:flex;align-items:center;gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E66EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>{{ hours }}</span></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;width:100%"><span style="font-weight:600;font-size:16px;line-height:1.4;letter-spacing:0;color:#fff">{{ toolsLabel }}</span>
-<div role="list" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="6"><span role="listitem" title="{{ t.name }}" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:#fff"><img src="{{ t.src }}" alt="{{ t.name }}" style="display:block;width:24px;height:24px;object-fit:contain;border-radius:4px"></span></sc-for></div></div>
+<div role="list" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="6"><span role="listitem" style="display:inline-flex;align-items:center;gap:8px;height:36px;box-sizing:border-box;padding:0 14px 0 8px;border-radius:9999px;background:#fff;color:#000;font-weight:600;font-size:14px;line-height:1.2;letter-spacing:0;white-space:nowrap"><img src="{{ t.src }}" alt="" style="display:block;flex:none;width:22px;height:22px;object-fit:contain;border-radius:4px">{{ t.name }}</span></sc-for></div></div>
 <a href="{{ learnUrl }}" data-learn="1" style="display:flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:9999px;box-shadow:inset 0 0 0 2px #D1D1D1;color:#fff;font-weight:600;font-size:16px;line-height:1.4;letter-spacing:0;width:100%;margin-top:16px;text-align:center">Իմանալ ավելին</a>
 </sc-if>
 </div>
@@ -1001,8 +1001,12 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { from: 'packs', screen: 'packs', sel: 'graget', pack: 'graget', raw: '20000', qty: 1, custom: false, dismissed: false, variant: 'girl', format: 'digital', region: 'regions', pay: 'visa', terms: false, pname: '', dself: true, pemail: '', tax: false, view: 'photo', dname: '', dphone: '', dcity: '', daddr: '' };
-    const q = new URLSearchParams(location.search).get('card');   // from a course page: /gift-cards?card=start
-    if (['start', 'levelup', 'graget', 'claude', 'pm'].indexOf(q) >= 0) { this.state.sel = q; this.state.pack = q; }
+    // from a course page: ?card=start selects the card; ?card=start&buy=1 opens its checkout, and Back leads to the course page again
+    const ask = new URLSearchParams(location.search), q = ask.get('card'), three = q === 'graget3', card = three ? 'graget' : q;
+    if (['start', 'levelup', 'graget', 'claude', 'pm'].indexOf(card) >= 0) {
+      this.state.sel = card; this.state.pack = three && !ask.get('buy') ? card : q;
+      if (ask.get('buy')) { this.state.screen = 'checkout'; this.state.fromCourse = true; }
+    }
   }
   fmt(raw) {
     const d = String(raw || '').replace(/\D/g, '').replace(/^0+/, '');
@@ -1165,9 +1169,15 @@ class Component extends DCLogic {
   go(screen, extra, back) {
     try { const el = document.querySelector('[data-sc]'); if (el) { this._pos = this._pos || {}; this._pos[this.state.screen] = el.scrollTop; } } catch (err) {}
     this._restore = !!back;
-    const origin = ((screen === 'checkout' || screen === 'inside') && !back && (this.state.screen === 'packs' || this.state.screen === 'amount')) ? { from: this.state.screen } : {};
+    const origin = ((screen === 'checkout' || screen === 'inside') && !back && (this.state.screen === 'packs' || this.state.screen === 'amount')) ? { from: this.state.screen, fromCourse: false } : {};
     const fresh = (screen === 'inside' && !back) ? { view: 'photo' } : {};
     this.setState(Object.assign({ screen: screen }, origin, fresh, extra || {}));
+  }
+  // to another page, as a link (data-learn: the phone view on a computer stays a phone view)
+  leave(url) {
+    const a = document.createElement('a');
+    a.href = url; a.setAttribute('data-learn', '1'); a.hidden = true;
+    document.body.append(a); a.click(); a.remove();
   }
   renderVals() {
     const s = this.state;
@@ -1198,11 +1208,11 @@ class Component extends DCLogic {
     // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level Up and Project Manager.
     const T = (list) => list.map((x) => { const a = x.split('|'); return { name: a[0], src: AQB_URL_T(a[1]) }; });
     const COURSE = {
-      start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։', '3 օնլայն դաս՝ 1 շաբաթում։'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
-      levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։', '6 օնլայն դաս՝ 3 շաբաթում։'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
-      graget: { url: '/gift-cards/graget', details: ['Ամբողջական AI կրթություն մեկ ծրագրում՝ START + Level Up։', '9 օնլայն դաս՝ 4 շաբաթում։'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
-      claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։', '8 օնլայն հանդիպում՝ 4 շաբաթում։'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', 'Երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
-      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM-ների համար՝ ինչպես արագացնել աշխատանքը AI-ով։', '8 օնլայն դաս, 3 մոդուլ։'], lessons: '8 դաս', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
+      start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
+      levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
+      graget: { url: '/gift-cards/graget', details: ['Ամբողջական AI կրթություն մեկ ծրագրում՝ START + Level Up։'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
+      claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', '4 շաբաթ՝ երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
+      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM-ների համար՝ ինչպես արագացնել աշխատանքը AI-ով։'], lessons: '8 դաս, 3 մոդուլ', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
     };
     const picks = {};
     items.forEach((x) => {
@@ -1304,6 +1314,7 @@ class Component extends DCLogic {
     setTimeout(() => this._pulse(sc + ':' + (sc === 'packs' ? s.sel : P) + (inV ? '-' + s.view + s.variant : '')), 30);
     const backGo = sc === 'amount' ? () => this.go('packs', null, true)
       : sc === 'inside' ? () => this.go((P === 'general' || s.from === 'amount') ? 'amount' : 'packs', null, true)
+      : sc === 'checkout' && s.fromCourse && cr ? () => this.leave(cr.url)
       : sc === 'checkout' ? () => this.go(dig ? ((P === 'general' || s.from === 'amount') ? 'amount' : 'packs') : 'inside', null, true)
       : () => this.go('confirm', null, true);
     return {
@@ -1387,8 +1398,12 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { from: 'packs', screen: 'packs', sel: 'graget', pack: 'graget', raw: '20000', qty: 1, custom: false, dismissed: false, variant: 'girl', format: 'digital', region: 'regions', pay: 'visa', terms: false, pname: '', dself: true, pemail: '', dname: '', dphone: '', dcity: '', daddr: '', tax: false };
-    const q = new URLSearchParams(location.search).get('card');   // from a course page: /gift-cards?card=start
-    if (['start', 'levelup', 'graget', 'claude', 'pm'].indexOf(q) >= 0) { this.state.sel = q; this.state.pack = q; }
+    // from a course page: ?card=start selects the card; ?card=start&buy=1 opens its checkout, and Back leads to the course page again
+    const ask = new URLSearchParams(location.search), q = ask.get('card'), three = q === 'graget3', card = three ? 'graget' : q;
+    if (['start', 'levelup', 'graget', 'claude', 'pm'].indexOf(card) >= 0) {
+      this.state.sel = card; this.state.pack = three && !ask.get('buy') ? card : q;
+      if (ask.get('buy')) { this.state.screen = 'checkout'; this.state.fromCourse = true; }
+    }
   }
   fmt(raw) {
     const d = String(raw || '').replace(/\D/g, '').replace(/^0+/, '');
@@ -1397,9 +1412,15 @@ class Component extends DCLogic {
   go(screen, extra, back) {
     try { const el = document.querySelector('[data-sc]'); if (el) { this._pos = this._pos || {}; this._pos[this.state.screen] = el.scrollTop; } } catch (err) {}
     this._restore = !!back;
-    const origin = ((screen === 'checkout' || screen === 'inside') && !back && (this.state.screen === 'packs' || this.state.screen === 'amount')) ? { from: this.state.screen } : {};
+    const origin = ((screen === 'checkout' || screen === 'inside') && !back && (this.state.screen === 'packs' || this.state.screen === 'amount')) ? { from: this.state.screen, fromCourse: false } : {};
     const fresh = (screen === 'inside' && !back) ? { view: 'photo' } : {};
     this.setState(Object.assign({ screen: screen }, origin, fresh, extra || {}));
+  }
+  // to another page, as a link (data-learn: the phone view on a computer stays a phone view)
+  leave(url) {
+    const a = document.createElement('a');
+    a.href = url; a.setAttribute('data-learn', '1'); a.hidden = true;
+    document.body.append(a); a.click(); a.remove();
   }
   renderVals() {
     const s = this.state;
@@ -1430,11 +1451,11 @@ class Component extends DCLogic {
     // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level Up and Project Manager.
     const T = (list) => list.map((x) => { const a = x.split('|'); return { name: a[0], src: AQB_URL_T(a[1]) }; });
     const COURSE = {
-      start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։', '3 օնլայն դաս՝ 1 շաբաթում։'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
-      levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։', '6 օնլայն դաս՝ 3 շաբաթում։'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
-      graget: { url: '/gift-cards/graget', details: ['Ամբողջական AI կրթություն մեկ ծրագրում՝ START + Level Up։', '9 օնլայն դաս՝ 4 շաբաթում։'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
-      claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։', '8 օնլայն հանդիպում՝ 4 շաբաթում։'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', 'Երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
-      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM-ների համար՝ ինչպես արագացնել աշխատանքը AI-ով։', '8 օնլայն դաս, 3 մոդուլ։'], lessons: '8 դաս', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
+      start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
+      levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
+      graget: { url: '/gift-cards/graget', details: ['Ամբողջական AI կրթություն մեկ ծրագրում՝ START + Level Up։'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
+      claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', '4 շաբաթ՝ երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
+      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM-ների համար՝ ինչպես արագացնել աշխատանքը AI-ով։'], lessons: '8 դաս, 3 մոդուլ', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
     };
     const picks = {};
     items.forEach((x) => {
@@ -1517,6 +1538,7 @@ class Component extends DCLogic {
     const barOff = (sc === 'amount' && n <= 0) || ((sc === 'checkout' || sc === 'inside') && payOff);
     const backGo = sc === 'amount' ? () => this.go('packs', null, true)
       : sc === 'inside' ? () => this.go((P === 'general' || s.from === 'amount') ? 'amount' : 'packs', null, true)
+      : sc === 'checkout' && s.fromCourse && cr ? () => this.leave(cr.url)
       : sc === 'checkout' ? () => this.go(dig ? ((P === 'general' || s.from === 'amount') ? 'amount' : 'packs') : 'inside', null, true)
       : () => this.go('confirm', null, true);
     // pack mockups (inside + cover): one per card and per girl / boy
