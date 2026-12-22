@@ -73,6 +73,26 @@
       "destination": "/gift-cards-prototype/index.html"
     },
     {
+      "source": "/gift-cards/start",
+      "destination": "/gift-cards-prototype/courses/start.html"
+    },
+    {
+      "source": "/gift-cards/level-up",
+      "destination": "/gift-cards-prototype/courses/level-up.html"
+    },
+    {
+      "source": "/gift-cards/graget",
+      "destination": "/gift-cards-prototype/courses/graget.html"
+    },
+    {
+      "source": "/gift-cards/project-manager",
+      "destination": "/gift-cards-prototype/courses/project-manager.html"
+    },
+    {
+      "source": "/gift-cards/claude",
+      "destination": "/gift-cards-prototype/courses/claude.html"
+    },
+    {
       "source": "/ugc",
       "destination": "/ugc.html"
     },
