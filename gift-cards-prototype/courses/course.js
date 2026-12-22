@@ -90,3 +90,43 @@
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; start(); } });   // width only: a phone's address bar also resizes
 })();
+
+// Prototype only: the same Desktop / Phone switch as the gift page, on a computer. #phone shows this page in a 390 x 844 phone,
+// and its links lead to the gift page's phone view. On a real phone none of this runs.
+(function () {
+  if (window.self !== window.top) {
+    if (window.name !== 'aqb-phone') return;
+    document.documentElement.style.scrollbarWidth = 'none';
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="/gift-cards"]');
+      if (a) { e.preventDefault(); window.top.location.href = a.getAttribute('href') + '#phone'; }
+    });
+    return;
+  }
+  if (window.innerWidth <= 900) return;
+  const main = document.querySelector('main'), bar = document.createElement('div');
+  bar.className = 'view-bar';
+  bar.innerHTML = '<div class="view-tabs" role="group" aria-label="Preview"><button type="button" data-view="desktop">Desktop</button><button type="button" data-view="phone">Phone</button></div>';
+  document.body.prepend(bar);
+  let phone = null;
+  function show() {
+    const on = location.hash === '#phone';
+    if (on && !phone) {
+      phone = document.createElement('div');
+      phone.className = 'view-phone';
+      const f = document.createElement('iframe');
+      f.name = 'aqb-phone'; f.title = document.title; f.src = location.pathname;
+      phone.append(f);
+      bar.after(phone);
+    }
+    main.hidden = on;
+    if (phone) phone.hidden = !on;
+    document.body.classList.toggle('is-phone-view', on);
+    bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'phone') === on)));
+    window.scrollTo(0, 0);
+    if (!on) window.dispatchEvent(new Event('resize'));
+  }
+  bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.view; });
+  window.addEventListener('hashchange', show);
+  show();
+})();
