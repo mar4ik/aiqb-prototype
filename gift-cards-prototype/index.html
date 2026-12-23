@@ -1274,6 +1274,7 @@ class Component extends DCLogic {
     // pack mockups (inside + cover): one per card and per girl / boy
     const PK = P === 'graget3' ? 'graget' : P, pk = 'assets/pack-' + PK, pv = pk + '-' + (s.variant === 'girl' ? 'girl' : 'boy');
     const SHOTS = [[pv + '.jpg', 'Փաթեթը՝ բաց և փակ'], [pv + '-inside.jpg', 'Փաթեթի ներսը'], [pv + '-cover.jpg', 'Փաթեթի կազմը՝ քարտը ներսում'], [pk + '-card.jpg', 'Նվեր քարտը']];
+    if (P === 'general') SHOTS.splice(3, 0, [pv + '-amount.jpg', 'Քարտի տակ՝ գումարի տեղը']);   // the amount is written by hand under the gift card (Arpi, Dec 23)
     const at = Math.min(s.slide || 0, SHOTS.length - 1);
     const toSlide = (i) => { const el = document.querySelector('[data-strip]'); if (el) el.scrollTo({ left: el.clientWidth * ((i + SHOTS.length) % SHOTS.length), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
     const viewCard = s.view === 'card';
@@ -1525,6 +1526,7 @@ class Component extends DCLogic {
     // pack mockups (inside + cover): one per card and per girl / boy
     const PK = P === 'graget3' ? 'graget' : P, pk = 'assets/pack-' + PK, pv = pk + '-' + (s.variant === 'girl' ? 'girl' : 'boy');
     const SHOTS = [[pv + '.jpg', 'Փաթեթը՝ բաց և փակ'], [pv + '-inside.jpg', 'Փաթեթի ներսը'], [pv + '-cover.jpg', 'Փաթեթի կազմը՝ քարտը ներսում'], [pk + '-card.jpg', 'Նվեր քարտը']];
+    if (P === 'general') SHOTS.splice(3, 0, [pv + '-amount.jpg', 'Քարտի տակ՝ գումարի տեղը']);   // the amount is written by hand under the gift card (Arpi, Dec 23)
     const at = Math.min(s.slide || 0, SHOTS.length - 1);
     const toSlide = (i) => { const el = document.querySelector('[data-strip]'); if (el) el.scrollTo({ left: el.clientWidth * ((i + SHOTS.length) % SHOTS.length), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
     const viewCard = s.view === 'card';
