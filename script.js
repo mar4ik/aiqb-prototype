@@ -2240,12 +2240,12 @@ revealOnce(document.querySelector('.kept'), null, 0.3);
    tiles' eyes; it blinks: 05 peekEyes), and the kept tiles' eyes from theirs (05p: { bigEyes }, as wide as the step,
    standing on its shoulder and rising above the tile). Without script: rounded cards, no eyes
    ============================================================ */
-bubbleCards('.format__card', '.format__title', document.querySelector('.format__eyes'));
+document.querySelectorAll('.format__cards').forEach((row) => bubbleCards('.format__card', '.format__title', row.querySelector('.format__eyes'), { root: row }));   // a page can have two rows (the Claude gift card's course page)
 bubbleCards('.needs__card', '.needs__title');
 bubbleCards('.kept__card', '.kept__title', document.querySelector('.kept__eyes'), { bigEyes: true });
 bubbleCards('.loss', '.loss__title', null, { shapes: ['tail-right', 'step-right', 'step-right', 'tail-right'] });   // aigraget/team/ · 05 losses: the format cards' look; two by two, so the cuts go crosswise (no neighbours alike)
-function bubbleCards(cardSel, titleSel, eyes = null, { bigEyes = false, shapes = ['tail-right', 'step-right', 'tail-right', 'step-right'] } = {}) {
-  const cards = [...document.querySelectorAll(cardSel)];
+function bubbleCards(cardSel, titleSel, eyes = null, { root = document, bigEyes = false, shapes = ['tail-right', 'step-right', 'tail-right', 'step-right'] } = {}) {
+  const cards = [...root.querySelectorAll(cardSel)];
   if (!cards.length || !canClip) return;
   const SHAPES = shapes;   // the cut of each card in turn (a row: tail, step, tail, step)
   const GAP = 4;                // air between the eyes and the shape

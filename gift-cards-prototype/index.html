@@ -298,11 +298,12 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <div style="flex:1;min-width:0;padding:24px 96px 48px 72px;display:flex;flex-direction:column;gap:32px">
 <span style="font-weight:600;font-size:32px;line-height:1.2;letter-spacing:-0.024em;color:#fff">Ընտրիր փաթեթավորումը</span>
 <div style="display:flex;flex-direction:column;gap:16px">
-<img data-pulse="1" src="{{ photo }}" alt="Փաթեթի ներսի նկարը" style="display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;background:#DEDEE0">
+<div style="position:relative;width:100%"><div data-strip="1" data-pulse="1" tabindex="0" role="group" aria-label="Փաթեթավորման նկարները" onScroll="{{ onSlide }}" style="display:flex;aspect-ratio:3/2;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;background:#DEDEE0"><sc-for list="{{ slides }}" as="v" hint-placeholder-count="4"><img src="{{ v.src }}" alt="{{ v.alt }}" style="flex:none;width:100%;height:100%;object-fit:cover;display:block;scroll-snap-align:start;scroll-snap-stop:always"></sc-for></div></div>
 <sc-if value="{{ hasVariant }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;align-items:center;gap:20px;padding:6px">
 <button onClick="{{ setGirl }}" aria-label="Աղջիկ" aria-pressed="{{ girlAria }}" style="position:relative;display:block;flex:none;width:56px;height:56px;border-radius:9999px;overflow:hidden;background:#DEDEE0;{{ ringGirl }}"><img src="{{ girlThumb }}" alt="" style="position:absolute;left:-27.8%;top:-2.8%;width:333.3%;height:auto;display:block"></button>
 <button onClick="{{ setBoy }}" aria-label="Տղա" aria-pressed="{{ boyAria }}" style="position:relative;display:block;flex:none;width:56px;height:56px;border-radius:9999px;overflow:hidden;background:#DEDEE0;{{ ringBoy }}"><img src="{{ boyThumb }}" alt="" style="position:absolute;left:-15%;top:-6%;width:300%;height:auto;display:block"></button>
+<div style="margin-left:auto;display:flex;align-items:center;height:44px;border-radius:9999px;background:#1E1E21"><button onClick="{{ slidePrev }}" aria-label="Նախորդ նկարը" style="flex:none;width:44px;height:44px;border-radius:9999px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><div style="display:flex;align-items:center;padding:0 4px"><sc-for list="{{ slides }}" as="v" hint-placeholder-count="4"><button onClick="{{ v.go }}" aria-label="{{ v.label }}" aria-current="{{ v.cur }}" style="flex:none;width:24px;height:44px;display:flex;align-items:center;justify-content:center"><span style="display:block;width:8px;height:8px;border-radius:9999px;{{ v.dot }}"></span></button></sc-for></div><button onClick="{{ slideNext }}" aria-label="Հաջորդ նկարը" style="flex:none;width:44px;height:44px;border-radius:9999px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button></div>
 </div>
 </sc-if>
 </div>
@@ -615,34 +616,13 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <div style="flex:none;position:sticky;top:0;z-index:20;background:#000;height:88px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" aria-label="Հետ" style="flex:none;width:44px;height:44px;border-radius:9999px;background:#1E1E21;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg></button><a href="/gift-cards" aria-label="Նվեր քարտեր" style="display:flex;align-items:center;height:28px"><svg width="48" height="25" viewBox="0 0 227 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI Քեզ Բան" style="display:block;flex:none"><path d="M146.989 110.34C172.643 110.34 193.439 87.8021 193.439 60.0001C193.439 32.1981 172.643 9.66016 146.989 9.66016C121.335 9.66016 100.538 32.1981 100.538 60.0001C100.538 87.8021 121.335 110.34 146.989 110.34Z" fill="white"/><path d="M139.372 82.0233C151.535 82.0233 161.395 72.1632 161.395 60.0002C161.395 47.8371 151.535 37.9771 139.372 37.9771C127.209 37.9771 117.349 47.8371 117.349 60.0002C117.349 72.1632 127.209 82.0233 139.372 82.0233Z" fill="black"/><path d="M46.4506 110.34C72.1045 110.34 92.9011 87.8021 92.9011 60.0001C92.9011 32.1981 72.1045 9.66016 46.4506 9.66016C20.7966 9.66016 0 32.1981 0 60.0001C0 87.8021 20.7966 110.34 46.4506 110.34Z" fill="white"/><path d="M54.068 82.0233C66.2311 82.0233 76.0911 72.1632 76.0911 60.0002C76.0911 47.8371 66.2311 37.9771 54.068 37.9771C41.905 37.9771 32.0449 47.8371 32.0449 60.0002C32.0449 72.1632 41.905 82.0233 54.068 82.0233Z" fill="black"/><path d="M205.987 9.66016V13.4687H201.814V24.9652H197.592V13.4687H193.439V9.66016H205.987Z" fill="white"/><path d="M226.757 24.9652H222.514L221.312 16.156L217.271 24.9854H216.028L211.957 16.156L210.775 24.9652H206.512L208.825 9.66016H213.028L216.634 17.9845L220.261 9.66016H224.484L226.757 24.9652Z" fill="white"/></svg></a></div><button onClick="{{ home }}" style="display:inline-flex;align-items:center;height:44px;gap:8px;font-weight:600;font-size:16px;line-height:1;letter-spacing:0;color:#D1D1D1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D1D1D1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8"></path><path d="M16.5 8a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8"></path></svg>Նվեր քարտեր</button></div>
 <sc-if value="{{ isPhysical }}" hint-placeholder-val="{{ false }}">
 <div style="flex:none;margin:0 16px 24px"><span style="font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-0.024em;color:#fff">Ընտրիր փաթեթավորումը</span></div>
-<div style="flex:none;position:relative;aspect-ratio:3/2;overflow:hidden;margin:0 16px 12px;border-radius:20px;background:#DEDEE0">
-<sc-if value="{{ showPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ photo }}" alt="Փաթեթի ներսի նկարը" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
-<sc-if value="{{ viewCard }}" hint-placeholder-val="{{ false }}">
-<sc-if value="{{ showFace }}" hint-placeholder-val="{{ true }}"><img src="{{ cardImg }}" alt="{{ name }}" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;background:#000"></sc-if>
-<sc-if value="{{ isGenCard }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000"><div style="position:absolute;left:-10.05px;top:0;transform-origin:0 0;transform:scale(1.1891);width:318px;height:201px;background:#000;overflow:hidden;font-family:'Adelle Sans ARM',system-ui,sans-serif;color:#fff" role="img" aria-label="Նվեր քարտ">
-<span style="position:absolute;left:20.9px;top:25.8px;font-weight:400;font-size:10.4px;line-height:1.2;white-space:nowrap">Նվեր քարտ</span>
-<div style="position:absolute;left:258.6px;top:21.2px"><svg width="44.5" height="19.9" viewBox="976 80 168 75" aria-hidden="true" style="display:block;flex:none"><ellipse cx="1010" cy="117" rx="34" ry="37" fill="#fff"></ellipse><ellipse cx="1085" cy="117" rx="34" ry="37" fill="#fff"></ellipse><circle cx="1000.5" cy="128.5" r="15.8" fill="#000"></circle><circle cx="1075.5" cy="128.5" r="15.8" fill="#000"></circle><text x="1121" y="91.5" font-size="14" font-weight="600" fill="#fff" font-family="Adelle Sans ARM, sans-serif" textLength="22" lengthAdjust="spacingAndGlyphs">TM</text></svg></div>
-<div style="position:absolute;left:20.9px;top:46.2px;display:flex;flex-direction:column;align-items:flex-start">
-  <div style="background:#fff;color:#000;border-radius:5.5px 5.5px 5.5px 0;padding:7.0px 11.9px 8.0px 11.4px;display:flex;flex-direction:column;gap:1.0px">
-    <span style="font-weight:800;font-style:italic;font-size:{{ cardFs }};line-height:1.02;letter-spacing:-0.024em;white-space:nowrap">{{amountText}}</span>
-    <span style="font-weight:400;font-size:8.4px;line-height:1.3;white-space:nowrap">Ընտրի՛ր ցանկացած դասընթաց</span>
-  </div>
-  <div style="position:relative;background:#fff;color:#000;border-radius:0 0 5.5px 5.5px;padding:5.0px 10.9px 6.5px 10.9px;font-weight:600;font-size:8.0px;line-height:1.2;white-space:nowrap">
-    Վավեր է 12 ամիս
-    <span style="position:absolute;left:11.9px;top:100%;width:11.4px;height:11.4px;background:#fff;clip-path:polygon(0 0,100% 0,0 100%)"></span>
-  </div>
-</div>
-<div style="position:absolute;right:20.9px;top:170.2px;font-weight:400;font-size:7.5px;line-height:1.3;white-space:nowrap">aiqezban.ai</div>
-
-<img src="assets/logo-card.svg" alt="" style="position:absolute;left:20.9px;top:167.0px;width:74.5px;height:auto;display:block">
-</div></div></sc-if>
-</sc-if>
-</div>
+<div style="position:relative;flex:none;margin:0 16px 12px"><div data-strip="1" data-pulse="1" tabindex="0" role="group" aria-label="Փաթեթավորման նկարները" onScroll="{{ onSlide }}" style="display:flex;aspect-ratio:3/2;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;background:#DEDEE0"><sc-for list="{{ slides }}" as="v" hint-placeholder-count="4"><img src="{{ v.src }}" alt="{{ v.alt }}" style="flex:none;width:100%;height:100%;object-fit:cover;display:block;scroll-snap-align:start;scroll-snap-stop:always"></sc-for></div></div>
 </sc-if>
 <sc-if value="{{ hasVariant }}" hint-placeholder-val="{{ true }}">
 <div style="flex:none;margin:0 16px;padding:6px;display:flex;align-items:center;gap:20px">
 <button onClick="{{ setGirl }}" aria-label="Աղջիկ" aria-pressed="{{ girlAria }}" style="position:relative;display:block;flex:none;width:56px;height:56px;border-radius:9999px;overflow:hidden;background:#DEDEE0;{{ ringGirl }}"><img src="{{ girlThumb }}" alt="" style="position:absolute;left:-27.8%;top:-2.8%;width:333.3%;height:auto;display:block"></button>
 <button onClick="{{ setBoy }}" aria-label="Տղա" aria-pressed="{{ boyAria }}" style="position:relative;display:block;flex:none;width:56px;height:56px;border-radius:9999px;overflow:hidden;background:#DEDEE0;{{ ringBoy }}"><img src="{{ boyThumb }}" alt="" style="position:absolute;left:-15%;top:-6%;width:300%;height:auto;display:block"></button>
+<div style="margin-left:auto;display:flex;align-items:center;height:44px;border-radius:9999px;background:#1E1E21"><div style="display:flex;align-items:center;padding:0 12px"><sc-for list="{{ slides }}" as="v" hint-placeholder-count="4"><button onClick="{{ v.go }}" aria-label="{{ v.label }}" aria-current="{{ v.cur }}" style="flex:none;width:24px;height:44px;display:flex;align-items:center;justify-content:center"><span style="display:block;width:8px;height:8px;border-radius:9999px;{{ v.dot }}"></span></button></sc-for></div></div>
 </div>
 </sc-if>
 <sc-if value="{{ isPhysical }}" hint-placeholder-val="{{ false }}">
@@ -1292,16 +1272,12 @@ class Component extends DCLogic {
       : { label: 'Ընդամենը', total: info.total, btn: 'Վճարել', go: () => { if (!payOff) this.go('confirm'); } };
     const barOff = (sc === 'amount' && n < MIN) || (sc === 'checkout' && payOff);
     // pack mockups (inside + cover): one per card and per girl / boy
-    const MOCK = {
-      general: { boy: AQB_URL('assets/pack-general-boy.jpg'), girl: AQB_URL('assets/pack-general-girl.jpg') },
-      start: { boy: AQB_URL('assets/pack-start-boy.jpg'), girl: AQB_URL('assets/pack-start-girl.jpg') },
-      graget: { boy: AQB_URL('assets/pack-graget-boy.jpg'), girl: AQB_URL('assets/pack-graget-girl.jpg') }
-    };
-    const MOCK_NONE = { boy: AQB_URL('assets/photo-boy.jpg'), girl: AQB_URL('assets/photo-girl.jpg') }; // no mockup yet (Claude, Level-Up, Project Manager): the earlier pack photos
-    const mk = MOCK[P === 'graget3' ? 'graget' : P] || MOCK_NONE;
+    const PK = P === 'graget3' ? 'graget' : P, pk = 'assets/pack-' + PK, pv = pk + '-' + (s.variant === 'girl' ? 'girl' : 'boy');
+    const SHOTS = [[pv + '.jpg', 'Փաթեթը՝ բաց և փակ'], [pv + '-inside.jpg', 'Փաթեթի ներսը'], [pv + '-cover.jpg', 'Փաթեթի կազմը՝ քարտը ներսում'], [pk + '-card.jpg', 'Նվեր քարտը']];
+    const at = Math.min(s.slide || 0, SHOTS.length - 1);
+    const toSlide = (i) => { const el = document.querySelector('[data-strip]'); if (el) el.scrollTo({ left: el.clientWidth * ((i + SHOTS.length) % SHOTS.length), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
     const viewCard = s.view === 'card';
     const RING = 'box-shadow:0 0 0 3px #000,0 0 0 6px #1E66EE;';
-    const packPhoto = s.variant === 'girl' ? mk.girl : mk.boy;
     const inV = sc === 'inside';
     const leftGen = sc === 'amount' || (sc === 'packs' ? s.sel === 'general' : P === 'general');
     const leftSrc = sc === 'packs' ? (it.img || '') : (info.img || '');
@@ -1327,7 +1303,7 @@ class Component extends DCLogic {
       goSel: () => this.go(dig ? 'checkout' : 'inside', { pack: s.sel, qty: s.sel === 'graget3' ? 3 : 1 }), goAmount: () => this.go('amount', { qty: 1 }),
       isGragetSel: s.sel === 'graget', goThree: () => this.go(dig ? 'checkout' : 'inside', { pack: 'graget3', qty: 3 }),  // the special offer's own box under Գրագետ
       // amount
-      amountText: shown + A, cardFs: (fs * 318 / 640).toFixed(1) + 'px', fieldVal: s.custom && s.raw ? shown : '', fieldRing: low ? 'box-shadow:inset 0 0 0 3px #FF5E16;' : s.custom ? on : '', minText: 'Մինիմալ գումարը՝ ' + (dig ? '1\u00A0000' : '5\u00A0000') + '\u00A0֏', minColor: low ? '#FF5E16' : '#D1D1D1',
+      amountText: dig ? shown + A : 'Քարտին գումար կա', cardFs: dig ? (fs * 318 / 640).toFixed(1) + 'px' : '26.3px', fieldVal: s.custom && s.raw ? shown : '', fieldRing: low ? 'box-shadow:inset 0 0 0 3px #FF5E16;' : s.custom ? on : '', minText: 'Մինիմալ գումարը՝ ' + (dig ? '1\u00A0000' : '5\u00A0000') + '\u00A0֏', minColor: low ? '#FF5E16' : '#D1D1D1',
       showTip: tips.length > 0 && !s.dismissed, tips,
       p10: preset(10000), p20: preset(20000), p40: preset(40000), p50: preset(50000),
       set10: () => this.setState({ raw: '10000', custom: false, dismissed: false }), set20: () => this.setState({ raw: '20000', custom: false, dismissed: false }),
@@ -1335,7 +1311,9 @@ class Component extends DCLogic {
       onAmount: (e) => this.setState({ raw: String(e.target.value).replace(/\D/g, '').slice(0, 7), custom: true, dismissed: false }),
       dismiss: () => this.setState({ dismissed: true }),
       // inside
-      photo: packPhoto,
+      slides: SHOTS.map(([src, alt], i) => ({ src: AQB_URL(src), alt, label: 'Նկար ' + (i + 1), cur: i === at ? 'true' : 'false', dot: i === at ? 'background:#fff;opacity:1;' : 'background:#fff;opacity:.4;', go: () => toSlide(i) })),
+      slidePrev: () => toSlide(at - 1), slideNext: () => toSlide(at + 1),
+      onSlide: (e) => { const i = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (i !== at) this.setState({ slide: i }); },
       // the girl / boy thumbnails are tight crops of the close-up photos: the face and shoulders only, the hand and the card are out of frame
       boyThumb: AQB_URL('assets/photo-boy.jpg'), girlThumb: AQB_URL('assets/photo-girl.jpg'),
       thumbBtn: 'aspect-ratio:3/2;',
@@ -1545,16 +1523,12 @@ class Component extends DCLogic {
       : sc === 'checkout' ? () => this.go(dig ? ((P === 'general' || s.from === 'amount') ? 'amount' : 'packs') : 'inside', null, true)
       : () => this.go('confirm', null, true);
     // pack mockups (inside + cover): one per card and per girl / boy
-    const MOCK = {
-      general: { boy: AQB_URL('assets/pack-general-boy.jpg'), girl: AQB_URL('assets/pack-general-girl.jpg') },
-      start: { boy: AQB_URL('assets/pack-start-boy.jpg'), girl: AQB_URL('assets/pack-start-girl.jpg') },
-      graget: { boy: AQB_URL('assets/pack-graget-boy.jpg'), girl: AQB_URL('assets/pack-graget-girl.jpg') }
-    };
-    const MOCK_NONE = { boy: AQB_URL('assets/photo-boy.jpg'), girl: AQB_URL('assets/photo-girl.jpg') }; // no mockup yet (Claude, Level-Up, Project Manager): the earlier pack photos
-    const mk = MOCK[P === 'graget3' ? 'graget' : P] || MOCK_NONE;
+    const PK = P === 'graget3' ? 'graget' : P, pk = 'assets/pack-' + PK, pv = pk + '-' + (s.variant === 'girl' ? 'girl' : 'boy');
+    const SHOTS = [[pv + '.jpg', 'Փաթեթը՝ բաց և փակ'], [pv + '-inside.jpg', 'Փաթեթի ներսը'], [pv + '-cover.jpg', 'Փաթեթի կազմը՝ քարտը ներսում'], [pk + '-card.jpg', 'Նվեր քարտը']];
+    const at = Math.min(s.slide || 0, SHOTS.length - 1);
+    const toSlide = (i) => { const el = document.querySelector('[data-strip]'); if (el) el.scrollTo({ left: el.clientWidth * ((i + SHOTS.length) % SHOTS.length), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
     const viewCard = s.view === 'card';
     const RING = 'box-shadow:0 0 0 3px #000,0 0 0 6px #1E66EE;';
-    const packPhoto = s.variant === 'girl' ? mk.girl : mk.boy;
     return {
       isPacks: sc === 'packs', isAmount: sc === 'amount', isInside: sc === 'inside', isCheckout: sc === 'checkout', isConfirm: sc === 'confirm',
       hasBar: ['amount', 'inside', 'checkout'].indexOf(sc) >= 0,
@@ -1566,7 +1540,7 @@ class Component extends DCLogic {
       goSel: () => this.go(dig ? 'checkout' : 'inside', { pack: s.sel, qty: s.sel === 'graget3' ? 3 : 1 }), goAmount: () => this.go('amount', { qty: 1 }),
       isGragetSel: s.sel === 'graget', goThree: () => this.go(dig ? 'checkout' : 'inside', { pack: 'graget3', qty: 3 }),  // the special offer's own box under Գրագետ
       // amount
-      amountText: shown + A, cardFs: (fs * 318 / 640).toFixed(1) + 'px', fieldVal: s.custom && s.raw ? shown : '', fieldRing: low ? 'box-shadow:inset 0 0 0 3px #FF5E16;' : s.custom ? on : '', minText: 'Մինիմալ գումարը՝ ' + (dig ? '1\u00A0000' : '5\u00A0000') + '\u00A0֏', minColor: low ? '#FF5E16' : '#D1D1D1',
+      amountText: dig ? shown + A : 'Քարտին գումար կա', cardFs: dig ? (fs * 318 / 640).toFixed(1) + 'px' : '26.3px', fieldVal: s.custom && s.raw ? shown : '', fieldRing: low ? 'box-shadow:inset 0 0 0 3px #FF5E16;' : s.custom ? on : '', minText: 'Մինիմալ գումարը՝ ' + (dig ? '1\u00A0000' : '5\u00A0000') + '\u00A0֏', minColor: low ? '#FF5E16' : '#D1D1D1',
       showTip: tips.length > 0 && !s.dismissed, tips,
       p10: preset(10000), p20: preset(20000), p40: preset(40000), p50: preset(50000),
       set10: () => this.setState({ raw: '10000', custom: false, dismissed: false }), set20: () => this.setState({ raw: '20000', custom: false, dismissed: false }),
@@ -1574,7 +1548,9 @@ class Component extends DCLogic {
       onAmount: (e) => this.setState({ raw: String(e.target.value).replace(/\D/g, '').slice(0, 7), custom: true, dismissed: false }),
       dismiss: () => this.setState({ dismissed: true }),
       // inside
-      photo: packPhoto,
+      slides: SHOTS.map(([src, alt], i) => ({ src: AQB_URL(src), alt, label: 'Նկար ' + (i + 1), cur: i === at ? 'true' : 'false', dot: i === at ? 'background:#fff;opacity:1;' : 'background:#fff;opacity:.4;', go: () => toSlide(i) })),
+      slidePrev: () => toSlide(at - 1), slideNext: () => toSlide(at + 1),
+      onSlide: (e) => { const i = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (i !== at) this.setState({ slide: i }); },
       // the girl / boy thumbnails are tight crops of the close-up photos: the face and shoulders only, the hand and the card are out of frame
       boyThumb: AQB_URL('assets/photo-boy.jpg'), girlThumb: AQB_URL('assets/photo-girl.jpg'),
       thumbBtn: 'aspect-ratio:3/2;',
