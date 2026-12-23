@@ -91,6 +91,31 @@
   .packages--one .pkg { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ── Buy: the gift page's card, same design and content (Dec 23 review): name, price, Buy, short info, the course facts, tools ── */
+.gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--card-gap); align-items: start; }
+.gcard { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; width: 100%; max-width: 40rem; box-sizing: border-box; padding: 1rem; border-radius: 1.25rem; background: var(--color-ink-900); color: var(--color-white); }
+.gcard__name { margin: 0; font-size: 2rem; font-weight: var(--font-weight-detail); line-height: 1.2; letter-spacing: -.024em; }
+.gcard__price { margin: 0; font-size: 2rem; font-weight: var(--font-weight-headline); font-style: italic; line-height: 1.1; letter-spacing: -.024em; }
+.gcard__text { margin: 0; font-size: 1.25rem; font-weight: var(--font-weight-text); line-height: 1.4; color: var(--color-grey-300); }
+.gcard__line { display: flex; align-items: center; gap: .75rem; }
+.gcard__indent { padding-left: 2.25rem; }   /* under the words, past the 24 px icon and its gap */
+.gcard__line .ic, .gcard__fact .ic { flex: none; color: var(--color-primary); }
+.gcard__buy { margin-top: 1rem; }
+.gcard__body { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem; }
+.gcard__body:empty { display: none; }
+.gcard__facts { display: flex; flex-direction: column; gap: .75rem; width: 100%; box-sizing: border-box; margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: var(--color-black); font-size: 1.25rem; font-weight: var(--font-weight-detail); line-height: 1.4; }
+.gcard__fact { display: flex; align-items: center; gap: .75rem; margin: 0; }
+.gcard__fact--top { align-items: flex-start; }
+.gcard__eyes { display: block; flex: none; width: 1.5rem; }
+.gcard__eyes .eyes { display: block; width: 100%; height: auto; }
+.gcard__days { display: flex; flex-direction: column; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.gcard__days li + li { color: var(--color-grey-300); }
+.gcard__tools { display: flex; flex-direction: column; gap: .75rem; width: 100%; margin-top: 1rem; }
+.gcard__label { margin: 0; font-size: 1.25rem; font-weight: var(--font-weight-detail); line-height: 1.4; }
+@media (width < 48rem) {
+  .gcard__text, .gcard__facts, .gcard__label { font-size: 1rem; }   /* the gift page's phone sizes */
+}
+
 /* ── Three tiles, not four (START has no tools list) ── */
 @media (width >= 80rem) { .kept__grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
