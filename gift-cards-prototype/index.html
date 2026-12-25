@@ -111,7 +111,7 @@ body { margin: 0; background: #000; color: #fff; font-family: "Adelle Sans ARM",
 #stage .gift-order .sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 #stage .gift-order .sum b{font-weight:600;font-size:20px;line-height:1.2}
 #stage .gift-order .sum strong{font-weight:800;font-style:italic;font-size:32px;line-height:1.1;letter-spacing:-.024em;white-space:nowrap}
-#stage .gift-order .cta{height:56px;border-radius:9999px;background:var(--blue);font-weight:600;text-align:center}
+#stage .gift-order .cta{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:9999px;background:var(--blue);color:#fff;font-weight:600;text-align:center;text-decoration:none}
 #stage .gift-order .cta:hover{filter:brightness(1.12)}
 #stage .gift-order .demo{font-size:14px;color:var(--grey);text-align:center}
 
@@ -962,7 +962,6 @@ const MARKUP = (narrow) => `<main class="gift-order${narrow ? ' go-narrow' : ''}
       </span>
     </button>
     <div class="views" id="go-views" role="group" aria-label="Տեսքը"></div>
-    <p class="note" id="go-note" aria-live="polite"></p>
   </section>
 
   <div class="side">
@@ -979,8 +978,7 @@ const MARKUP = (narrow) => `<main class="gift-order${narrow ? ' go-narrow' : ''}
 
   <section class="buy">
     <div class="sum"><b id="go-name"></b><strong id="go-price"></strong></div>
-    <button class="cta" id="go-cta">Գնել 4U.am հարթակից</button>
-    <p class="demo" id="go-demo" role="status" hidden>Սա նմուշ է։ Այստեղ կբացվի քարտի էջը 4U.am-ում։</p>
+    <a class="cta" id="go-cta" href="https://4u.am" target="_blank" rel="noopener">Գնել 4U.am հարթակից<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
   </section>
   </div>
 </main>`;
@@ -998,13 +996,13 @@ const CARDS = [
   { k: 'any', name: 'Ցանկացած գումար' },
 ];
 const AMOUNTS = [5000, 10000, 20000, 50000, 100000];
-const HOLDERS = [{ k: 'her', name: 'Աղջկա համար' }, { k: 'him', name: 'Տղայի համար' }];
+const HOLDERS = [{ k: 'her', name: 'Նարնջագույն' }, { k: 'him', name: 'Կապույտ' }];
 // zoom = how much of the drawing (4 px = 1 mm) must fit the stage: width, height, vertical shift
 const VIEWS = [
-  { k: 'envelope', name: 'Ծրար', note: '', w: 960, h: 780, y: 100 },
-  { k: 'front', name: 'Դրսից', note: 'Բացիկի դրսի կողմը։', w: 920, h: 480, y: 0 },
-  { k: 'inside', name: 'Ներսից', note: 'Քարտը բացիկի ներսում է։', w: 920, h: 880, y: 0 },
-  { k: 'back', name: 'Հետևից', note: 'Այստեղ ձեռքով կգրես՝ ում և ումից։', w: 920, h: 480, y: 0 },
+  { k: 'envelope', name: 'Ծրար', w: 960, h: 780, y: 100 },
+  { k: 'front', name: 'Դրսից', w: 920, h: 480, y: 0 },
+  { k: 'inside', name: 'Ներսից', w: 920, h: 880, y: 0 },
+  { k: 'back', name: 'Հետևից', w: 920, h: 480, y: 0 },
 ];
 const s = { card: o.card || 'graget', amount: o.amount || 20000, holder: o.holder || 'her', view: 'envelope' };   // opens on the envelope, on the card that was chosen
 const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0֏';
@@ -1027,16 +1025,16 @@ const render = () => {
   $('amountBox').hidden = !any;
   $('name').textContent = c.name;
   $('price').textContent = money(any ? s.amount : c.price);
+  $('cta').href = LINKS[(any ? s.amount : s.card) + '-' + s.holder] || 'https://4u.am';   // the card's and holder's 4U.am page; until it is given, 4U.am
   $('front').style.backgroundImage = `url(${IMG}front-${s.holder}.webp)`;
   $('up').style.backgroundImage = `url(${IMG}in-top-${s.holder}.webp)`;
   $('low').style.backgroundImage = `url(${IMG}in-low-${s.holder}.webp)`;
   const g = $('giftcard');
   if (g.getAttribute('src') !== cardImg()) { g.src = cardImg(); g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); }
   $('stage').dataset.view = s.view;
-  $('note').textContent = VIEWS.find((v) => v.k === s.view).note;
-  fit();
+    fit();
 };
-const set = (o) => { Object.assign(s, o); $('demo').hidden = true; render(); };
+const set = (o) => { Object.assign(s, o); render(); };
 
 root.querySelector('.gift-order').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -1047,10 +1045,6 @@ root.querySelector('.gift-order').addEventListener('click', (e) => {
   else if (d.holder) set({ holder: d.holder, view: 'front' });  // a new holder: show its front
   else if (d.to) set({ view: d.to });
   else if (b === $('stage')) set({ view: VIEWS[(VIEWS.findIndex((v) => v.k === s.view) + 1) % VIEWS.length].k });
-  else if (b === $('cta')) {
-    const url = LINKS[(s.card === 'any' ? s.amount : s.card) + '-' + s.holder];
-    if (url) location.href = url; else $('demo').hidden = false;
-  }
 });
 const resize = new ResizeObserver(fit);
 resize.observe($('stage'));
