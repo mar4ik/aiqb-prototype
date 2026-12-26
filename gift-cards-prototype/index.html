@@ -12,8 +12,8 @@ AI քեզ բան gift cards, version 6 (22 Dec 2026): clickable prototype, digit
 Desktop = the split screen (the card on the left, the steps on the right; 1440 x 900). Phone = 390 x 844. The tabs switch.
 Screens: packs, then amount (General card only), then checkout (digital) or inside (physical: pack photo, buyer, delivery, payment), then confirm.
 The selected card shows its info: name, price, Buy, details (EXAMPLE TEXT, see COURSE in each board's logic), tool icons and a link to the course page.
-Course pages: courses/*.html, served at /gift-cards/start, /level-up, /graget, /project-manager and /claude. They link back with ?card=, which selects the card here; their Buy buttons add &buy=1, which opens that card's checkout.
-Prices (AMD): START 19 500 | Level-Up 37 500 | AI Քեզ Գրագետ 45 700 | AI Քեզ Project Manager 47 000 | AI Քեզ Claude 77 500 | Գրագետ for 3 friends: its own card right after Գրագետ, 3 or more cards at 17 300 each, no tiers, no rounding (3 = 51 900, 4 = 69 200)
+Course pages: courses/*.html, served at /gift-cards/start, /level-up, /graget and /claude. They link back with ?card=, which selects the card here; their Buy buttons add &buy=1, which opens that card's checkout.
+Prices (AMD): START 19 500 | Level-Up 37 500 | AI Քեզ Գրագետ 45 700 | AI Քեզ Claude 77 500 | Գրագետ for 3 friends: its own card right after Գրագետ, 3 or more cards at 17 300 each, no tiers, no rounding (3 = 51 900, 4 = 69 200)
 Quantity: every card but the main Գրագետ card, each card at its price; 3+ cards 5%, 10+ 10%, 25+ 15% off the whole order.
 General card: minimum 1 000 for a digital card, 5 000 for a physical one (shown under the amount field; Continue waits for it).
 Physical cards are bought on 4U.am: the pack page's button «Գնել 4U.am հարթակից» opens FOUR_U[card-packaging] (one map in each board's logic, Desktop and Phone; null opens https://4u.am). The total is the card price only, no delivery or printing row.
@@ -214,7 +214,6 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <button onClick="{{ pickStart }}" aria-label="START" style="position:relative;display:block;width:100%;text-align:left" data-card-on="{{ onStart }}"><div style="width:100%;aspect-ratio:2568/1620;border-radius:12px;overflow:hidden;background:#000;{{ ringStart }}"><img src="assets/card-start.png" alt="START" style="display:block;width:100%;height:100%;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-13px;right:-13px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeStart }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickLevelup }}" aria-label="Level-Up" style="position:relative;display:block;width:100%;text-align:left" data-card-on="{{ onLevelup }}"><div style="width:100%;aspect-ratio:2568/1620;border-radius:12px;overflow:hidden;background:#000;{{ ringLevelup }}"><img src="assets/card-levelup.png" alt="Level-Up" style="display:block;width:100%;height:100%;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-13px;right:-13px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeLevelup }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickClaude }}" aria-label="AI Քեզ Claude" style="position:relative;display:block;width:100%;text-align:left" data-card-on="{{ onClaude }}"><div style="width:100%;aspect-ratio:2568/1620;border-radius:12px;overflow:hidden;background:#000;{{ ringClaude }}"><img src="assets/card-claude.png" alt="AI Քեզ Claude" style="display:block;width:100%;height:100%;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-13px;right:-13px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeClaude }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
-<button onClick="{{ pickPm }}" aria-label="AI Քեզ Project Manager" style="position:relative;display:block;width:100%;text-align:left" data-card-on="{{ onPm }}"><div style="width:100%;aspect-ratio:2568/1620;border-radius:12px;overflow:hidden;background:#000;{{ ringPm }}"><img src="assets/card-pm.png" alt="AI Քեզ Project Manager" style="display:block;width:100%;height:100%;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-13px;right:-13px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgePm }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickGeneral }}" aria-label="Ցանկացած գումար" style="position:relative;display:block;width:100%;text-align:left" data-card-on="{{ onGeneral }}"><div style="width:100%;aspect-ratio:2568/1620;border-radius:12px;overflow:hidden;background:#000;{{ ringGeneral }}"><img src="{{ genFrontSrc }}" alt="Ցանկացած գումար" style="display:block;width:100%;height:100%;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-13px;right:-13px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeGeneral }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 </div>
 <div data-pulse="1" style="margin:0;background:#1E1E21;border-radius:20px;position:relative;{{ panelRing }}padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px">
@@ -412,7 +411,6 @@ input[type="date"]{color-scheme:dark}input[type="date"]::-webkit-calendar-picker
 <button onClick="{{ pickStart }}" aria-label="START" style="flex:none;position:relative;scroll-snap-align:start;display:block;width:104px;text-align:left" data-card-on="{{ onStart }}"><div style="width:104px;height:66px;border-radius:12px;overflow:hidden;background:#000;{{ ringStart }}"><img src="assets/card-start.png" alt="START" style="display:block;width:104px;height:66px;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeStart }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickLevelup }}" aria-label="Level-Up" style="flex:none;position:relative;scroll-snap-align:start;display:block;width:104px;text-align:left" data-card-on="{{ onLevelup }}"><div style="width:104px;height:66px;border-radius:12px;overflow:hidden;background:#000;{{ ringLevelup }}"><img src="assets/card-levelup.png" alt="Level-Up" style="display:block;width:104px;height:66px;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeLevelup }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickClaude }}" aria-label="AI Քեզ Claude" style="flex:none;position:relative;scroll-snap-align:start;display:block;width:104px;text-align:left" data-card-on="{{ onClaude }}"><div style="width:104px;height:66px;border-radius:12px;overflow:hidden;background:#000;{{ ringClaude }}"><img src="assets/card-claude.png" alt="AI Քեզ Claude" style="display:block;width:104px;height:66px;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeClaude }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
-<button onClick="{{ pickPm }}" aria-label="AI Քեզ Project Manager" style="flex:none;position:relative;scroll-snap-align:start;display:block;width:104px;text-align:left" data-card-on="{{ onPm }}"><div style="width:104px;height:66px;border-radius:12px;overflow:hidden;background:#000;{{ ringPm }}"><img src="assets/card-pm.png" alt="AI Քեզ Project Manager" style="display:block;width:104px;height:66px;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgePm }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 <button onClick="{{ pickGeneral }}" aria-label="Ցանկացած գումար" style="flex:none;position:relative;scroll-snap-align:start;display:block;width:104px;text-align:left" data-card-on="{{ onGeneral }}"><div style="width:104px;height:66px;border-radius:12px;overflow:hidden;background:#000;{{ ringGeneral }}"><img src="{{ genFrontSrc }}" alt="Ցանկացած գումար" style="display:block;width:104px;height:66px;object-fit:cover;background:#000"></div><span aria-hidden="true" style="position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:9999px;background:#1E66EE;color:#fff;align-items:center;justify-content:center;box-shadow:0 0 0 3px #000;display:{{ badgeGeneral }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
 </div>
 <div style="flex:none;margin:12px 16px 0;background:#1E1E21;border-radius:20px;position:relative;{{ panelRing }}padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px">
@@ -777,10 +775,10 @@ const IMG = 'assets/gift-order/';   // where the pictures are served from
 // The 4U.am product link for each choice. Key: card or amount, then holder. null = no link yet (shows a note).
 const LINKS = {
   'graget-her': null, 'graget-him': null,
+  'graget3-her': null, 'graget3-him': null,
   'start-her': null, 'start-him': null,
   'levelup-her': null, 'levelup-him': null,
   'claude-her': null, 'claude-him': null,
-  'pm-her': null, 'pm-him': null,
   '5000-her': null, '5000-him': null,
   '10000-her': null, '10000-him': null,
   '20000-her': null, '20000-him': null,
@@ -831,10 +829,10 @@ const mount = (root, o) => {
 const $ = (id) => root.querySelector('#go-' + id);
 const CARDS = [
   { k: 'graget', name: 'AI Քեզ Գրագետ', price: 45700 },
+  { k: 'graget3', name: 'AI Քեզ Գրագետ ×3', price: 51900 },
   { k: 'start', name: 'START', price: 19500 },
   { k: 'levelup', name: 'Level-Up', price: 37500 },
   { k: 'claude', name: 'AI Քեզ Claude', price: 77500 },
-  { k: 'pm', name: 'AI Քեզ Project Manager', price: 47000 },
   { k: 'any', name: 'Ցանկացած գումար' },
 ];
 const AMOUNTS = [5000, 10000, 20000, 50000, 100000];
@@ -911,7 +909,7 @@ class Component extends DCLogic {
     this.state = { flipped: false, sx: 1, from: 'packs', screen: 'packs', sel: 'graget', pack: 'graget', raw: '20000', qty: 1, custom: false, dismissed: false, variant: 'girl', format: 'digital', region: 'regions', pay: 'visa', terms: false, pname: '', dself: true, pemail: '', tax: false, view: 'photo', dname: '', dphone: '', dcity: '', daddr: '' };
     // from a course page: ?card=start selects the card; ?card=start&buy=1 opens its checkout, and Back leads to the course page again
     const ask = new URLSearchParams(location.search), q = ask.get('card');
-    if (['start', 'levelup', 'graget', 'graget3', 'claude', 'pm', 'general'].indexOf(q) >= 0) {  // general: the custom amount card
+    if (['start', 'levelup', 'graget', 'graget3', 'claude', 'general'].indexOf(q) >= 0) {  // general: the custom amount card
       this.state.sel = q === 'graget3' ? 'graget' : q; this.state.pack = q; this.state.qty = q === 'graget3' ? 3 : 1;
       if (ask.get('buy')) { this.state.screen = 'checkout'; this.state.fromCourse = true; }
     }
@@ -1119,20 +1117,18 @@ class Component extends DCLogic {
       { k: 'start', img: AQB_URL('assets/card-start.png'), price: '19 500 ֏', name: 'START', paras: [] },
       { k: 'levelup', img: AQB_URL('assets/card-levelup.png'), price: '37 500 ֏', name: 'Level-Up', paras: [] },
       { k: 'claude', img: AQB_URL('assets/card-claude.png'), price: '77 500 ֏', name: 'AI Քեզ Claude', paras: [] },
-      { k: 'pm', img: AQB_URL('assets/card-pm.png'), price: '47 000 ֏', name: 'AI Քեզ Project Manager', paras: [] },
       { k: 'general', price: '', name: 'Ցանկացած գումար', paras: [] }
     ];
-    const TOOLS = {start: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg'], levelup: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg'], claude: ['Claude|claude.svg', 'Claude Cowork|claude-cowork.webp', 'Claude Code|claude-code.webp', 'Claude Duet|claude-duet.webp'], pm: ['ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Gemini|gemini.svg', 'NotebookLM|notebooklm.svg', 'Make.com|make.svg', 'Notion|notion.svg'], graget: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg']};
+    const TOOLS = {start: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg'], levelup: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg'], claude: ['Claude|claude.svg', 'Claude Cowork|claude-cowork.webp', 'Claude Code|claude-code.webp', 'Claude Duet|claude-duet.webp'], graget: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg']};
     const ICON = {'arena.svg': AQB_URL('assets/tools/arena.svg'), 'chatgpt.svg': AQB_URL('assets/tools/chatgpt.svg'), 'claude-code.webp': AQB_URL('assets/tools/claude-code.webp'), 'claude-cowork.webp': AQB_URL('assets/tools/claude-cowork.webp'), 'claude-duet.webp': AQB_URL('assets/tools/claude-duet.webp'), 'claude.svg': AQB_URL('assets/tools/claude.svg'), 'gamma.svg': AQB_URL('assets/tools/gamma.svg'), 'gemini.svg': AQB_URL('assets/tools/gemini.svg'), 'google-ai-studio.png': AQB_URL('assets/tools/google-ai-studio.png'), 'google-flow.svg': AQB_URL('assets/tools/google-flow.svg'), 'grok.svg': AQB_URL('assets/tools/grok.svg'), 'higgsfield.svg': AQB_URL('assets/tools/higgsfield.svg'), 'lovable.svg': AQB_URL('assets/tools/lovable.svg'), 'make.svg': AQB_URL('assets/tools/make.svg'), 'nano-banana.svg': AQB_URL('assets/tools/nano-banana.svg'), 'notebooklm.svg': AQB_URL('assets/tools/notebooklm.svg'), 'notion.svg': AQB_URL('assets/tools/notion.svg'), 'oboe.svg': AQB_URL('assets/tools/oboe.svg'), 'suno.svg': AQB_URL('assets/tools/suno.svg'), 'veo.svg': AQB_URL('assets/tools/veo.svg'), 'wispr-flow.svg': AQB_URL('assets/tools/wispr-flow.svg')};
     const AQB_URL_T = (f) => ICON[f];
-    // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level-Up and Project Manager.
+    // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level-Up.
     const T = (list) => list.map((x) => { const a = x.split('|'); return { name: a[0], src: AQB_URL_T(a[1]) }; });
     const COURSE = {
       start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։', 'Առաջին 3 դասը՝ 9-ից'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
       levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։', '6 դաս · 12 ժամ · 3 շաբաթ'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
       graget: { url: '/gift-cards/graget', details: ['Ներառում է START + Level-Up։', '9 դաս'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
       claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։', '8 հանդիպում · 16 ժամ'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', '4 շաբաթ՝ երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
-      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM‑ների համար՝ ինչպես արագացնել աշխատանքը AI‑ով։', 'Կառուցում ենք քո աշխատանքային AI համակարգը՝ կոնտեքստից մինչև AI գործակալ։', '8 դաս · 16 ժամ · 4 շաբաթ'], lessons: '8 դաս, 3 մոդուլ', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
     };
     const picks = {};
     items.forEach((x) => {
@@ -1154,11 +1150,10 @@ class Component extends DCLogic {
       ['START-ի', 19500, 'START', { sel: 'start', pack: 'start' }],
       ['Level-Up-ի', 37500, 'Level-Up', { sel: 'levelup', pack: 'levelup' }],
       ['Գրագետի', 45700, 'AI Քեզ Գրագետ', { sel: 'graget', pack: 'graget' }],
-      ['Project Manager-ի', 47000, 'AI Քեզ Project Manager', { sel: 'pm', pack: 'pm' }],
       ['Claude-ի', 77500, 'AI Քեզ Claude', { sel: 'claude', pack: 'claude' }]];
     const preset = (v) => ringInk(!s.custom && n === v);
     // inside / checkout data
-    const FACE = { start: AQB_URL('assets/card-start.png'), graget: AQB_URL('assets/card-graget.png'), graget3: AQB_URL('assets/card-graget3.png'), claude: AQB_URL('assets/card-claude.png'), levelup: AQB_URL('assets/card-levelup.png'), pm: AQB_URL('assets/card-pm.png') };
+    const FACE = { start: AQB_URL('assets/card-start.png'), graget: AQB_URL('assets/card-graget.png'), graget3: AQB_URL('assets/card-graget3.png'), claude: AQB_URL('assets/card-claude.png'), levelup: AQB_URL('assets/card-levelup.png') };
     const P = s.pack;
     const A = ' ֏';
     // every gift within 2 500 AMD of the typed amount is offered; if two are that close, both show
@@ -1167,7 +1162,7 @@ class Component extends DCLogic {
     // Quantity on every card, each card at its price, with the discount on the whole order: 3+ cards = 5%, 10+ = 10%, 25+ = 15%.
     // Exceptions: the main AI Քեզ Գրագետ card is one card (several go through the special offer); the special offer (graget3) is
     // 3 or more Գրագետ cards at 17 300 each, no tiers and no rounding (3 = 51 900, 4 = 69 200).
-    const UNIT = { start: 19500, graget: 45700, graget3: 17300, claude: 77500, levelup: 37500, pm: 47000 };
+    const UNIT = { start: 19500, graget: 45700, graget3: 17300, claude: 77500, levelup: 37500 };
     const isAmt = s.screen === 'amount';
     const isQ = isAmt || P !== 'graget';
     const isOffer = !isAmt && P === 'graget3';
@@ -1184,14 +1179,14 @@ class Component extends DCLogic {
     const qTotal = this.fmt(String(sub - off)) || '0';
     const unitTxt = nb((this.fmt(String(unit)) || '0') + A);
     const tierS = (v) => v ? 'background:#1E66EE;color:#fff;' : 'background:#1E1E21;color:#D1D1D1;';
-    const NAME = { general: 'Ցանկացած գումար', start: 'START', graget: 'AI Քեզ Գրագետ', graget3: 'AI Քեզ Գրագետ', claude: 'AI Քեզ Claude', levelup: 'Level-Up', pm: 'AI Քեզ Project Manager' };
-    const info = { name: NAME[P] || NAME.pm, price: unitTxt + (qty > 1 ? ' × ' + qty : ''), total: qTotal, img: P === 'general' ? '' : FACE[P] };
+    const NAME = { general: 'Ցանկացած գումար', start: 'START', graget: 'AI Քեզ Գրագետ', graget3: 'AI Քեզ Գրագետ', claude: 'AI Քեզ Claude', levelup: 'Level-Up' };
+    const info = { name: NAME[P] || NAME.graget, price: unitTxt + (qty > 1 ? ' × ' + qty : ''), total: qTotal, img: P === 'general' ? '' : FACE[P] };
     const withFee = (t) => nb(t);
     // the minimum on the General card: 1 000 for a digital card, 5 000 for a physical one
     const MIN = dig ? 1000 : 5000;
     const low = n > 0 && n < MIN;
     // a physical card is bought on 4U.am: one link per card and packaging (card-girl / card-boy). Not given yet: null opens 4U.am.
-    const FOUR_U = { 'graget-girl': null, 'graget-boy': null, 'graget3-girl': null, 'graget3-boy': null, 'start-girl': null, 'start-boy': null, 'levelup-girl': null, 'levelup-boy': null, 'claude-girl': null, 'claude-boy': null, 'pm-girl': null, 'pm-boy': null, 'general-girl': null, 'general-boy': null };
+    const FOUR_U = { 'graget-girl': null, 'graget-boy': null, 'graget3-girl': null, 'graget3-boy': null, 'start-girl': null, 'start-boy': null, 'levelup-girl': null, 'levelup-boy': null, 'claude-girl': null, 'claude-boy': null, 'general-girl': null, 'general-boy': null };
     const fourU = FOUR_U[P + '-' + s.variant] || 'https://4u.am';
     const sc = s.screen;
     const rk = s.screen + '|' + s.sel;
@@ -1243,13 +1238,13 @@ class Component extends DCLogic {
       : () => this.go('confirm', null, true);
     // the pack screen is the gift card order preview (AQB_giftOrder, see the script above): it opens on the card that was chosen
     if (sc === 'inside') {
-      const goCard = { start: 'start', levelup: 'levelup', graget: 'graget', graget3: 'graget', claude: 'claude', pm: 'pm', general: 'any' }[P] || 'graget';
+      const goCard = { start: 'start', levelup: 'levelup', graget: 'graget', graget3: 'graget3', claude: 'claude', general: 'any' }[P] || 'graget';
       const goAmt = [5000, 10000, 20000, 50000, 100000].indexOf(n) >= 0 ? n : 20000;
       setTimeout(() => { try { const r = document.querySelector('[data-go-root]'); if (r && window.AQB_giftOrder) window.AQB_giftOrder.mount(r, { card: goCard, amount: goAmt, holder: s.variant === 'boy' ? 'him' : 'her', narrow: false }); } catch (err) {} }, 0);
     }
     // ---- front / back card (flip) ----
     const GEN_AMT = [5000, 10000, 20000, 50000, 100000].indexOf(n) >= 0 ? n : 20000;   // the custom card comes in these five amounts only: a front and a back image for each
-    const BACKS = { graget: AQB_URL('assets/back-graget.png'), start: AQB_URL('assets/back-start.png'), levelup: AQB_URL('assets/back-levelup.png'), claude: AQB_URL('assets/back-claude.png'), pm: AQB_URL('assets/back-pm.png'), general: AQB_URL('assets/custom-' + GEN_AMT + '-back.webp') };
+    const BACKS = { graget: AQB_URL('assets/back-graget.png'), start: AQB_URL('assets/back-start.png'), levelup: AQB_URL('assets/back-levelup.png'), claude: AQB_URL('assets/back-claude.png'), general: AQB_URL('assets/custom-' + GEN_AMT + '-back.webp') };
     const genNow = sc === 'amount' || ((sc === 'packs' ? s.sel : P) === 'general');   // the General card (drawn here, any amount) turns to one back
     const flipKind = genNow ? 'general' : (sc === 'packs' ? s.sel : (P === 'graget3' ? 'graget' : P));
     const backSrc = BACKS[flipKind] || '';
@@ -1355,7 +1350,7 @@ class Component extends DCLogic {
     this.state = { flipped: false, sx: 1, from: 'packs', screen: 'packs', sel: 'graget', pack: 'graget', raw: '20000', qty: 1, custom: false, dismissed: false, variant: 'girl', format: 'digital', region: 'regions', pay: 'visa', terms: false, pname: '', dself: true, pemail: '', dname: '', dphone: '', dcity: '', daddr: '', tax: false };
     // from a course page: ?card=start selects the card; ?card=start&buy=1 opens its checkout, and Back leads to the course page again
     const ask = new URLSearchParams(location.search), q = ask.get('card');
-    if (['start', 'levelup', 'graget', 'graget3', 'claude', 'pm', 'general'].indexOf(q) >= 0) {  // general: the custom amount card
+    if (['start', 'levelup', 'graget', 'graget3', 'claude', 'general'].indexOf(q) >= 0) {  // general: the custom amount card
       this.state.sel = q === 'graget3' ? 'graget' : q; this.state.pack = q; this.state.qty = q === 'graget3' ? 3 : 1;
       if (ask.get('buy')) { this.state.screen = 'checkout'; this.state.fromCourse = true; }
     }
@@ -1409,20 +1404,18 @@ class Component extends DCLogic {
       { k: 'start', img: AQB_URL('assets/card-start.png'), price: '19 500 ֏', name: 'START', paras: [] },
       { k: 'levelup', img: AQB_URL('assets/card-levelup.png'), price: '37 500 ֏', name: 'Level-Up', paras: [] },
       { k: 'claude', img: AQB_URL('assets/card-claude.png'), price: '77 500 ֏', name: 'AI Քեզ Claude', paras: [] },
-      { k: 'pm', img: AQB_URL('assets/card-pm.png'), price: '47 000 ֏', name: 'AI Քեզ Project Manager', paras: [] },
       { k: 'general', price: '', name: 'Ցանկացած գումար', paras: [] }
     ];
-    const TOOLS = {start: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg'], levelup: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg'], claude: ['Claude|claude.svg', 'Claude Cowork|claude-cowork.webp', 'Claude Code|claude-code.webp', 'Claude Duet|claude-duet.webp'], pm: ['ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Gemini|gemini.svg', 'NotebookLM|notebooklm.svg', 'Make.com|make.svg', 'Notion|notion.svg'], graget: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg']};
+    const TOOLS = {start: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg'], levelup: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg'], claude: ['Claude|claude.svg', 'Claude Cowork|claude-cowork.webp', 'Claude Code|claude-code.webp', 'Claude Duet|claude-duet.webp'], graget: ['Gemini|gemini.svg', 'ChatGPT|chatgpt.svg', 'Claude|claude.svg', 'Nano Banana|nano-banana.svg', 'Google AI Studio|google-ai-studio.png', 'Arena|arena.svg', 'Wispr Flow|wispr-flow.svg', 'Oboe|oboe.svg', 'Suno|suno.svg', 'Gamma|gamma.svg', 'NotebookLM|notebooklm.svg', 'Grok|grok.svg', 'Higgsfield|higgsfield.svg', 'Veo|veo.svg', 'Google Flow|google-flow.svg', 'Lovable|lovable.svg', 'Make.com|make.svg']};
     const ICON = {'arena.svg': AQB_URL('assets/tools/arena.svg'), 'chatgpt.svg': AQB_URL('assets/tools/chatgpt.svg'), 'claude-code.webp': AQB_URL('assets/tools/claude-code.webp'), 'claude-cowork.webp': AQB_URL('assets/tools/claude-cowork.webp'), 'claude-duet.webp': AQB_URL('assets/tools/claude-duet.webp'), 'claude.svg': AQB_URL('assets/tools/claude.svg'), 'gamma.svg': AQB_URL('assets/tools/gamma.svg'), 'gemini.svg': AQB_URL('assets/tools/gemini.svg'), 'google-ai-studio.png': AQB_URL('assets/tools/google-ai-studio.png'), 'google-flow.svg': AQB_URL('assets/tools/google-flow.svg'), 'grok.svg': AQB_URL('assets/tools/grok.svg'), 'higgsfield.svg': AQB_URL('assets/tools/higgsfield.svg'), 'lovable.svg': AQB_URL('assets/tools/lovable.svg'), 'make.svg': AQB_URL('assets/tools/make.svg'), 'nano-banana.svg': AQB_URL('assets/tools/nano-banana.svg'), 'notebooklm.svg': AQB_URL('assets/tools/notebooklm.svg'), 'notion.svg': AQB_URL('assets/tools/notion.svg'), 'oboe.svg': AQB_URL('assets/tools/oboe.svg'), 'suno.svg': AQB_URL('assets/tools/suno.svg'), 'veo.svg': AQB_URL('assets/tools/veo.svg'), 'wispr-flow.svg': AQB_URL('assets/tools/wispr-flow.svg')};
     const AQB_URL_T = (f) => ICON[f];
-    // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level-Up and Project Manager.
+    // The info of the selected card. details = paragraphs (example text). lessons, days, hours = the schedule on aiqezban.ai (22 Dec 2026). No start date yet for Level-Up.
     const T = (list) => list.map((x) => { const a = x.split('|'); return { name: a[0], src: AQB_URL_T(a[1]) }; });
     const COURSE = {
       start: { url: '/gift-cards/start', details: ['AI-ի հետ առաջին ծանոթության համար։', 'Առաջին 3 դասը՝ 9-ից'], lessons: 'Առաջին 3 դասը՝ 9-ից', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.start) },
       levelup: { url: '/gift-cards/level-up', details: ['Հետազոտություն, նկարներ, վիդեոներ, կայքեր, ավտոմատացում և AI ագենտներ։', '6 դաս · 12 ժամ · 3 շաբաթ'], lessons: '6 դաս', days: ['3 շաբաթ՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.levelup) },
       graget: { url: '/gift-cards/graget', details: ['Ներառում է START + Level-Up։', '9 դաս'], lessons: '9 դաս', days: ['Սկիզբը՝ հունվարի 5', 'Շաբաթ 1՝ երք, հնգ, շբթ', 'Շաբաթ 2–4՝ երք, հնգ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.graget) },
       claude: { url: '/gift-cards/claude', details: ['Ստեղծի՛ր քո Digital Twin-ը՝ AI թիմակից, որն անում է այն, ինչ դու կուզեիր։', '8 հանդիպում · 16 ժամ'], lessons: '8 հանդիպում', days: ['Սկիզբը՝ հունվարի 21', '4 շաբաթ՝ երք, հնգ'], hours: 'Ժամը՝ 19:00', tools: T(TOOLS.claude) },
-      pm: { url: '/gift-cards/project-manager', details: ['Գործող PM‑ների համար՝ ինչպես արագացնել աշխատանքը AI‑ով։', 'Կառուցում ենք քո աշխատանքային AI համակարգը՝ կոնտեքստից մինչև AI գործակալ։', '8 դաս · 16 ժամ · 4 շաբաթ'], lessons: '8 դաս, 3 մոդուլ', days: ['Շաբաթ 1–4՝ չրք, ուրբ'], hours: 'Ժամերը՝ 19:00–21:00', tools: T(TOOLS.pm) }
     };
     const picks = {};
     items.forEach((x) => {
@@ -1444,11 +1437,10 @@ class Component extends DCLogic {
       ['START-ի', 19500, 'START', { sel: 'start', pack: 'start' }],
       ['Level-Up-ի', 37500, 'Level-Up', { sel: 'levelup', pack: 'levelup' }],
       ['Գրագետի', 45700, 'AI Քեզ Գրագետ', { sel: 'graget', pack: 'graget' }],
-      ['Project Manager-ի', 47000, 'AI Քեզ Project Manager', { sel: 'pm', pack: 'pm' }],
       ['Claude-ի', 77500, 'AI Քեզ Claude', { sel: 'claude', pack: 'claude' }]];
     const preset = (v) => ringInk(!s.custom && n === v);
     // inside / checkout data
-    const FACE = { start: AQB_URL('assets/card-start.png'), graget: AQB_URL('assets/card-graget.png'), graget3: AQB_URL('assets/card-graget3.png'), claude: AQB_URL('assets/card-claude.png'), levelup: AQB_URL('assets/card-levelup.png'), pm: AQB_URL('assets/card-pm.png') };
+    const FACE = { start: AQB_URL('assets/card-start.png'), graget: AQB_URL('assets/card-graget.png'), graget3: AQB_URL('assets/card-graget3.png'), claude: AQB_URL('assets/card-claude.png'), levelup: AQB_URL('assets/card-levelup.png') };
     const P = s.pack;
     const A = ' ֏';
     // every gift within 2 500 AMD of the typed amount is offered; if two are that close, both show
@@ -1457,7 +1449,7 @@ class Component extends DCLogic {
     // Quantity on every card, each card at its price, with the discount on the whole order: 3+ cards = 5%, 10+ = 10%, 25+ = 15%.
     // Exceptions: the main AI Քեզ Գրագետ card is one card (several go through the special offer); the special offer (graget3) is
     // 3 or more Գրագետ cards at 17 300 each, no tiers and no rounding (3 = 51 900, 4 = 69 200).
-    const UNIT = { start: 19500, graget: 45700, graget3: 17300, claude: 77500, levelup: 37500, pm: 47000 };
+    const UNIT = { start: 19500, graget: 45700, graget3: 17300, claude: 77500, levelup: 37500 };
     const isAmt = s.screen === 'amount';
     const isQ = isAmt || P !== 'graget';
     const isOffer = !isAmt && P === 'graget3';
@@ -1474,14 +1466,14 @@ class Component extends DCLogic {
     const qTotal = this.fmt(String(sub - off)) || '0';
     const unitTxt = nb((this.fmt(String(unit)) || '0') + A);
     const tierS = (v) => v ? 'background:#1E66EE;color:#fff;' : 'background:#1E1E21;color:#D1D1D1;';
-    const NAME = { general: 'Ցանկացած գումար', start: 'START', graget: 'AI Քեզ Գրագետ', graget3: 'AI Քեզ Գրագետ', claude: 'AI Քեզ Claude', levelup: 'Level-Up', pm: 'AI Քեզ Project Manager' };
-    const info = { name: NAME[P] || NAME.pm, price: unitTxt + (qty > 1 ? ' × ' + qty : ''), total: qTotal, img: P === 'general' ? '' : FACE[P] };
+    const NAME = { general: 'Ցանկացած գումար', start: 'START', graget: 'AI Քեզ Գրագետ', graget3: 'AI Քեզ Գրագետ', claude: 'AI Քեզ Claude', levelup: 'Level-Up' };
+    const info = { name: NAME[P] || NAME.graget, price: unitTxt + (qty > 1 ? ' × ' + qty : ''), total: qTotal, img: P === 'general' ? '' : FACE[P] };
     const withFee = (t) => nb(t);
     // the minimum on the General card: 1 000 for a digital card, 5 000 for a physical one
     const MIN = dig ? 1000 : 5000;
     const low = n > 0 && n < MIN;
     // a physical card is bought on 4U.am: one link per card and packaging (card-girl / card-boy). Not given yet: null opens 4U.am.
-    const FOUR_U = { 'graget-girl': null, 'graget-boy': null, 'graget3-girl': null, 'graget3-boy': null, 'start-girl': null, 'start-boy': null, 'levelup-girl': null, 'levelup-boy': null, 'claude-girl': null, 'claude-boy': null, 'pm-girl': null, 'pm-boy': null, 'general-girl': null, 'general-boy': null };
+    const FOUR_U = { 'graget-girl': null, 'graget-boy': null, 'graget3-girl': null, 'graget3-boy': null, 'start-girl': null, 'start-boy': null, 'levelup-girl': null, 'levelup-boy': null, 'claude-girl': null, 'claude-boy': null, 'general-girl': null, 'general-boy': null };
     const fourU = FOUR_U[P + '-' + s.variant] || 'https://4u.am';
     const sc = s.screen;
     const rk = s.screen + '|' + s.sel;
@@ -1525,13 +1517,13 @@ class Component extends DCLogic {
     const RING = 'box-shadow:0 0 0 3px #000,0 0 0 6px #1E66EE;';
     // the pack screen is the gift card order preview (AQB_giftOrder, see the script above): it opens on the card that was chosen
     if (sc === 'inside') {
-      const goCard = { start: 'start', levelup: 'levelup', graget: 'graget', graget3: 'graget', claude: 'claude', pm: 'pm', general: 'any' }[P] || 'graget';
+      const goCard = { start: 'start', levelup: 'levelup', graget: 'graget', graget3: 'graget3', claude: 'claude', general: 'any' }[P] || 'graget';
       const goAmt = [5000, 10000, 20000, 50000, 100000].indexOf(n) >= 0 ? n : 20000;
       setTimeout(() => { try { const r = document.querySelector('[data-go-root]'); if (r && window.AQB_giftOrder) window.AQB_giftOrder.mount(r, { card: goCard, amount: goAmt, holder: s.variant === 'boy' ? 'him' : 'her', narrow: true }); } catch (err) {} }, 0);
     }
     // ---- front / back card (flip) ----
     const GEN_AMT = [5000, 10000, 20000, 50000, 100000].indexOf(n) >= 0 ? n : 20000;   // the custom card comes in these five amounts only: a front and a back image for each
-    const BACKS = { graget: AQB_URL('assets/back-graget.png'), start: AQB_URL('assets/back-start.png'), levelup: AQB_URL('assets/back-levelup.png'), claude: AQB_URL('assets/back-claude.png'), pm: AQB_URL('assets/back-pm.png'), general: AQB_URL('assets/custom-' + GEN_AMT + '-back.webp') };
+    const BACKS = { graget: AQB_URL('assets/back-graget.png'), start: AQB_URL('assets/back-start.png'), levelup: AQB_URL('assets/back-levelup.png'), claude: AQB_URL('assets/back-claude.png'), general: AQB_URL('assets/custom-' + GEN_AMT + '-back.webp') };
     const genNow = sc === 'amount' || ((sc === 'packs' ? s.sel : P) === 'general');   // the General card (drawn here, any amount) turns to one back
     const flipKind = genNow ? 'general' : (sc === 'packs' ? s.sel : (P === 'graget3' ? 'graget' : P));
     const backSrc = BACKS[flipKind] || '';
